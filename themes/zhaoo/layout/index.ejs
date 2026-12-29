@@ -3,6 +3,10 @@
     <%- partial('_partial/index/preview') %>
   <% } %>
   <div class="container" id="container">
+    <% if (page.current === 1) { %>
+      <h1>Yanqi Pan (Deadpoolmine)</h1>
+      <p>Ph.D. student at Harbin Institute of Technology, Shenzhen · <a href="<%= url_for('/about/') %>">Research and publications</a></p>
+    <% } %>
     <%- partial('_partial/index/post') %>
     <%- partial('_partial/components/paginator') %>
   </div>

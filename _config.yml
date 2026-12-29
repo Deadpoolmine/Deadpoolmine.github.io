@@ -5,7 +5,7 @@
 # Site
 title: Deadpoolmine's Cyber Space
 subtitle: 'Deadpoolmine的赛博空间'
-description: ''
+description: 'Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems.'
 keywords: 'YanqiPan Yanqi Pan Deadpoolmine'
 author: Deadpoolmine
 language: en
@@ -13,7 +13,7 @@ timezone: ''
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://Deadpoolmine.github.io
+url: https://deadpoolmine.github.io
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:

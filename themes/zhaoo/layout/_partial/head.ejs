@@ -9,12 +9,7 @@ var description = '';
     keywords += ', ';
     keywords += page.keywords;
   }
-  if (config.description) {
-    description += config.description;
-  }
-  if (is_post()) {
-    description = truncate(strip_html(page.content), 100);
-  }
+  description = page.description || (is_post() ? truncate(strip_html(page.content), 100) : config.description);
 })();
 %>
 
@@ -24,13 +19,16 @@ var description = '';
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title><%= page_title() %></title>
+  <title><%= is_home() ? 'Yanqi Pan | ' + page_title() : page_title() %></title>
+  <link rel="canonical" href="<%= full_url_for(page.path.replace(/(^|\/)index\.html$/, '$1') || '/') %>">
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="google" content="notranslate" />
   <meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w" />
   <%- keywords ? `<meta name="keywords" content="${keywords}">` : null %>
-  <%- description ? `<meta name="description" content="${description}">` : null %>
+  <% if (description) { %>
+    <meta name="description" content="<%= description %>">
+  <% } %>
   <%- config.author ? `<meta name="author" content="${config.author}">` : null %>
   <%- theme.favicon.small ? `<link rel="icon" href="${theme.favicon.small}" type="image/png" sizes="16x16">` : null %>
   <%- theme.favicon.medium ? `<link rel="icon" href="${theme.favicon.medium}" type="image/png" sizes="32x32">` : null %>

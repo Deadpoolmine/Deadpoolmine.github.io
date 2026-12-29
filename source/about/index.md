@@ -1,19 +1,25 @@
 ---
-title: About Me
+title: Yanqi Pan (潘延麒) – Research and Publications
+description: 'Yanqi Pan (Wade Pan, Deadpoolmine) is a Ph.D. student at Harbin Institute of Technology, Shenzhen. Explore his research on AI storage, file systems and operating systems.'
 layout: "post"
 date: 2023-10-16 20:28
 ---
 
-**Name**: Wade Pan
+**Name**: Yanqi Pan (潘延麒), also known as Wade Pan and [Deadpoolmine](https://github.com/Deadpoolmine)
 **Gender**: Male
 
-Wade (Yanqi) Pan is the second-year Ph.D. student at HIT System and Storage Laboratory (HSSL) led by [Prof. Wen Xia](https://cswxia.github.io/). He received his bachelor's degree from Harbin Institute of Technology, Shenzhen, China in 2022. His research interests include file system, storage system, and operating system. Especially he is interested in the design and implementation of file systems for persistent memory (PM) devices. 
+Yanqi Pan is a Ph.D. student at Harbin Institute of Technology, Shenzhen, China. He works in the HIT System and Storage Laboratory (HSSL), led by [Prof. Wen Xia](https://cswxia.github.io/). He received his bachelor's degree from the same university in 2022. His research interests include agent and robotic systems, AI storage, file systems, and operating systems. He is particularly interested in designing and implementing file systems for persistent memory (PM) devices.
 
 ![Wade (Yanqi) Pan](/images/about/Pre.jpg)
 
 ## 1. Selected Publications 
 
 ### First/Co-First/Second Author
+
+
+- **Pan, Yanqi**, et al. "Fast and Reliable Update for Graph-based Vector Search via Soft Insert", in Proceedings of the 2027 International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'27), Heraklion, Crete, Greece, April 11-15, 2027. (CCF-A)
+
+- **Pan, Yanqi**, et al. "Deduplication Can Make File Systems Faster", ACM Transactions on Storage (TOS), March 2026, pages 1-32. (CCF-A)
 
 - Chen, Jiahao, **Pan, Yanqi** (co-first author), et al. "Fast and Parallelized Crash Consistency with Opportunistic Order Elimination", in Proceedings of the 21th ACM European Conference on Computer Systems (EuroSys'26), Edinburgh, April 27 - April 30, 2026. (CCF-A)
 
@@ -42,6 +48,8 @@ Wade (Yanqi) Pan is the second-year Ph.D. student at HIT System and Storage Labo
 - Liang, Wenkai, Hu, Hao, Zou, Xiangyu, Xia, Wen and **Pan, Yanqi**, "DRPTM: A Decoupled Read-efficient High-scalable Persistent Transactional Memory", In Proceedings of the 60th ACM/IEEE Design Automation Conference (DAC '23), San Francisco, CA, USA, July 9-13 pages:1-6. (Acceptance rate: 22.7%) (CCF-A)
 
 ## 2. Serving
+
+- 2026, Artifact Evaluation Committee Member, FAST'27 spring/fall
 
 - 2025, External Reviewer, Infocom'26
 
