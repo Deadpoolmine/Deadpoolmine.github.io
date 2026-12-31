@@ -42,8 +42,11 @@ jobs:
           test -s public/medias/Cyberpunk.flac
           grep -F 'Yanqi Pan' public/index.html
           grep -F 'href="/about/"' public/index.html
-          grep -F 'rel="canonical" href="https://deadpoolmine.github.io/about/"' public/about/index.html
-          grep -F '<loc>https://deadpoolmine.github.io/about/</loc>' public/sitemap.xml
+          grep -F 'href="/publication/"' public/about/index.html
+          for route in about publication; do
+            grep -F "rel=\"canonical\" href=\"https://deadpoolmine.github.io/$route/\"" "public/$route/index.html"
+            grep -F "<loc>https://deadpoolmine.github.io/$route/</loc>" public/sitemap.xml
+          done
           grep -F 'Sitemap: https://deadpoolmine.github.io/sitemap.xml' public/robots.txt
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

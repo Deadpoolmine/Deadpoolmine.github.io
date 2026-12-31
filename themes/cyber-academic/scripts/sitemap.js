@@ -1,7 +1,7 @@
 'use strict';
 
 hexo.extend.generator.register('sitemap', function (locals) {
-  const paths = new Set(['/', '/blog/']);
+  const paths = new Set(['/blog/']);
   for (const collection of [locals.pages, locals.posts]) {
     collection.each(page => {
       if (page.sitemap === false || page.published === false) return;

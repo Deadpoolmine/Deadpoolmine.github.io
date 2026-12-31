@@ -1,6 +1,6 @@
 menu:
-  home: / || Home
-  publications: /about/ || Publications
+  home: /about/ || Home
+  publications: /publication/ || Publications
   blog: /blog/ || Blog
   life: /galleries/ || Photos
 social:

@@ -1,9 +1,9 @@
-<header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<header class="site-nav"><a class="brand" href="/about/">Yanqi Pan</a><nav>
 <% for (const key in theme.menu) { const parts = theme.menu[key].split('||'); %><a href="<%= parts[0].trim() %>"><%= parts[1].trim() %></a><% } %>
 </nav>
 <div class="nav-actions">
   <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
-  <% if (is_current('/', true)) { %>
+  <% if (is_current('/about/', true)) { %>
     <button class="record" type="button" aria-label="Play Cyberpunk" title="Play Cyberpunk" hidden>
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="11" fill="currentColor"/>

@@ -1,9 +1,9 @@
 <% const description = page.description || config.description; const canonical = full_url_for((page.path || '').replace(/(^|\/)index\.html$/, '$1') || '/'); %>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <%
-const home = is_current('/', true);
+const home = is_current('/about/', true);
 const label = page.title || page.tag || page.category || (is_archive() ? 'Archives' : 'Blog');
-const title = home ? config.title : is_current('/about/', true) ? `${config.title} | Research and Publications` : `${label} · ${config.title}`;
+const title = home ? config.title : is_current('/publication/', true) ? `${config.title} | Research and Publications` : `${label} · ${config.title}`;
 %>
 <title><%= title %></title>
 <meta property="og:site_name" content="<%= config.title %>">

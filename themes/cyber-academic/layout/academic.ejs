@@ -1,4 +1,4 @@
-<% const home = is_current('/', true); %>
+<% const home = is_current('/about/', true); %>
 <main class="shell">
 <% if (home) { %>
   <section class="cover" data-slides="<%= JSON.stringify(site.data.local_images) %>">
@@ -15,13 +15,13 @@
       <div class="contact-links">
         <a href="mailto:wadepan.cs@foxmail.com">Email</a>
         <a href="https://github.com/Deadpoolmine">GitHub</a>
-        <a href="/about/">Publications</a>
+        <a href="/publication/">Publications</a>
         <%- partial('views', { item: page, pageKey: 'page-home' }) %>
       </div>
     </div>
   </section>
   <section class="works">
-    <div class="section-head"><h2>Selected publications</h2><a href="/about/">View all</a></div>
+    <div class="section-head"><h2>Selected publications</h2><a href="/publication/">View all</a></div>
     <% for (const paper of site.data.highlights) { %>
       <div class="citation"><span><%= paper.venue %></span><b><%= paper.title %></b></div>
     <% } %>
