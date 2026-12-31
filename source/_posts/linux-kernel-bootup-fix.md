@@ -1,5 +1,6 @@
 ---
 title: Linux内核启动修复
+image: /images/cyberpunk/1.jpg
 date: 2025-5-19 10:43:29
 categories: 
 - 杂记

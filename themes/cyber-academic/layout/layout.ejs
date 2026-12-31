@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <%- partial('head') %>
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body class="<%= page.layout || 'page' %>">
+  <%- partial('nav') %>
+  <%- body %>
+  <%- partial('footer') %>
+  <script src="<%= url_for('/js/cyber-academic.js') %>"></script>
+</body>
+</html>

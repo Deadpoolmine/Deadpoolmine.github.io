@@ -1,0 +1,9 @@
+menu:
+  home: / || Home
+  publications: /about/ || Publications
+  blog: /blog/ || Blog
+  life: /galleries/ || Photos
+social:
+  github: https://github.com/Deadpoolmine || GitHub
+  email: mailto:wadepan.cs@foxmail.com || Email
+cyberpunk_image: /images/theme/cyberpunk-edgerunner2.png

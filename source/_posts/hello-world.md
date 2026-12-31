@@ -1,5 +1,6 @@
 ---
 title: 第一篇HEXO博客
+image: /images/cyberpunk/2.jpg
 date: 2022-11-25 11:52:29
 categories: 
 - 杂记

@@ -1,0 +1,20 @@
+<% const album = site.data.galleries.find(item => item.name === page.title);
+const photos = album ? [...new Set([album.cover, ...album.photos.filter(src => src !== '/images/theme/post-image.jpg')])] : site.data.local_images; %>
+<main class="shell">
+  <section class="banner photo-banner" style="--cover:url('<%= album ? album.cover : theme.cyberpunk_image %>')">
+    <a href="/galleries/">← Photo archives</a>
+    <h1><%= page.title %></h1>
+    <p><%= album ? album.description : 'Let us start at the rainbow' %></p>
+  </section>
+  <div class="photos">
+    <% photos.forEach((src, index) => { %>
+      <a href="<%= src %>"><img loading="lazy" src="<%= src %>" alt="<%= page.title %> · <%= index + 1 %>"></a>
+    <% }) %>
+  </div>
+  <article class="prose"><%- page.content %></article>
+  <dialog aria-label="Photo viewer">
+    <button aria-label="Close" data-close>×</button>
+    <img alt="">
+    <div><button data-prev aria-label="Previous">←</button> <output></output> <button data-next aria-label="Next">→</button></div>
+  </dialog>
+</main>

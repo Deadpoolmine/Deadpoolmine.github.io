@@ -1,0 +1,13 @@
+<main class="shell">
+  <section class="banner" style="--cover:url('/images/travels/cover.jpg')">
+    <h1>Photo archives</h1>
+  </section>
+  <div class="gallery-grid">
+    <% for (const album of [...site.data.galleries, { name: 'Cyberpunk', cover: theme.cyberpunk_image }]) { %>
+      <a class="gallery-card" href="/galleries/<%= album.name %>/">
+        <img src="<%= album.cover %>" alt="" loading="lazy">
+        <b><%= album.name %></b>
+      </a>
+    <% } %>
+  </div>
+</main>

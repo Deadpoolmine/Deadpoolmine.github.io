@@ -1,0 +1,16 @@
+- venue: ASPLOS '27
+  year: 2027
+  title: Fast and Reliable Update for Graph-based Vector Search via Soft Insert
+  topic: Vector search · Update systems
+- venue: ACM TOS
+  year: 2026
+  title: Deduplication Can Make File Systems Faster
+  topic: Storage systems · Deduplication
+- venue: EuroSys '26
+  year: 2026
+  title: Fast and Parallelized Crash Consistency with Opportunistic Order Elimination
+  topic: File systems · Crash consistency
+- venue: OSDI '25
+  year: 2025
+  title: Fast and Synchronous Crash Consistency with Metadata Write-Once File System
+  topic: Persistent memory · File systems

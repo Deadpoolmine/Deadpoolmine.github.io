@@ -1,0 +1,32 @@
+<% const home = is_current('/', true); %>
+<main class="shell">
+<% if (home) { %>
+  <section class="cover" aria-label="Cyberpunk wallpapers" data-slides="<%= JSON.stringify(site.data.local_images) %>">
+    <a class="artwork" href="/galleries/Cyberpunk/" aria-label="Cyberpunk wallpaper collection">
+      <img src="<%= theme.cyberpunk_image %>" alt="" fetchpriority="high">
+    </a>
+  </section>
+  <section class="bio">
+    <img src="/images/about/Pre.jpg" alt="Yanqi Pan" width="866" height="650">
+    <div>
+      <p>I’m a Ph.D. student in the HIT System and Storage Laboratory at Harbin Institute of Technology, Shenzhen, working with <a href="https://cswxia.github.io/">Prof. Wen Xia</a>. My research interests include agent and robotic systems, AI storage, file systems, and operating systems.</p>
+      <a href="mailto:wadepan.cs@foxmail.com">Email</a> · <a href="https://github.com/Deadpoolmine">GitHub</a> · <a href="/about/">Research and publications</a>
+    </div>
+  </section>
+  <section class="works">
+    <div class="section-head"><h2>Selected publications</h2><a href="/about/#1-Selected-Publications">View all</a></div>
+    <% for (const paper of site.data.highlights) { %>
+      <div class="citation"><span><%= paper.venue %></span><b><%= paper.title %></b></div>
+    <% } %>
+  </section>
+  <div class="life-links">
+    <a href="/blog/" style="background-image:url('/images/theme/cyberpunk-edgerunner.jpg')"><b>Blog</b></a>
+    <a href="/galleries/" style="background-image:url('/images/travels/cover.jpg')"><b>See my life</b></a>
+  </div>
+<% } else { %>
+  <article class="prose">
+    <h1><%= page.title %></h1>
+    <%- page.content %>
+  </article>
+<% } %>
+</main>

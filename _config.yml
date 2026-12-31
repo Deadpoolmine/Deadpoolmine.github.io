@@ -3,10 +3,10 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: Deadpoolmine's Cyber Space
+title: Yanqi Pan's Cyber Space
 subtitle: 'Deadpoolmine的赛博空间'
 description: 'Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems.'
-keywords: 'YanqiPan Yanqi Pan Deadpoolmine'
+keywords: 'Yanqi Pan Wade Pan Deadpoolmine storage systems file systems operating systems'
 author: Deadpoolmine
 language: en
 timezone: ''
@@ -61,7 +61,7 @@ prismjs:
 # per_page: Posts displayed per page. (0 = disable pagination)
 # order_by: Posts order. (Order by date descending by default)
 index_generator:
-  path: ''
+  path: 'blog'
   per_page: 9
   order_by: -date
 
@@ -97,7 +97,7 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: zhaoo
+theme: cyber-academic
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment

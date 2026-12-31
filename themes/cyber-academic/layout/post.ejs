@@ -1,0 +1,21 @@
+<main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="<%= url_for(page.image || theme.cyberpunk_image) %>" alt="" fetchpriority="high">
+      <h1><%= page.title %></h1>
+      <div class="post-meta">
+        <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY-MM-DD') %></time>
+        <% if (page.categories && page.categories.length) { %> · <%- list_categories(page.categories, { style: 'none', show_count: false }) %><% } %>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><%- page.content %></div>
+      <% if (page.tags && page.tags.length) { %><%- list_tags(page.tags, { show_count: false }) %><% } %>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <% if (page.prev) { %><a rel="prev" href="<%= url_for(page.prev.path) %>">← <%= page.prev.title %></a><% } %>
+        <% if (page.next) { %><a rel="next" href="<%= url_for(page.next.path) %>"><%= page.next.title %> →</a><% } %>
+      </nav>
+    </div>
+  </article>
+</main>

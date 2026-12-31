@@ -20,8 +20,13 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
-      - name: Check public profile and sitemap
+      - name: Check public profile, galleries, posts and sitemap
         run: |
+          for page in public/galleries/*/index.html public/blog/index.html public/*/*/*/*/index.html; do
+            grep -q '<main' "$page"
+          done
+          grep -q 'cyberpunk/20.jpg' public/galleries/Cyberpunk/index.html
+          test -s public/medias/Cyberpunk.flac
           grep -F 'Yanqi Pan' public/index.html
           grep -F 'href="/about/"' public/index.html
           grep -F 'rel="canonical" href="https://deadpoolmine.github.io/about/"' public/about/index.html

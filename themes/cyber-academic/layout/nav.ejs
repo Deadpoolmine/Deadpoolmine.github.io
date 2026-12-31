@@ -1,0 +1,18 @@
+<header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<% for (const key in theme.menu) { const parts = theme.menu[key].split('||'); %><a href="<%= parts[0].trim() %>"><%= parts[1].trim() %></a><% } %>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  <% if (is_current('/', true)) { %>
+    <button class="record" type="button" aria-label="Play Cyberpunk" title="Play Cyberpunk" hidden>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="currentColor"/>
+        <path d="M4 12a8 8 0 0 1 8-8m8 8a8 8 0 0 1-8 8M6 12a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6" fill="none" stroke="var(--bg)"/>
+        <circle cx="12" cy="12" r="4" fill="var(--bg)"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+      </svg>
+    </button>
+    <audio hidden loop preload="none" src="/medias/Cyberpunk.flac"></audio>
+  <% } %>
+</div>
+</header>

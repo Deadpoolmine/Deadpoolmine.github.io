@@ -1,0 +1,18 @@
+<% const [parent, label] = page.tag ? ['/tags/', 'Tags'] : page.category ? ['/categories/', 'Categories'] : page.year ? ['/archives/', 'Archives'] : ['/blog/', 'Blog']; %>
+<main class="shell directory">
+  <a class="back-link" href="<%= parent %>">← Back to <%= label %></a>
+  <h1><%= page.tag || page.category || ['Archives', page.year, page.month].filter(Boolean).join(' / ') %></h1>
+  <div class="timeline">
+    <% let year; page.posts.each(function(post) {
+      const current = date(post.date, 'YYYY');
+      if (year !== current) { year = current; %>
+        <h2><%= year %></h2>
+      <% } %>
+      <a href="<%= url_for(post.path) %>">
+        <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM-DD') %></time>
+        <%= post.title %>
+      </a>
+    <% }) %>
+  </div>
+  <% if (page.total > 1) { %><nav class="links"><%- paginator() %></nav><% } %>
+</main>

@@ -1,12 +1,9 @@
 ---
-title: Yanqi Pan (潘延麒) – Research and Publications
+title: Yanqi Pan
 description: 'Yanqi Pan (Wade Pan, Deadpoolmine) is a Ph.D. student at Harbin Institute of Technology, Shenzhen. Explore his research on AI storage, file systems and operating systems.'
-layout: "post"
+layout: academic
 date: 2023-10-16 20:28
 ---
-
-**Name**: Yanqi Pan (潘延麒), also known as Wade Pan and [Deadpoolmine](https://github.com/Deadpoolmine)
-**Gender**: Male
 
 Yanqi Pan is a Ph.D. student at Harbin Institute of Technology, Shenzhen, China. He works in the HIT System and Storage Laboratory (HSSL), led by [Prof. Wen Xia](https://cswxia.github.io/). He received his bachelor's degree from the same university in 2022. His research interests include agent and robotic systems, AI storage, file systems, and operating systems. He is particularly interested in designing and implementing file systems for persistent memory (PM) devices.
 

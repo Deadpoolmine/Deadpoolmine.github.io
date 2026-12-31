@@ -1,0 +1,24 @@
+<% const description = page.description || config.description; const canonical = full_url_for((page.path || '').replace(/(^|\/)index\.html$/, '$1') || '/'); %>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<%
+const home = is_current('/', true);
+const label = page.title || page.tag || page.category || (is_archive() ? 'Archives' : 'Blog');
+const title = home ? config.title : is_current('/about/', true) ? `${config.title} | Research and Publications` : `${label} · ${config.title}`;
+%>
+<title><%= title %></title>
+<meta property="og:site_name" content="<%= config.title %>">
+<% if (home) { %>
+<script type="application/ld+json">
+<%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, alternateName: 'Deadpoolmine', url: canonical }).replace(/</g, '\\u003c') %>
+</script>
+<% } %>
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+<% if (page.layout === 'academic') { %>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"Yanqi Pan","alternateName":["Wade Pan","Deadpoolmine"],"sameAs":["https://github.com/Deadpoolmine"]}}
+</script>
+<% } %>
+<link rel="canonical" href="<%= canonical %>"><meta name="description" content="<%= description %>"><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="<%= title %>"><meta property="og:description" content="<%= description %>"><meta property="og:url" content="<%= canonical %>"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="<%= url_for('/images/icons/wp.svg') %>">
+<link rel="stylesheet" href="<%= url_for('/css/cyber-academic.css') %>">
