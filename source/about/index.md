@@ -1,17 +1,11 @@
 ---
-title: Yanqi Pan
-description: 'Yanqi Pan (Wade Pan, Deadpoolmine) is a Ph.D. student at Harbin Institute of Technology, Shenzhen. Explore his research on AI storage, file systems and operating systems.'
+title: Publications
+description: 'Publications by Yanqi Pan on storage systems, file systems, persistent memory and vector search.'
 layout: academic
 date: 2023-10-16 20:28
 ---
 
-Yanqi Pan is a Ph.D. student at Harbin Institute of Technology, Shenzhen, China. He works in the HIT System and Storage Laboratory (HSSL), led by [Prof. Wen Xia](https://cswxia.github.io/). He received his bachelor's degree from the same university in 2022. His research interests include agent and robotic systems, AI storage, file systems, and operating systems. He is particularly interested in designing and implementing file systems for persistent memory (PM) devices.
-
-![Wade (Yanqi) Pan](/images/about/Pre.jpg)
-
-## 1. Selected Publications 
-
-### First/Co-First/Second Author
+## First, co-first and second author
 
 
 - **Pan, Yanqi**, et al. "Fast and Reliable Update for Graph-based Vector Search via Soft Insert", in Proceedings of the 2027 International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'27), Heraklion, Crete, Greece, April 11-15, 2027. (CCF-A)
@@ -36,30 +30,10 @@ Yanqi Pan is a Ph.D. student at Harbin Institute of Technology, Shenzhen, China.
 
 - **Pan, Yanqi**, et al. "HNFFS: Revisiting the NOR Flash File System." 2022 IEEE 11th Non-Volatile Memory Systems and Applications Symposium (NVMSA). IEEE, 2022.
 
-### Others
+## Other co-authored papers
 
 - Liu, Dingbang, Zou, Xiangyu, Lu, Tao, Shilane, Philip, Xia, Wen, Huang, Wenxuan, **Pan, Yanqi**, et al. "Garbage Collection Does Not Only Collect Garbage: Piggybacking-Style Defragmentation for Deduplicated Backup Storage", in Proceedings of the 20th ACM European Conference on Computer Systems (EuroSys'20), Rotterdam, March 30 - April 3, 2025. (CCF-A)
 
 - Man, Yang, Li, Shiyi, Xia, Wen, Li, Yikai, Yu, Bochun, Long, Yingchi, **Pan, Yanqi**, "Detective-Dee: a Non-intrusive In Situ Anomaly Detection and Fault Localization Framework", in Proceedings of the 42nd International Symposium on Reliable Distributed Systems (SRDS '23), Marrakesh, Morocco, September 25-29, 2023, pages:243-253, 
 
 - Liang, Wenkai, Hu, Hao, Zou, Xiangyu, Xia, Wen and **Pan, Yanqi**, "DRPTM: A Decoupled Read-efficient High-scalable Persistent Transactional Memory", In Proceedings of the 60th ACM/IEEE Design Automation Conference (DAC '23), San Francisco, CA, USA, July 9-13 pages:1-6. (Acceptance rate: 22.7%) (CCF-A)
-
-## 2. Serving
-
-- 2026, Artifact Evaluation Committee Member, FAST'27 spring/fall
-
-- 2025, External Reviewer, Infocom'26
-
-- 2025, Artifact Evaluation Committee Member, FAST'26
-
-- 2025, Artifact Evaluation Committee Member, OSDI'25/USENIX ATC'25
-
-## 3. Awards
-
-- OSDI'25 Student Grants, USENIX Association, 2025
-
-## 4. Education
-
-Master/Ph.D., School of Computer Science and Technology, Harbin Institute of Technology, Shenzhen, China; September 2022 – Present
-
-Bachelor, School of Computer Science and Technology, Harbin Institute of Technology, Shenzhen, China; September 2018 – July 2022

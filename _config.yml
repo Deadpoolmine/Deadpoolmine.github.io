@@ -69,6 +69,15 @@ index_generator:
 default_category: uncategorized
 category_map:
 tag_map:
+  'c#': c-sharp
+  'c++': cpp-lang
+  'C#': upper-c-sharp
+  'C++': upper-cpp-lang
+  QEMU: qemu-upper
+  NVM: nvm-upper
+  NOVA: nova-upper
+  Linux: linux-capitalized
+  DEBUG: debug-upper
 
 # Metadata elements
 ## https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta

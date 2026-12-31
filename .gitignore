@@ -1,6 +1,8 @@
 .DS_Store
 Thumbs.db
 db.json
+.csdn-import/
+source/_data/csdn_views.json
 public/
 .deploy*/
 _multiconfig.yml

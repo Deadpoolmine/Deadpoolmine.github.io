@@ -4,12 +4,19 @@
   "private": true,
   "scripts": {
     "build": "hexo generate",
+    "import:csdn": "node tools/import-csdn.cjs",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server"
   },
   "hexo": {
     "version": "6.3.0"
+  },
+  "devDependencies": {
+    "cheerio": "1.0.0-rc.12",
+    "katex": "^0.16.22",
+    "turndown": "7.2.0",
+    "turndown-plugin-gfm": "1.0.2"
   },
   "dependencies": {
     "hexo": "^6.3.0",

@@ -1,6 +1,9 @@
 name: Pages
 
 on:
+  schedule:
+    - cron: '23 18 * * *'
+  workflow_dispatch:
   push:
     branches:
       - main # default branch
@@ -18,6 +21,16 @@ jobs:
           cache: npm
       - name: Install Dependencies
         run: npm ci
+      - name: Check CSDN tag and column parsing
+        run: node tools/csdn-taxonomy.test.cjs
+      - name: Restore previous CSDN counts
+        uses: actions/cache@v4
+        with:
+          path: source/_data/csdn_views.json
+          key: csdn-views-${{ github.run_id }}
+          restore-keys: csdn-views-
+      - name: Refresh public CSDN counts
+        run: node tools/sync-csdn-views.cjs
       - name: Build
         run: npm run build
       - name: Check public profile, galleries, posts and sitemap

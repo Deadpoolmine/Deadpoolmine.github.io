@@ -1,0 +1,12 @@
+<%
+const id = item.csdn && item.csdn.id;
+const cached = id && site.data.csdn_views && site.data.csdn_views[id];
+const base = Number.isSafeInteger(cached) ? cached : (item.csdn && item.csdn.views) || 0;
+const key = typeof pageKey !== 'undefined' ? pageKey : (id ? `csdn-${id}` : `post-${item.slug}`);
+%><span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="<%= key %>" data-base="<%= base %>"><%= base.toLocaleString('en-US') %></span>
+</span>

@@ -14,3 +14,21 @@
   year: 2025
   title: Fast and Synchronous Crash Consistency with Metadata Write-Once File System
   topic: Persistent memory · File systems
+- venue: FAST '25
+  year: 2025
+  title: "Don't Maintain Twice, It's Alright: Merged Metadata Management in Deduplication File System with GogetaFS"
+- venue: EuroSys '25
+  year: 2025
+  title: Overcoming the Last Mile between Log-Structured File Systems and Persistent Memory via Scatter Logging
+- venue: TCAD '24
+  year: 2024
+  title: Delaying Crash Consistency for Building A High-Performance Persistent Memory File System
+- venue: USENIX ATC '23
+  year: 2023
+  title: 'Light-Dedup: A Light-weight Inline Deduplication Framework for Non-Volatile Memory File Systems'
+- venue: DAC '23
+  year: 2023
+  title: 'HUNTER: Releasing Persistent Memory Write Performance with A Novel PM-DRAM Collaboration Architecture'
+- venue: NVMSA '22
+  year: 2022
+  title: 'HNFFS: Revisiting the NOR Flash File System'

@@ -1,6 +1,28 @@
 <% const album = site.data.galleries.find(item => item.name === page.title);
 const photos = album ? [...new Set([album.cover, ...album.photos.filter(src => src !== '/images/theme/post-image.jpg')])] : site.data.local_images; %>
 <main class="shell">
+  <% if (album && page.content.trim()) { %>
+    <a class="back-link" href="/galleries/">← Photo archives</a>
+    <article class="prose blog-article album-story">
+      <header class="banner post-cover">
+        <a class="album-cover" href="<%= album.cover %>" aria-label="View full cover">
+          <img src="<%= album.cover %>" alt="<%= page.title %>" fetchpriority="high">
+        </a>
+        <h1><%= page.title %></h1>
+        <div class="post-meta"><%= album.description %></div>
+      </header>
+      <div class="post-body">
+        <div class="post-content"><%- page.content %></div>
+        <% if (photos.length > 1) { %>
+          <div class="photos">
+            <% for (const src of photos.slice(1)) { %>
+              <a href="<%= src %>"><img loading="lazy" src="<%= src %>" alt="<%= page.title %>"></a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </article>
+  <% } else { %>
   <section class="banner photo-banner" style="--cover:url('<%= album ? album.cover : theme.cyberpunk_image %>')">
     <a href="/galleries/">← Photo archives</a>
     <h1><%= page.title %></h1>
@@ -11,7 +33,7 @@ const photos = album ? [...new Set([album.cover, ...album.photos.filter(src => s
       <a href="<%= src %>"><img loading="lazy" src="<%= src %>" alt="<%= page.title %> · <%= index + 1 %>"></a>
     <% }) %>
   </div>
-  <article class="prose"><%- page.content %></article>
+  <% } %>
   <dialog aria-label="Photo viewer">
     <button aria-label="Close" data-close>×</button>
     <img alt="">

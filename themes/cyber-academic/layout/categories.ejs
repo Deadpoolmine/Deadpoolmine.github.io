@@ -2,4 +2,15 @@
   <a class="back-link" href="/blog/">← Back to Blog</a>
   <h1>Categories</h1>
   <%- list_categories() %>
+  <% const uncategorized = site.posts.filter(post => post.csdn && !post.categories.length).sort('date', -1); %>
+  <% if (uncategorized.length) { %>
+    <details>
+      <summary>Uncategorized (<%= uncategorized.length %>)</summary>
+      <ul>
+        <% uncategorized.each(post => { %>
+          <li><a href="<%= url_for(post.path) %>"><%= post.title %></a></li>
+        <% }) %>
+      </ul>
+    </details>
+  <% } %>
 </main>

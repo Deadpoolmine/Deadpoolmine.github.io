@@ -1,7 +1,7 @@
 <% page.posts.each(function(post, index) { %>
   <a class="paper" href="<%= url_for(post.path) %>">
     <img src="<%= url_for(post.image || site.data.local_images[index % site.data.local_images.length]) %>" alt="" loading="lazy">
-    <span><b><%= post.title %></b><small><%= date(post.date, 'YYYY-MM-DD') %></small></span><strong>↗</strong>
+    <span><b><%= post.title %></b><small><%= date(post.date, 'YYYY-MM-DD') %> · <%- partial('views', { item: post }) %></small></span><strong>↗</strong>
   </a>
 <% }) %>
 <% if (page.total > 1) { %><nav class="links"><%- paginator() %></nav><% } %>

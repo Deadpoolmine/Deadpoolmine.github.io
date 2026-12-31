@@ -7,6 +7,7 @@
       <div class="post-meta">
         <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY-MM-DD') %></time>
         <% if (page.categories && page.categories.length) { %> · <%- list_categories(page.categories, { style: 'none', show_count: false }) %><% } %>
+        · <%- partial('views', { item: page }) %>
       </div>
     </header>
     <div class="post-body">
