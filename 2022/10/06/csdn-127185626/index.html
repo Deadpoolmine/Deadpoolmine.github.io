@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>论文悦读（4）——NVM文件系统之SplitFS（SOSP‘19）文件系统 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/10/06/csdn-127185626/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="论文悦读（4）——NVM文件系统之SplitFS（SOSP‘19）文件系统 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/10/06/csdn-127185626/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>论文悦读（4）——NVM文件系统之SplitFS（SOSP‘19）文件系统</h1>
+      <div class="post-meta">
+        <time datetime="2022-10-06T17:53:50.000Z">2022-10-06</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E8%AE%BA%E6%96%87%E6%82%A6%E8%AF%BB/">论文悦读</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-127185626" data-base="1499">1,499</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>导读：</p>
+<ul>
+<li>本质：这是一篇挺有意思的NVM文件系统论文。其本质是利用<code>mmap()</code>实现对已有的文件系统套壳，然后通过避免陷入内核来减少NVM文件系统的软件开销。这是一种新颖且具启发性的研究思路，让人看完不禁赞叹：原来NVM文件系统还能这么设计，原来顶会论文还能这么发……</li>
+<li>延伸：个人感觉其做的工作与PMDK库类似。考虑到PMDK依靠下层文件系统提供的基本<code>mmap()</code>接口，然后为上层提供更易用的NVM读写接口，例如：<code>pmem_persist()</code>（该函数写入并调用<code>fence</code>、<code>flush</code>持久化数据）；而SplitFS为上层提供的是POSIX接口。</li>
+<li>感想：<ul>
+<li>系统设计中很难有非常创新的idea，因此<strong>动机在存储系统设计中占有举足轻重的地位</strong>。</li>
+<li>系统的设计思路不需要很复杂，足够为其动机服务即可。</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<h3 id="1-背景-Background"><a href="#1-背景-Background" class="headerlink" title="1. 背景 (Background)"></a>1. 背景 (Background)</h3><h4 id="1-1-PM与PM文件系统"><a href="#1-1-PM与PM文件系统" class="headerlink" title="1.1 PM与PM文件系统"></a>1.1 PM与PM文件系统</h4><p>关于PM的特点，在之前的文章中已经讲过许多，这里对SpliFS的介绍进行简单概括。PM（NVM）拥有与DRAM相同数量级的性能参数：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Latency (PM&#x2F;DRAM)</th>
+<th>Bandwidth (PM&#x2F;DRAM)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>写 (Store)</strong></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">\approx 1\times</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">&#x2F;</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1&#x2F;6</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td><strong>读 (Load)</strong></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>3.7</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2-3.7\times</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">&#x2F;</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1&#x2F;3</annotation></semantics></math></span></td>
+</tr>
+</tbody></table>
+<p>单个机器可以配备至多6TB的PM设备（每台机器有两个CPU，每个CPU可以插6块PM，目前每块PM最大512GB，因此6TB），因此<strong>将PM设备作为存储介质是很重要的一种应用场景</strong>。</p>
+<p><strong>传统的文件系统</strong>在写路径上有着巨大的开销，例如：块分配、日志、更新复杂的结构等；<strong>最新的PM文件系统</strong>针对PM特点进行设计，大大减少了软件开销。其中Aerie与Strata两个文件系统都通过尽可能避免内核态操作来减少软件开销：</p>
+<ul>
+<li>Aerie: Aerie构建了一个用户态文件系统库，并且利用一个微内核模块对PM空间进行粗粒度分配；</li>
+<li>Strata: Strata将文件系统部署在用户态，包括一个用户态文件系统库以及一个用户态元数据服务器（用于更新元数据）；</li>
+</ul>
+<p>然而，这些文件系统在<strong>数据写入</strong>方面还是存在着较大的开销。</p>
+<h4 id="1-2-DAX与Memory-Mapping"><a href="#1-2-DAX与Memory-Mapping" class="headerlink" title="1.2 DAX与Memory Mapping"></a>1.2 DAX与Memory Mapping</h4><ul>
+<li>DAX文件系统可以绕过page cache，利用memory mapping直接访问PM</li>
+<li><code>mmap()</code>将进程虚拟地址空间中的一个或多个页映射到 PM 上的数据块，这样应用对进程虚拟地址的访问就会被硬件翻译转换到对PM的访问</li>
+<li>DAX和<code>mmap()</code>虽然提供了对PM的低延迟访问，但却没有提供原子操作、文件管理等，因此，PM文件系统仍然为应用和用户提供了非常有用的特性。</li>
+</ul>
+<h3 id="2-动机（Motivation）"><a href="#2-动机（Motivation）" class="headerlink" title="2. 动机（Motivation）"></a>2. 动机（Motivation）</h3><p>本文以顺序追加写入4K大小块为出发点，观察了几个不同文件系统的写入开销，如下表所示：</p>
+<p><img src="/images/blogs/csdn-127185626/1.png" alt="在这里插入图片描述"></p>
+<p>值得说明的是，在本文的实验环境下，写入4KB数据到PM上只消耗671ns，因此<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi><mo>&#x3D;</mo><mi>A</mi><mi>p</mi><mi>p</mi><mi>e</mi><mi>n</mi><mi>d</mi><mtext> </mtext><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo>−</mo><mn>671</mn><mi>n</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">Overhead&#x3D;Append\ Time - 671ns</annotation></semantics></math></span>。从表中的结果来看，可以发现对于文件追加写这一场景来说，现有的PM文件系统造成了<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.5</mn><mo>−</mo><mn>12.4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">3.5-12.4\times</annotation></semantics></math></span>的额外开销。</p>
+<p>上述观察说明了问题的严重性。但我们还应该思考的是：**问题在真实场景下真有这么严重吗？**频繁Append I&#x2F;O是存在的吗？或者说存在的情况多吗？此是后话，旨在唤醒读者的个人思考。</p>
+<h3 id="3-SplitFS设计与实现-Design-amp-Implementation"><a href="#3-SplitFS设计与实现-Design-amp-Implementation" class="headerlink" title="3. SplitFS设计与实现 (Design &amp; Implementation)"></a>3. SplitFS设计与实现 (Design &amp; Implementation)</h3><h4 id="3-1-设计目标-Design-goals"><a href="#3-1-设计目标-Design-goals" class="headerlink" title="3.1 设计目标 (Design goals)"></a>3.1 设计目标 (Design goals)</h4><ul>
+<li><strong>低软件开销</strong>: SplitFS主要目标是减少数据操作的开销，尤其是<strong>写入</strong>与<strong>追加写入</strong>；</li>
+<li><strong>透明性</strong>: 上层应用<strong>不感知</strong>；</li>
+<li><strong>最小化数据拷贝与写I&#x2F;O</strong>：尽可能减少对PM的写，一方面提升性能，另一方面避免PM的磨损；</li>
+<li><strong>减少开发复杂性</strong>：基于EXT4-DAX进行开发，<strong>减少对SplitFS的代码实现与维护量</strong>；</li>
+<li><strong>灵活性</strong>：应用有多种一致性选项可以选择，例如POSIX、SYNC等；而现有的PM文件系统为所有应用提供了相同的一致性选项（因为大家都用同一文件系统）。</li>
+</ul>
+<h4 id="3-2-模式选项-Mode"><a href="#3-2-模式选项-Mode" class="headerlink" title="3.2 模式选项 (Mode)"></a>3.2 模式选项 (Mode)</h4><blockquote>
+<p>作者为SplitFS提供了多种选项，猜测在其研究过程中，发现STRICT模式下性能欠佳，通过放松语义性能更高。</p>
+</blockquote>
+<p>SplitFS为应用提供了三种不同的模式：POSIX、SYNC以及STRICT，<strong>并行的应用</strong>可以通过使用不同的模式来达到不同的目标（例如：有些应用不需要每次I&#x2F;O都是同步的，而有些应用则需要）。下表总结了各模式之间的差异：</p>
+<p><img src="/images/blogs/csdn-127185626/2.png" alt="在这里插入图片描述"></p>
+<p><strong>1. POSIX模式</strong></p>
+<p>在POSIX模式下，SpiltFS提供<strong>元数据一致性</strong>，这与EXT4 DAX相似。当系统崩溃后，文件系统根据元数据回滚到一致的状态。在该模式下，<strong>覆盖写入是同步的，并且是原地更新的</strong>（即，可能出现数据写一半掉电的情况）。注意Append写入不是同步的，需要显示调用<code>fsync()</code>函数来进行持久化。然而，SplitFS能够保证<strong>原子地</strong>追加写。SplitFS的POSIX与传统POSIX语义有所不同的地方在于：当<strong>文件被访问或是修改时，文件的元数据不会立刻被更新</strong>。事实上，这与<code>O_DSYNC</code>语义类似。参考<a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man2/open.2.html#NOTES">这里</a>。</p>
+<p><strong>2. SYNC模式</strong></p>
+<p>在SYNC模式下，SpiltFS在POSIX的基础上保证了操作的同步性：任何文件操作都<strong>不需要通过显式调用</strong><code>fsync()</code>即可保证其已被持久化。但是在该模式下，操作同样不是原子的，例如：数据写一半掉电。</p>
+<p><strong>3. STRICT模式</strong></p>
+<p>在该模式下，SplitFS在SYNC的基础上保证了操作的原子性。然而，该模式不能保证跨系统调用的原子性，例如，不能保证同时更新两个文件的原子性。</p>
+<h4 id="3-3-系统概述-Overview"><a href="#3-3-系统概述-Overview" class="headerlink" title="3.3 系统概述 (Overview)"></a>3.3 系统概述 (Overview)</h4><p>下表总结了SpiltFS使用的技术和其达到的目的：</p>
+<p><img src="/images/blogs/csdn-127185626/3.png" alt="在这里插入图片描述"></p>
+<p><strong>1. Split architecture</strong>:</p>
+<p>SplitFS架构如下图所示：</p>
+<p><img src="/images/blogs/csdn-127185626/4.png" alt="在这里插入图片描述"></p>
+<p>包含两个主要部分：</p>
+<ul>
+<li><strong>U-Split</strong>: 链接到不同应用的用户态文件系统库</li>
+<li><strong>K-Split</strong>: 一个内核文件系统</li>
+</ul>
+<p>其中，SplitFS在用户态执行数据操作（例如，<code>read()</code>，<code>write()</code>等），而将元数据操作（例如，<code>fsync()</code>，<code>open()</code>等）导向下层内核文件系统。这种设计方法类似<strong>Exokernel</strong>，其中所有控制操作都由内核处理，数据操作都在用户态处理。</p>
+<p><strong>2. Collection of mmaps</strong></p>
+<p><strong>读</strong>和<strong>覆盖写</strong>通过<code>mmap()</code>一个文件的2MB来实现，且读通过调用<code>memcpy()</code>，写通过调用<code>non-temporal store</code>。值得说明的是，一个逻辑文件的数据可能存储在多个物理文件内（被<code>mmap()</code>的文件）。例如，SplitFS会将对某文件的Append数据先发送到<code>staging file</code>内（后面讲到<code>staging file</code>，其实就是类似一个缓冲区），这样一来，该文件的数据就至少存在于原文件与<code>staging file</code>内了。</p>
+<p>SplitFS通过<strong>Collection of mmaps</strong>来处理这种情况，即，为每个文件关联一系列对不同物理文件的<code>mmap()</code>集合，此后，<strong>读</strong>和<strong>覆盖写</strong>便能够正确地被引导到不同的<code>mmap()</code>区域内了。</p>
+<p><strong>3. Staging</strong></p>
+<p>SplitFS利用临时的<code>staging file</code>来处理append操作和原子地数据操作。对某文件的Append操作会先被引导到一个<code>staging file</code>，然后被批量<code>relink</code>到该文件内（后面讲到什么是<code>relink</code>）。类似的，在STRICT模式下文件的覆盖写（要保证原子性）也会先被发送到<code>staging file</code>中，然后再被<code>relink</code>到相应的文件内。</p>
+<p><strong>4. Relink</strong></p>
+<p><code>Relink</code>操作由<code>fsync()</code>触发，如前文所述，在<code>staging file</code>中的append操作和覆盖写操作数据会被<code>relink</code>到相应的文件中。</p>
+<p>为了实现这个目标，一种很简单的方案是为被<code>relink</code>的目标文件分配新的数据块，然后将数据拷贝至这些数据块中。然而，这种方式带来额外的数据拷贝，造成了极大的写放大。<code>Relink</code>优雅地解决了这个问题。如下图所示</p>
+<p><img src="/images/blogs/csdn-127185626/5.png" alt="在这里插入图片描述"></p>
+<p>对上图进行简单解释：</p>
+<ol>
+<li>每个<code>staging file</code>会预分配块（这些块是被<code>mmap()</code>出来的）；</li>
+<li>对目标文件进行append操作后，数据会被写入到<code>staging file</code>中，后续对该数据块的读也会被映射到该区域中；</li>
+<li>调用<code>fsync()</code>后，<code>relink</code>将<code>staging file</code>中的数据块逻辑链接到目标文件中，不修改物理块与<code>mmap()</code></li>
+</ol>
+<p><strong>5. Optimized logging</strong></p>
+<p>在STRCIT模式下，SplitFS利用<code>Operation Log</code>和<code>redo logging</code>的方式保证操作的原子性。每个U-Split都有一个独占的、预分配的（利用<code>mmap()</code>）的<code>Operation Log</code>，对<code>Operation Log</code>的写入利用<code>non-temporal store (nt-store)</code>进行。同时，SplitFS还利用<code>fence</code>指令来保证<code>Operation Log</code>中记录项的顺序性。</p>
+<p>为了减少Logging带来的开销，对于每个常见的操作（例如：<code>write()</code>，<code>open()</code>等），SplitFS向<code>Operation Log</code>中写入一个<code>cache line (64B)</code>的数据，并且使用单个<code>fence</code>指令。需要说明的是，<code>Operation Log</code>不包含数据，只包含指向这些数据的指针。</p>
+<p>此外，作者对<code>Operation Log</code>做出如下优化：</p>
+<ul>
+<li><p><strong>减少fence</strong>。计算checksum保证日志项的有效与否，避免了二次<code>fence</code>。</p>
+<blockquote>
+<p>传统在PM上写日志项的流程是：先写日志项内容，然后fence、flush；然后标记日志项有效，然后fence、flush；使用checksum后，可以写checksum+日志项内容，然后fence、flush，此时，不完整的写入可以在后续进行checksum校验的时候被检查出来。</p>
+<p>这里需要考虑的是checksum计算的速度。</p>
+</blockquote>
+</li>
+<li><p><strong>高并发</strong>。日志的尾部在内存中被原子更新，支持高并发写日志。</p>
+</li>
+<li><p><strong>清零与重放</strong>。初始化SplitFS时，将Log清零。在崩溃恢复过程中，通过检查非0的日志项的checksum来判断日志项是否有效。当Log满后，SplitFS为当前应用的所有已打开文件调用<code>relink</code>，即，清空<code>staging file</code>。接下来便可以将Log清零，然后复用。</p>
+</li>
+</ul>
+<p><strong>6. 原子操作</strong></p>
+<p>SplitFS的原子操作结合了<code>staging file</code>、<code>relink</code>和<code>optimized log</code>。比如，append操作数据先写到<code>staging file</code>，然后在<code>optimized log</code>中记录该操作以及数据的位置。在<code>fsync()</code>的过程中，<code>staging file</code>中的数据将通过<code>relink</code>操作被原子地追加到目标文件中。</p>
+<h4 id="3-4-读、覆盖写、追加写操作"><a href="#3-4-读、覆盖写、追加写操作" class="headerlink" title="3.4 读、覆盖写、追加写操作"></a>3.4 读、覆盖写、追加写操作</h4><p><strong>1. 读</strong></p>
+<p>读操作会在<strong>Collection of mmaps</strong>中查询对应<code>offset</code>的最新数据（因为数据可能在<code>staging file</code>中，或是被覆盖写，或是被append）</p>
+<p>如果对应的数据块没有被<code>mmap()</code>，那么该<code>offset</code>周围2MB的数据区域将会被映射上来，并且被添加到<strong>Collection of mmaps</strong>中，然后再被读取。</p>
+<p><strong>2. 覆盖写</strong></p>
+<p>与读操作类似，如果<code>offset</code>已经被映射了，那么覆盖写就直接改映射后的区域；否则<code>mmap()</code>上来再改。</p>
+<p>在STRICT模式下，SplitFS会先将数据写入<code>staging file</code>中，然后将覆盖写操作用<code>Operation Log</code>记录下来，最后在<code>fsync()</code>或是<code>close()</code>的时候<code>relink</code>。</p>
+<p><strong>3. 追加写</strong></p>
+<p>所有追加写操作都先被写入<code>staging file</code>中，然后在<code>fsync()</code>或是<code>close()</code>的时候<code>relink</code>。同样，在STRICT模式下，SplitFS会把append操作记录到<code>Opeartion Log</code>中。</p>
+<h4 id="3-5-系统实现-Implementation"><a href="#3-5-系统实现-Implementation" class="headerlink" title="3.5 系统实现 (Implementation)"></a>3.5 系统实现 (Implementation)</h4><ul>
+<li><strong>系统调用截取</strong>：利用<code>LD_PRELOAD</code>截获诸如<code>open()</code>、<code>write()</code>等系统调用即可</li>
+<li><strong>Relink</strong>：通过<code>ioctl</code>实现<code>relink</code>操作。<code>relink</code>操作会释放目标文件（被<code>link</code>的文件）的被替换的数据块。在实现过程中，<code>relink</code>不会进行任何拷贝、持久化操作，只会对文件的源数据进行修改。同时，需要保证<code>relink</code>后的<code>mmap()</code>区域仍然存在，这样能够有效避免<code>page fault</code></li>
+<li><strong>文件的</strong><code>open()</code><strong>与</strong><code>close()</code>：在<code>open()</code>一个文件的时候，SplitFS将该文件的属性缓存在内存中，以便于后续调用。此后，当文件<code>close()</code>后，SplitFS也不会释放该缓存信息。当文件被删除后，该信息才被清除。同样，如果文件被<code>mmap()</code>了，当且仅当文件被删除时才会<code>unmmap()</code>该文件。这些被缓存的信息被U-Split用于快速检查文件的状态。</li>
+<li><strong>Fork</strong>：当<code>fork()</code>被调用后，SplitFS会同时被拷贝到新进程的地址空间中，这样一来子进程也可以访问SplitFS。</li>
+<li><strong>Execve</strong>：<code>execve()</code>会覆盖当前进程的地址空间，但是已经被打开的文件描述符（open file descriptors）应该能被继续使用。为了处理这种情况，SplitFS在调用<code>execve</code>之前将在内存中有关打开的文件描述符信息先拷贝到<code>/dev/shm/pid</code>中，pid是当前进程的进程号。执行完<code>execve()</code>后，SplitFS检查<code>/dev/shm/pid</code>，并且把相应的信息拷贝到当前进程中。</li>
+<li><strong>Dup</strong>：当文件描述符被复制后，文件的偏移量和文件状态标志将被共享。为了处理这种情况，SplitFS为每个打开的文件维护一个<code>offset</code>，并且使用指针指向该文件。如此一来，如果两个线程都<code>dup()</code>了同一个文件描述符，那么<code>offset</code>的修改对这两个线程都可见（通过指针）。</li>
+<li><strong>Staging files</strong>：SplitFS会在初始化时预先分配<code>staging file</code>，它会创建10个160MB的文件。当一个<code>staging file</code>被使用殆尽后，一个后台线程会被唤醒，并预先创建、分配新的<code>staging file</code>，这避免了在关键路径上创建<code>staging file</code> 的开销。</li>
+<li><strong>memory-mappings缓存</strong>：SplitFS将所有<code>mmap()</code>缓存起来，放到<strong>Collection of memory mappings</strong>中，一个<code>mmap</code>区域当前仅当<code>unlink</code>时才被<code>unmmap</code>。这减少了在关键路径上的创建<code>mmap()</code>开销。</li>
+<li><strong>多线程访问</strong>：SplitFS通过一个无锁队列来管理<code>staging file</code>。它还利用细粒度读写锁来保护内存中关于已打开文件、inodes和<code>mmap</code>区域的信息。</li>
+</ul>
+<h4 id="3-6-可调节参数-Tunable-parameters"><a href="#3-6-可调节参数-Tunable-parameters" class="headerlink" title="3.6 可调节参数 (Tunable parameters)"></a>3.6 可调节参数 (Tunable parameters)</h4><ul>
+<li><code>mmap()</code>大小：目前的实现中，SplitFS支持<code>mmap()</code>的大小为2MB到512MB。默认选项是2MB。</li>
+<li><code>staging file</code>在初始时的数量：默认情况下是10个。因为实验表明初始化10个<code>staging file</code>在性能、初始化开销以及空间利用间提供了较好的平衡。</li>
+<li><code>Operation Log</code>的大小：默认128MB，支持2M个操作。意味着尾延迟可能较小。</li>
+</ul>
+<h4 id="3-7-安全保证-Security"><a href="#3-7-安全保证-Security" class="headerlink" title="3.7 安全保证 (Security)"></a>3.7 安全保证 (Security)</h4><p>相对于内核文件系统，SplitFS并没有带来额外的问题，因为：</p>
+<ul>
+<li>所有元数据操作都在内核执行</li>
+<li>只允许有权限的用户访问</li>
+<li>各U-Split间隔离</li>
+</ul>
+<h3 id="4-评估-Evaluation"><a href="#4-评估-Evaluation" class="headerlink" title="4. 评估 (Evaluation)"></a>4. 评估 (Evaluation)</h3><p>本节通过评估SplitFS、PMFS、EXT4 DAX、NOVA，回答以下6个问题</p>
+<ul>
+<li>SplitFS的各系统调用性能和EXT4 DAX比何如（因为SplitFS是基于EXT4 DAX实现的）？</li>
+<li>SplitFS各项技术对最终性能的贡献？</li>
+<li>SplitFS相比其他文件系统在不同的访问模式下何如？</li>
+<li>SplitFS相较于其他PM文件系统来说有减少软件开销吗？</li>
+<li>SplitFS在真实场景下如何？</li>
+<li>SplitFS的计算和存储开销是怎样的？</li>
+</ul>
+<h4 id="4-1-实验环境"><a href="#4-1-实验环境" class="headerlink" title="4.1 实验环境"></a>4.1 实验环境</h4><ul>
+<li><strong>Optane DCPMM</strong>：768GB</li>
+<li><strong>DRAM</strong>：375GB</li>
+<li><strong>LLC</strong>：32MB</li>
+<li><strong>OS</strong>：Ubuntu 16.04</li>
+<li><strong>Kernel</strong>：Linux 4.13</li>
+</ul>
+<h4 id="4-2-测试负载"><a href="#4-2-测试负载" class="headerlink" title="4.2 测试负载"></a>4.2 测试负载</h4><p><img src="/images/blogs/csdn-127185626/6.png" alt="在这里插入图片描述"></p>
+<p>下面简单介绍一下各负载情况：</p>
+<ul>
+<li><strong>TPC-C on SQLite</strong>：TPC-C是一个在线事务处理的基准测试负载。它有5种包含不同比例的读写的事务种类；</li>
+<li><strong>YCSB on LevelDB</strong>：YCSB是个键值存储基准测试负载；</li>
+<li><strong>Redis</strong>：Redis会将更新记录到一个日志文件中，然后每秒对该文件调用<code>fsync()</code>；</li>
+<li><strong>Git、Tar、Rsync</strong>：<ul>
+<li><strong>Git</strong>：对Linux Kernel运行<code>git add</code>，<code>git commit</code>十次</li>
+<li><strong>Tar</strong>：压缩Linux Kernel 4.18</li>
+<li><strong>Rsync</strong>：将7GB的数据集从PM的一个位置拷贝到另一个位置</li>
+</ul>
+</li>
+</ul>
+<h4 id="4-3-正确性与恢复测试"><a href="#4-3-正确性与恢复测试" class="headerlink" title="4.3 正确性与恢复测试"></a>4.3 正确性与恢复测试</h4><ul>
+<li><strong>正确性测试</strong>：对比运行SplitFS后和运行EXT4 DAX后文件系统的状态，发现一致；</li>
+<li><strong>恢复时间</strong>：<ul>
+<li>在POSIX和SYNC模式下，SplitFS依赖EXT4 DAX便可恢复；</li>
+<li>在STRYICT模式下，SplitFS的恢复时间依赖于日志中的日志项多少。测试结果表明，最坏情况下的恢复时间为6s；</li>
+</ul>
+</li>
+</ul>
+<h4 id="4-4-SplitFS的系统调用开销"><a href="#4-4-SplitFS的系统调用开销" class="headerlink" title="4.4 SplitFS的系统调用开销"></a>4.4 SplitFS的系统调用开销</h4><p>为了说明以开销较大的元数据操作换取快速数据操作是一个很好的trade-off，设计了一个类似Filebench中Varmail的负载进行测试：<br><img src="/images/blogs/csdn-127185626/7.png" alt="在这里插入图片描述"></p>
+<p>得出如下三点结论：</p>
+<ul>
+<li>SplitFS的数据操作远快于EXT4 DAX</li>
+<li>SplitFS的元数据操作略慢于EXT4 DAX，因为SplitFS还要构建一些自己的结构</li>
+<li>随着语义的增强，开销越来越大</li>
+</ul>
+<p>总的来说，SplitFS达到了最初的设计目标。</p>
+<h4 id="4-5-SplitFS性能分解测试"><a href="#4-5-SplitFS性能分解测试" class="headerlink" title="4.5 SplitFS性能分解测试"></a>4.5 SplitFS性能分解测试</h4><p>这里设计了顺序4K覆盖写与追加写两个实验，<code>fsync()</code>在每次操作后都会被调用，实验结果如下：</p>
+<p><img src="/images/blogs/csdn-127185626/8.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><strong>顺序覆盖写</strong>：性能是EXT4 DAX的两倍，因为SplitFS直接通过<code>nt-store</code>进行数据写入；</li>
+<li><strong>顺序追加写入</strong>：仅使用<code>staging file</code>来buffer数据性能提高了2倍，这是因为在<code>fsync()</code>时存在大量数据拷贝；加入<code>relink</code>后，避免了这些数据拷贝，因此性能变为EXT4 DAX的5倍；</li>
+</ul>
+<h4 id="4-6-不同I-x2F-O模式下性能"><a href="#4-6-不同I-x2F-O模式下性能" class="headerlink" title="4.6 不同I&#x2F;O模式下性能"></a>4.6 不同I&#x2F;O模式下性能</h4><p>测试顺序读、随机读、顺序写、随机写、追加写，单次I&#x2F;O 4KB，共128MB。测试结果如下图所示</p>
+<p><img src="/images/blogs/csdn-127185626/9.png" alt="在这里插入图片描述"></p>
+<p>在所有模式下，SplitFS均有不同程度的提升，其中：</p>
+<ul>
+<li>在POSIX和SYNC模式下append提升最显著，因为避免了陷入内核，所有写操作均在用户态完成。</li>
+<li>在STRICT模式下，SplitFS的性能有了下降，这是因为日志机制。但其仍然快于NOVA。</li>
+</ul>
+<h4 id="4-7-减少软件开销"><a href="#4-7-减少软件开销" class="headerlink" title="4.7 减少软件开销"></a>4.7 减少软件开销</h4><p>定义软件开销时间&#x3D;一次系统调用的时间-访问PM设备的时间。下图展示了SplitFS在写繁重负载下的软件开销：</p>
+<p><img src="/images/blogs/csdn-127185626/10.png" alt="请添加图片描述"></p>
+<p>这里简要说明上图的负载：</p>
+<ul>
+<li><strong>Load A与Run A</strong>：LevelDB上运行YCSB的Load A和Run A</li>
+<li><strong>TPCC</strong>：SQLite上运行TPCC</li>
+</ul>
+<p>不用多说，SplitFS怎么都是最少的。</p>
+<h4 id="4-8-数据繁重型负载上的性能"><a href="#4-8-数据繁重型负载上的性能" class="headerlink" title="4.8 数据繁重型负载上的性能"></a>4.8 数据繁重型负载上的性能</h4><p>和NOVA、EXT4 DAX、PMFS相比，在YCSB、TPCC等工作负载上均有提升。</p>
+<p><img src="/images/blogs/csdn-127185626/11.png" alt="请添加图片描述"></p>
+<p>与Strata相比，SplitFS也均有不小的提升：</p>
+<p><img src="/images/blogs/csdn-127185626/12.png" alt="请添加图片描述"></p>
+<h4 id="4-9-元数据繁重型负载上的性能"><a href="#4-9-元数据繁重型负载上的性能" class="headerlink" title="4.9 元数据繁重型负载上的性能"></a>4.9 元数据繁重型负载上的性能</h4><p>GIT、TAR、RSYNC是元数据繁重型负载，如图6所示，SplitFS在这些负载的性能上没有太大的提升，反而有所下降，最大性能下降为13%。这是因为SplitFS在元数据操作方面要构建、维护额外的结构。</p>
+<h4 id="4-10-资源开销"><a href="#4-10-资源开销" class="headerlink" title="4.10 资源开销"></a>4.10 资源开销</h4><p>SplitFS要消耗内存资源来维护文件相关的元数据，例如追踪已打开的文件描述符、<code>staging file</code>等，这里对SplitFS的内存消耗和CPU利用率进行了评估：</p>
+<ul>
+<li><strong>内存开销</strong>：最多只使用100MB，STRICT模式下多用40MB；</li>
+<li><strong>CPU利用率</strong>：后台线程占用一个物理线程，有时会占用100%的CPU；</li>
+</ul>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><p>SplitFS最大的贡献在于提出了一种新型文件系统架构：利用<code>mmap()</code>构建从用户态到内核态的关联，并能够在用户态对数据进行操作，从而大大提升了文件系统数据操作的性能。</p>
+<p>此外，SplitFS的多一致性模式设计（允许不同应用同时运行不同的一致性模式）也为我们带来了不小的启发。</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/filesystem/" rel="tag">filesystem</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/nvm/" rel="tag">nvm</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/pmfs/" rel="tag">pmfs</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/" rel="tag">文件系统</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/11/11/csdn-127800849/">← Review of Algorithm (HITSZ) 含22年真题回忆</a>
+        <a rel="next" href="/2022/09/18/csdn-126912203/">用soul宏包解决Latex \underline换行问题 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

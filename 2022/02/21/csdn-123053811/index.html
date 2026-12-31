@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>编译静态文件系统测试工具【Filebench】并在QEMU中运行 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/02/21/csdn-123053811/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="编译静态文件系统测试工具【Filebench】并在QEMU中运行 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/02/21/csdn-123053811/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>编译静态文件系统测试工具【Filebench】并在QEMU中运行</h1>
+      <div class="post-meta">
+        <time datetime="2022-02-21T19:47:00.000Z">2022-02-21</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-123053811" data-base="858">858</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>承接自上一篇文章<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/123042962?spm=1001.2014.3001.5502">编译静态文件系统测试工具【FIO】并在QEMU中运行</a>，光有个FIO可能还不够，我们继续将Filebench这个文件系统测试工具也移植到我们的QEMU中</p>
+</blockquote>
+<h2 id="1-手动处理"><a href="#1-手动处理" class="headerlink" title="1. 手动处理"></a>1. 手动处理</h2><p>Filebench不像FIO那样有<code>--build-static</code>选项可以配置为静态二进制文件，需要一些额外的操作。</p>
+<p>首先，下载相应源码：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git clone https://github.com/filebench/filebench.git &amp;&amp; cd filebench</span><br></pre></td></tr></table></figure>
+
+<p>接着，按照README处理，生成相应的<code>configure</code>文件：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">libtoolize</span><br><span class="line">aclocal</span><br><span class="line">autoheader</span><br><span class="line">automake --add-missing</span><br><span class="line">autoconf</span><br></pre></td></tr></table></figure>
+
+<p>接下来运行<code>configure</code>，这里为了编译为静态可执行文件，我们加入了一堆FLAGS：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./configure LDFLAGS=&quot;-static -Wl,--gc-sections&quot; CFLAGS=&quot;-static -ffunction-sections -fdata-sections&quot; CPPFLAGS=&quot;-static-libstdc++&quot; --prefix=/home/filebench-static</span><br></pre></td></tr></table></figure>
+
+<hr>
+<p>PS：接触GCC选项不久的童鞋可能并不知道为啥要加这些，其实博主本人也暂时一知半解，工具嘛，暂时会用就行。那么，我们就要<strong>充分运用手中的工具</strong>，例如，FIO可以编译静态可执行文件，那么它是如何实现这一步的？结果是添加了这些FLAG，于是我们自然地把这些FLAG搬过来即可。</p>
+<p>好了，接下来运行</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">make &amp;&amp; make install</span><br></pre></td></tr></table></figure>
+
+<p>然而，令人沮丧的是，<strong>用上述方法产生的二进制文件并不是静态可执行文件</strong>。观察<code>make</code>命令的输出，我发现一个奇怪的事情：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">/bin/sh ./libtool  --tag=CC   --mode=link gcc -Wall -Wno-unknown-pragmas</span><br><span class="line"> -static -ffunction-sections -fdata-sections  -static -Wl,--gc-sections </span><br><span class="line"> -o filebench eventgen.o fb_avl.o fb_localfs.o fb_random.o fileset.o </span><br><span class="line"> flowop.o flowop_library.o gamma_dist.o ipc.o misc.o multi_client_sync.o </span><br><span class="line"> parser_gram.o parser_lex.o procflow.o stats.o threadflow.o utils.o </span><br><span class="line"> vars.o ioprio.o fbtime.o fb_cvar.o aslr.o cvars/mtwist/mtwist.o  -ldl -</span><br><span class="line"> lpthread -lm  </span><br><span class="line"></span><br><span class="line">libtool: link: gcc -Wall -Wno-unknown-pragmas -ffunction-sections -</span><br><span class="line">fdata-sections -Wl,--gc-sections -o filebench eventgen.o fb_avl.o </span><br><span class="line">fb_localfs.o fb_random.o fileset.o flowop.o flowop_library.o </span><br><span class="line">gamma_dist.o ipc.o misc.o multi_client_sync.o parser_gram.o parser_lex.o </span><br><span class="line">procflow.o stats.o threadflow.o utils.o vars.o ioprio.o fbtime.o </span><br><span class="line">fb_cvar.o aslr.o cvars/mtwist/mtwist.o  -ldl -lpthread -lm</span><br></pre></td></tr></table></figure>
+
+<p>我的<code>-static</code>选项在进入<code>./libtool</code>工具后就全部消失了？WTF？？？</p>
+<p>在<code>./libtool</code>脚本里搜索<code>static</code>相关的语句，有了重大发现：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">&quot;Usage: $progname [OPTION]... --mode=link LINK-COMMAND...</span><br><span class="line"></span><br><span class="line">Link object files or libraries together to form another library, or to</span><br><span class="line">create an executable program.</span><br><span class="line"></span><br><span class="line">LINK-COMMAND is a command using the C compiler that you would use to create</span><br><span class="line">a program from several object files.</span><br><span class="line"></span><br><span class="line">The following components of LINK-COMMAND are treated specially:</span><br><span class="line"></span><br><span class="line">  -all-static       do not do any dynamic linking at all</span><br><span class="line">  -avoid-version    do not add a version suffix if possible</span><br><span class="line">  -bindir BINDIR    specify path to binaries directory (for systems where</span><br><span class="line">                    libraries must be found in the PATH setting at runtime)</span><br><span class="line">  -dlopen FILE      &#x27;-dlpreopen&#x27; FILE if it cannot be dlopened at runtime</span><br><span class="line">  -dlpreopen FILE   link in FILE and add its symbols to lt_preloaded_symbols</span><br><span class="line">  -export-dynamic   allow symbols from OUTPUT-FILE to be resolved with dlsym(3)</span><br><span class="line">  -export-symbols SYMFILE</span><br><span class="line">  ...</span><br></pre></td></tr></table></figure>
+
+<p>原来如此，我们可以在<code>--mode=link</code>后面加上<code>-all-static</code>标志，这个被称作LINK-COMMAND。试一下加上<code>-all-static</code>后运行上面的命令：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">./libtool  --tag=CC   --mode=link -all-static gcc -Wall -Wno-unknown-pragmas </span><br><span class="line">-static -ffunction-sections -fdata-sections  -static -Wl,--gc-sections </span><br><span class="line">-o filebench eventgen.o fb_avl.o fb_localfs.o fb_random.o fileset.o </span><br><span class="line">flowop.o flowop_library.o gamma_dist.o ipc.o misc.o multi_client_sync.o </span><br><span class="line">parser_gram.o parser_lex.o procflow.o stats.o threadflow.o utils.o </span><br><span class="line">vars.o ioprio.o fbtime.o fb_cvar.o aslr.o cvars/mtwist/mtwist.o  -ldl </span><br><span class="line">-lpthread -lm</span><br></pre></td></tr></table></figure>
+
+<p>报错，显示<code>unrecognised xxx</code>，急死我了。最后，经过一顿<code>google</code>操作，我发现<a target="_blank" rel="noopener" href="https://www.sourceware.org/autobook/autobook/autobook_51.html">官方文章</a>这样写道：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">	</span></span><br><span class="line"><span class="meta prompt_">$ </span><span class="language-bash">libtool gcc -static -o hello main.c libhello.la</span></span><br><span class="line">gcc -o hello main.c ./.libs/libhello.a</span><br><span class="line"></span><br><span class="line">In this case, the ‘-static’ switch instructs </span><br><span class="line">libtool to choose the static component of </span><br><span class="line">any uninstalled Libtool library.</span><br><span class="line"></span><br><span class="line">You could have specified ‘-all-static’ instead, </span><br><span class="line">which instructs libtool to link the executable with only static libraries (wherever possible), </span><br><span class="line">for any Libtool or native libraries used.</span><br></pre></td></tr></table></figure>
+
+<p>无语了，原来是加到<code>gcc</code>后面。OK，那现在就明白了，把<code>-all-static</code>换个位置就好了：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">./libtool  --tag=CC  -all-static --mode=link  gcc -Wall -Wno-unknown-pragmas </span><br><span class="line">-static -ffunction-sections -fdata-sections  -static -Wl,--gc-sections </span><br><span class="line">-o filebench eventgen.o fb_avl.o fb_localfs.o fb_random.o fileset.o </span><br><span class="line">flowop.o flowop_library.o gamma_dist.o ipc.o misc.o multi_client_sync.o </span><br><span class="line">parser_gram.o parser_lex.o procflow.o stats.o threadflow.o utils.o </span><br><span class="line">vars.o ioprio.o fbtime.o fb_cvar.o aslr.o cvars/mtwist/mtwist.o  -ldl </span><br><span class="line">-lpthread -lm</span><br></pre></td></tr></table></figure>
+
+<p>好，运行完毕后就可以起飞了🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+<p>我们将其与生成的<code>.f</code>文件一起放到QEMU的<code>initramfs</code>下，启动QEMU并运行相应命令（注意，这个<code>fileserver.f</code>是我自己修改了的），OK，Work Like A Charm。</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">/ # filebench -f fileserver.f </span><br><span class="line">Filebench Version 1.5-alpha3</span><br><span class="line">0.000: Allocated 177MB of shared memory</span><br><span class="line">0.001: Failed to open cvar directory around line 1</span><br><span class="line">0.003: File-server Version 3.0 personality successfully loaded</span><br><span class="line">0.003: Populating and pre-allocating filesets</span><br><span class="line">0.045: bigfileset populated: 10000 files, avg. dir. width = 20, avg. dir. depth = 3.1, 0 leafdirs, 9.766MB total size</span><br><span class="line">0.045: Removing bigfileset tree (if exists)</span><br><span class="line">0.548: Pre-allocating directories in bigfileset tree</span><br><span class="line">0.579: Pre-allocating files in bigfileset tree</span><br><span class="line">1.363: Waiting for pre-allocation to finish (in case of a parallel pre-allocation)</span><br><span class="line">1.364: Population and pre-allocation of filesets completed</span><br><span class="line">1.370: Starting 1 filereader instances</span><br><span class="line">2.481: Running...</span><br><span class="line">3.482: Run took 1 seconds...</span><br><span class="line">3.509: Per-Operation Breakdown</span><br><span class="line">statfile1            1653ops     1652ops/s   0.0mb/s    0.369ms/op [0.010ms - 71.108ms]</span><br><span class="line">deletefile1          1670ops     1669ops/s   0.0mb/s    1.623ms/op [0.033ms - 66.410ms]</span><br><span class="line">closefile3           1676ops     1675ops/s   0.0mb/s    0.056ms/op [0.004ms - 40.506ms]</span><br><span class="line">readfile1            1676ops     1675ops/s   1.7mb/s    0.490ms/op [0.010ms - 75.539ms]</span><br><span class="line">openfile2            1681ops     1680ops/s   0.0mb/s    1.665ms/op [0.021ms - 96.120ms]</span><br><span class="line">closefile2           1685ops     1684ops/s   0.0mb/s    0.219ms/op [0.004ms - 75.108ms]</span><br><span class="line">appendfilerand1      1686ops     1685ops/s  13.0mb/s    1.176ms/op [0.014ms - 82.341ms]</span><br><span class="line">openfile1            1692ops     1691ops/s   0.0mb/s    2.361ms/op [0.024ms - 129.976ms]</span><br><span class="line">closefile1           1693ops     1692ops/s   0.0mb/s    0.372ms/op [0.004ms - 57.119ms]</span><br><span class="line">wrtfile1             1694ops     1693ops/s   1.7mb/s    0.680ms/op [0.013ms - 64.137ms]</span><br><span class="line">createfile1          1701ops     1700ops/s   0.0mb/s    5.940ms/op [0.049ms - 159.888ms]</span><br><span class="line">3.512: IO Summary: 18507 ops 18495.015 ops/s 1675/3378 rd/wr  16.3mb/s 1.365ms/op</span><br><span class="line">3.512: Shutting down processes</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-自动处理"><a href="#2-自动处理" class="headerlink" title="2. 自动处理"></a>2. 自动处理</h2><p>还是一样的，博主是一个喜欢自动化的人，能用脚本来做的事就用脚本做吧~千万不要动手，当大家<strong>生成configure文件后</strong>，就可以用下面的脚本（<code>build_filebench.sh</code>）来自动编译filebench的静态可执行文件了！</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!/bin/sh</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">build_filebench.sh</span></span><br><span class="line"></span><br><span class="line">./configure LDFLAGS=&quot;-static -Wl,--gc-sections&quot; CFLAGS=&quot;-static -ffunction-sections -fdata-sections&quot; CPPFLAGS=&quot;-static-libstdc++&quot; --prefix=$1</span><br><span class="line">orig=&#x27;$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS)&#x27;</span><br><span class="line">new=&#x27;$(LIBTOOLFLAGS) --mode=link $(CCLD) -all-static $(AM_CFLAGS) $(CFLAGS)&#x27;</span><br><span class="line">sed -i &quot;s/$orig/$new/g&quot; Makefile</span><br><span class="line"></span><br><span class="line">make -j$(nproc) &amp;&amp; make install</span><br></pre></td></tr></table></figure>
+
+<p>用法：<br>将该脚本放置在filebench根目录下，然后运行，其中，<code>path</code>是指定的安装目录：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">chmod +x build_filebench.sh</span><br><span class="line">./build_filebench.sh /path</span><br></pre></td></tr></table></figure>
+
+<p>OK，再次起飞🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/file-system/" rel="tag">file system</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/filebench/" rel="tag">filebench</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/qemu/" rel="tag">qemu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7/" rel="tag">测试工具</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/02/26/csdn-123148047/">← Windows10 SVG转PDF</a>
+        <a rel="next" href="/2022/02/21/csdn-123042962/">编译静态文件系统测试工具【FIO】并在QEMU中运行 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

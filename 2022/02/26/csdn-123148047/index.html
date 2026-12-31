@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Windows10 SVG转PDF · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/02/26/csdn-123148047/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Windows10 SVG转PDF · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/02/26/csdn-123148047/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Windows10 SVG转PDF</h1>
+      <div class="post-meta">
+        <time datetime="2022-02-26T12:32:02.000Z">2022-02-26</time>
+         · <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-123148047" data-base="1583">1,583</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>写论文经常要特定格式的图片文件，例如EPS、PDF等，博主喜爱用PPT绘图，但不巧，PPT只能导出SVG格式的图片，那么如何在Win10上将SVG转为PDF格式呢？不多BB，直接来看</p>
+</blockquote>
+<h2 id="1-下载inkscape"><a href="#1-下载inkscape" class="headerlink" title="1. 下载inkscape"></a>1. 下载inkscape</h2><p><code>inkscape</code>是一款绘图软件，但其可以用命令行的方式进行各种格式的图片转换，这是首要工具，下载<a target="_blank" rel="noopener" href="https://inkscape.org/release/inkscape-1.1.2/">链接</a>，注意，安装过程中一定要<strong>将其加入环境变量</strong>。</p>
+<p>如何验证<code>inkscape</code>成功加入到了环境变量中呢？打开CMD，输入下述命令即可：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">inkscape --version</span><br></pre></td></tr></table></figure>
+
+<p>出现下述截图即可<br><img src="/images/blogs/csdn-123148047/1.png" alt="在这里插入图片描述"></p>
+<h2 id="2-Bat脚本"><a href="#2-Bat脚本" class="headerlink" title="2. Bat脚本"></a>2. Bat脚本</h2><p>在你存放SVG图片的路径下添加<code>.bat</code>文件，内容为：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">@<span class="built_in">echo</span> off</span><br><span class="line">setlocal enabledelayedexpansion</span><br><span class="line"></span><br><span class="line"><span class="built_in">set</span> DestPath=%~dp0\</span><br><span class="line"><span class="built_in">set</span> PdfPath=%~dp0\</span><br><span class="line"><span class="built_in">set</span> DestExt=*.svg</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> /f <span class="string">&quot;delims=&quot;</span> %%i <span class="keyword">in</span> (<span class="string">&#x27;dir /b/a-d/oN  %DestPath%\%DestExt%&#x27;</span>)  <span class="keyword">do</span> (</span><br><span class="line">  <span class="built_in">set</span> origin_file=%DestPath%%%i</span><br><span class="line">  <span class="built_in">set</span> target_fle=%PdfPath%%%~ni.pdf</span><br><span class="line">  <span class="built_in">echo</span> Start transform from !origin_file! to !target_fle!</span><br><span class="line">  @REM inkscape -D -z --file=!origin_file! --export-pdf=!target_fle! --export-latex --export-area-drawing</span><br><span class="line">  inkscape --export-filename=!target_fle! !origin_file! </span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">pause</span><br></pre></td></tr></table></figure>
+
+<p>该脚本能够将该目录下的所有以<code>.svg</code>结尾的图片转为<code>.pdf</code>格式，如下图所示<br><img src="/images/blogs/csdn-123148047/2.png" alt="在这里插入图片描述"><br>以后把<code>.svg</code>放到这个文件夹下，运行<code>convert.bat</code>就好。这样就不用再苦逼的每次都百度“在线SVG转PDF”，然后出来一堆乱七八糟的东西了，OK，起飞🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/SVG%E8%BD%ACPDF/" rel="tag">SVG转PDF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/windows-10/" rel="tag">windows 10</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/02/28/csdn-122949666/">← Xamarin.Forms实践之路——Curve Image</a>
+        <a rel="next" href="/2022/02/21/csdn-123053811/">编译静态文件系统测试工具【Filebench】并在QEMU中运行 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

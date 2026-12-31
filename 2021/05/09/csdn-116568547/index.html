@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>数据库复习 - PART3 - 物理存储实现 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/05/09/csdn-116568547/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="数据库复习 - PART3 - 物理存储实现 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/05/09/csdn-116568547/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>数据库复习 - PART3 - 物理存储实现</h1>
+      <div class="post-meta">
+        <time datetime="2021-05-09T19:07:02.000Z">2021-05-09</time>
+         · <a class="category-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B3%BB%E7%BB%9F/">数据库系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-116568547" data-base="1182">1,182</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="数据库复习-PART3-物理存储实现"><a href="#数据库复习-PART3-物理存储实现" class="headerlink" title="数据库复习 - PART3 - 物理存储实现"></a>数据库复习 - PART3 - 物理存储实现</h2><h3 id="8-物理存储"><a href="#8-物理存储" class="headerlink" title="8. 物理存储"></a>8. 物理存储</h3><h4 id="8-1-存储体系结构"><a href="#8-1-存储体系结构" class="headerlink" title="8.1 存储体系结构"></a>8.1 存储体系结构</h4><ul>
+<li>磁盘</li>
+<li>内存</li>
+<li>缺页、换页</li>
+</ul>
+<h4 id="8-2-磁盘的特性与结构"><a href="#8-2-磁盘的特性与结构" class="headerlink" title="8.2 磁盘的特性与结构"></a>8.2 磁盘的特性与结构</h4><blockquote>
+<p>磁盘结构：</p>
+<ul>
+<li>磁盘</li>
+<li>磁道</li>
+<li>扇区</li>
+<li>磁头</li>
+<li><strong>柱面，多个盘面的相同位置的磁道构成一个虚拟的圆柱体</strong></li>
+</ul>
+</blockquote>
+<h5 id="8-2-1-磁盘的数据访问"><a href="#8-2-1-磁盘的数据访问" class="headerlink" title="8.2.1 磁盘的数据访问"></a>8.2.1 磁盘的数据访问</h5><p><strong>例：</strong></p>
+<p>目标磁盘参数如下：</p>
+<p>磁盘以7200r&#x2F;min旋转；</p>
+<p>柱面之间移动磁头组合从启动到停止花费1ms，每移动4000个柱面需要1ms，即磁头在0.00025ms内移动一个磁道；</p>
+<p>一个磁盘块 &#x3D; 4个扇区 &#x3D; 16KB</p>
+<p>假设磁盘块传输时间为0.13ms，问最长时间与平均时间。</p>
+<p><strong>解：</strong></p>
+<p><strong>最长时间 &#x3D; 最长寻道时间（最内圈到最外圈）+ 最长旋转时间（旋转一周）+ 传输时间；</strong></p>
+<p>旋转一周耗时 &#x3D; 60 s &#x2F; 7200 &#x3D; 8.33ms</p>
+<p>最长寻道时间 &#x3D; （启动时间 + 结束时间）+ 移动时间 &#x3D; 1ms + 65536 * （1ms &#x2F; 4000） &#x3D; 17.38ms</p>
+<p>故最长时间 &#x3D; 17.38s</p>
+<p><strong>平均时间 &#x3D; 平均寻道时间（走1&#x2F;3）+ 平均旋转时间（旋转半周） + 传输时间；</strong></p>
+<p>平均寻道时间 &#x3D; （启动时间 + 结束时间）+ 移动时间 &#x3D; 1ms + 65536 * （1ms &#x2F; 4000 * 3） &#x3D; 6.46ms</p>
+<p>平均旋转时间 &#x3D; 8.33ms &#x2F; 2 &#x3D; 4.17ms</p>
+<p>故平均时间 &#x3D; 10.76ms</p>
+<h5 id="8-2-2-RAID技术"><a href="#8-2-2-RAID技术" class="headerlink" title="8.2.2 RAID技术"></a>8.2.2 RAID技术</h5><ul>
+<li>RAID0：块级拆分无冗余；（坏盘处理）</li>
+<li>RAID1：每一个磁盘有一个镜像磁盘C；（IO开销、成本增大）</li>
+<li>RAID2：位交叉<strong>纠错</strong>，4个磁盘存储4位 + 3个校验盘P存储3校验位；</li>
+<li>RAID3：位交叉<strong>检验</strong>，4个磁盘存储4位 + 1个校验盘P存储1位（借助于扇区读写校验判断出错磁 盘，再依据校验盘进行纠错）；（对校验盘要求较高，每次IO都需要访问该校验盘）</li>
+<li>RAID4：块交叉检验，块拆分存储；</li>
+<li>RAID5：块交叉分布式校验，<strong>块拆分存储，各块互为校验盘</strong>；</li>
+</ul>
+<blockquote>
+<p><strong>位拆分：</strong> 将一个字节拆分成8个bit位，不同比特位存储在不同磁盘上；</p>
+<p><strong>块拆分：</strong> 文件由多个块组成，<strong>不同块存储于不同磁盘中</strong>；</p>
+</blockquote>
+<h4 id="8-3-DBMS数据存储与查询实现的基本思想"><a href="#8-3-DBMS数据存储与查询实现的基本思想" class="headerlink" title="8.3 DBMS数据存储与查询实现的基本思想"></a>8.3 DBMS数据存储与查询实现的基本思想</h4><blockquote>
+<p>基本思想：从磁盘读入至内存缓冲区，在缓冲区中进行查询操作，<strong>可利用索引文件操作</strong></p>
+</blockquote>
+<p><img src="/images/blogs/csdn-116568547/1.png" alt="在这里插入图片描述"></p>
+<h4 id="8-4-记录与磁盘块的映射"><a href="#8-4-记录与磁盘块的映射" class="headerlink" title="8.4 记录与磁盘块的映射"></a>8.4 记录与磁盘块的映射</h4><ul>
+<li><p>简介</p>
+<p>逻辑层：表、属性、记录；</p>
+<p>物理层：磁盘块、<strong>0&#x2F;1</strong>数据；</p>
+</li>
+<li><p>数据库中记录的<strong>区分</strong>和记录内属性的<strong>区分</strong></p>
+<ul>
+<li>定长记录：按长度区分；</li>
+<li>变长记录：块头指针、标志位；</li>
+</ul>
+</li>
+<li><p>记录与磁盘块关系</p>
+<ul>
+<li>非跨块：浪费存储空间，磁盘块间可并行查找；（以空间换时间）</li>
+<li>跨块：节省存储空间，磁盘块间有关联需串行；（以时间换空间）</li>
+</ul>
+</li>
+<li><p>表在磁盘块中的分配方式：</p>
+<ul>
+<li>连续分配：拓展问题；</li>
+<li>链接分配：指针指，访问速度不行；</li>
+<li>按簇分配：结合前二者，簇之间指针连接；</li>
+<li>索引分配：类似extfs中的inode；</li>
+</ul>
+</li>
+</ul>
+<h4 id="8-5-数据库文件组织方式"><a href="#8-5-数据库文件组织方式" class="headerlink" title="8.5 数据库文件组织方式"></a>8.5 数据库文件组织方式</h4><ul>
+<li><p>文件组织</p>
+<p>指数据<strong>组织成记录、块和访问结构</strong>的方式，包括<strong>把记录和块</strong>存储在磁盘上的方式，以及记录与块之间相互联系的方法；</p>
+</li>
+<li><p>存取方法</p>
+<p>指<strong>对文件所采取的存取操作方法</strong>；</p>
+</li>
+<li><p><strong>无序文件组织（堆文件 heap file或 桩文件pile file）</strong></p>
+<ul>
+<li>基本思想：LOG型，记录总是<strong>插入文件末尾</strong>或者插入被<strong>标记过期的位置</strong>；</li>
+<li>特点：<strong>更新效率高、检索效率低</strong></li>
+<li>垃圾回收机制：<strong>数据库重组</strong>，即每隔一段时间进行垃圾回收，内存紧缩；</li>
+</ul>
+</li>
+<li><p><strong>有序文件组织（排序文件 Sequential file）</strong></p>
+<ul>
+<li><p>基本思想：按照<strong>某属性顺序</strong>插入数据；被排序关键字被称为<strong>排序字段或排序码</strong>，通常为<strong>主键</strong>；</p>
+</li>
+<li><p>特点：当<strong>按照排序字段检索</strong>时，效率会大大提高；但<strong>按照非排序字段检索</strong>时，速度可能没有很大的提升；有序文件更新效率低下，因为<strong>更新时要移动其他记录</strong>；</p>
+</li>
+<li><p><strong>改进方法</strong>：</p>
+<p>使用溢出（Overflow）策略：为未来将插入的元组预留空间（<strong>造成空间浪费</strong>），或使用一个临时的<strong>无序文件</strong>（溢出文件）保留新增记录；</p>
+<p>此时，<strong>检索操作</strong>既要操作<strong>主文件</strong>，又要操作<strong>溢出文件</strong>；</p>
+<p>因此，我们利用<strong>数据库重组</strong>机制来将溢出文件合并入主文件，以此<strong>恢复主文件中的记录顺序</strong>；</p>
+</li>
+</ul>
+</li>
+<li><p><strong>散列文件（Hash File）</strong></p>
+<ul>
+<li><p>基本思想：计算记录的<strong>某属性或属性组的Hash值</strong>，将其放入对应的Hash桶中；被用于计算散列的属性或被称为<strong>散列字段</strong>或<strong>散列码</strong>；</p>
+</li>
+<li><p>特点：检索效率和更新效率都有所提高；</p>
+</li>
+<li><p><strong>溢出处理：</strong></p>
+<p>桶大小有限，当桶溢出后，利用<strong>链接法</strong>创建新的<strong>溢出桶</strong>；</p>
+</li>
+</ul>
+</li>
+<li><p><strong>聚簇文件（Clustering File）</strong></p>
+<ul>
+<li>基本思想：将具有<strong>相同或相似属性值的记录</strong>存放于<strong>连续的磁盘簇块</strong>中；（还有多表聚簇，如下图所示）</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/2.png" alt="在这里插入图片描述"></p>
+<h3 id="9-数据库索引"><a href="#9-数据库索引" class="headerlink" title="9. 数据库索引"></a>9. 数据库索引</h3><h4 id="9-1-索引基本概念列表"><a href="#9-1-索引基本概念列表" class="headerlink" title="9.1 索引基本概念列表"></a>9.1 索引基本概念列表</h4><ul>
+<li><p><strong>主文件：</strong> 目标存储表；</p>
+</li>
+<li><p><strong>索引文件：</strong> 存储索引项的文件；</p>
+</li>
+<li><p><strong>索引项：</strong>（索引字段，行指针）；（也有不是这样的，例如对于顺序存储文件，我们就不该这么做）；</p>
+</li>
+<li><p><strong>索引字段：</strong> 通常存储了索引字段的每一个值；</p>
+</li>
+<li><p><strong>行指针：</strong> 指向包含索引字段值的记录<strong>在磁盘上的物理位置</strong>；</p>
+</li>
+<li><p><strong>两种文件组织方式：</strong> 排序索引文件、散列索引文件；</p>
+</li>
+<li><p><strong>稠密索引：</strong> 对于主文件中每一个记录，<strong>都有一个索引项和它对应</strong>，指明该记录所在位置，这样的索引称为<strong>稠密索引</strong>；</p>
+<ul>
+<li><p><strong>候选键：</strong> 索引文件包含每一条记录；索引文件无，主文件无；</p>
+</li>
+<li><p><strong>非候选键：</strong></p>
+<ul>
+<li><p>方案一：索引文件中索引字段<strong>不重复</strong>，<strong>要求主文件排序</strong>；</p>
+</li>
+<li><p>方案二：索引文件中索引字段<strong>存在重复</strong>；</p>
+</li>
+<li><p>方案三：引入<strong>指针桶</strong>处理索引字段多记录情况，如下图；</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/3.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+</li>
+<li><p><strong>稀疏索引：</strong>与稠密索引相对，主文件中只有<strong>部分记录</strong>与索引项相对；<strong>要求主文件必须按索引字段排序存储</strong>；</p>
+</li>
+<li><p><strong>主索引：</strong>对每一个存储块有一个索引项，索引项的总数和存储表所占的存储块数相同，记录每块第一条记录；被称为<strong>锚记录</strong>或<strong>块锚</strong>；<strong>主索引文件一般是排序文件</strong>，也一般建立在排序文件之上；</p>
+</li>
+<li><p><strong>辅助索引：</strong>是<strong>稠密索引</strong>，定义在<strong>主文件的任一或多个非排序字段</strong>上的辅助存储结构；</p>
+</li>
+<li><p><strong>聚簇索引：</strong>是指<strong>索引中邻近的记录</strong>在<strong>主文件中也是临近存储</strong>的；聚簇索引通常定义在<strong>聚簇字段</strong>上（即该字段的每个记录取值<strong>不唯一</strong>）；<strong>索引项指向块号</strong>；</p>
+</li>
+<li><p><strong>非聚簇索引：</strong>是指<strong>索引中邻近的记录</strong>在<strong>主文件中不一定是临近存储</strong>的；<strong>索引项指向记录</strong>；</p>
+</li>
+<li><p><strong>主索引&#x2F;聚簇索引能够决定记录存储位置；但非聚簇索引只能用于查询，指出已存储记录位置</strong>（答案显而易见，因为前者有序，后者无序，<strong>有序即可规划存放位置</strong>，无序则无法规划）；</p>
+</li>
+<li><p>一个主文件只能有一个主索引，但可有多个辅助索引；</p>
+</li>
+<li><p>一个主文件只能有一个聚簇索引，但可有多个非聚簇索引；（显而易见，因为<strong>只能同时保证对一个字段排序</strong>）；</p>
+</li>
+<li><p><strong>倒排索引：</strong> 用关键词索引文章；</p>
+</li>
+<li><p><strong>多级索引：</strong> 如B&#x2F;B+树索引；</p>
+</li>
+<li><p><strong>多属性索引：</strong> 索引字段由表中的<strong>多个属性构成</strong>；</p>
+</li>
+<li><p><strong>散列索引：</strong> Hash桶相关；</p>
+</li>
+<li><p><strong>网格索引：</strong> 使用多索引字段进行交叉联合定位与检索；</p>
+</li>
+</ul>
+<h4 id="9-2-B-树索引"><a href="#9-2-B-树索引" class="headerlink" title="9.2 B+树索引"></a>9.2 B+树索引</h4><ul>
+<li><p>基本结构<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>&lt;</mo><msub><mi>p</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>k</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>p</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>k</mi><mn>2</mn></msub><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><msub><mi>p</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>p</mi><mi>n</mi></msub><mo>&gt;</mo></mrow><annotation encoding="application/x-tex">&lt;p_1,k_1,p_2,k_2…p_&amp;#123;n-1&amp;#125;,k_&amp;#123;n-1&amp;#125;,p_n&gt;</annotation></semantics></math></span><br>其中，pi指向 k（i-1）≤ k &lt; ki的<strong>索引块</strong>，pn指向下一个<strong>索引块</strong>；</p>
+<p>对于<strong>叶节点</strong>，<strong>pi 指向 k &#x3D; ki的主文件记录</strong>；</p>
+</li>
+<li><p>约束</p>
+<ul>
+<li><p>一个索引块中的<strong>实际索引指针个数d</strong>，满足（根节点除外）：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>n</mi><mi mathvariant="normal">&#x2F;</mi><mn>2</mn><mo>≤</mo><mi>d</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n&#x2F;2 \le d \le n</annotation></semantics></math></span><br>即至少用一半的指针</p>
+</li>
+<li><p>根节点至少两个指针被使用；</p>
+</li>
+<li><p>给出公式（<strong>此时n为Key的数量</strong>）：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>非叶节点：至少</mtext><mo stretchy="false">⌈</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">&#x2F;</mi><mn>2</mn><mo stretchy="false">⌉</mo><mtext>个指针，至少</mtext><mo stretchy="false">⌈</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">&#x2F;</mi><mn>2</mn><mo stretchy="false">⌉</mo><mo>−</mo><mn>1</mn><mtext>个键值</mtext><mspace linebreak="newline"></mspace><mtext>叶节点</mtext><mo>:</mo><mtext>至少</mtext><mo stretchy="false">⌊</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">&#x2F;</mi><mn>2</mn><mo stretchy="false">⌋</mo><mtext>个指针，至少</mtext><mo stretchy="false">⌊</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">&#x2F;</mi><mn>2</mn><mo stretchy="false">⌋</mo><mtext>个键值</mtext></mrow><annotation encoding="application/x-tex">非叶节点：至少\lceil (n+1)&#x2F;2 \rceil个指针，至少\lceil (n+1)&#x2F;2 \rceil - 1个键值 \ 叶节点:至少\lfloor (n+1)&#x2F;2 \rfloor个指针，至少\lfloor (n+1)&#x2F;2 \rfloor个键值</annotation></semantics></math></span></p>
+</li>
+</ul>
+</li>
+<li><p>插入</p>
+<p>要点：插入处分裂，调整上面的节点，能分裂就不要加Key；</p>
+</li>
+<li><p>删除</p>
+</li>
+<li><p>应用：</p>
+<ul>
+<li><p>用B+树建立<strong>主键属性稠密索引</strong></p>
+<p>索引字段是主文件的主键，索引是稠密的；</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/4.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>用B+树建立稀疏索引（或<strong>主索引</strong>）</p>
+<p>索引字段是主文件的主键，<strong>索引是稀疏</strong>的。主文件必须按主键排序。指针指向的是<strong>数据块</strong>；<br><img src="/images/blogs/csdn-116568547/5.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>用B+树建立<strong>非键属性稠密索引</strong></p>
+<p>索引字段是<strong>主文件的非主键属性</strong>，索引<strong>是稠密的</strong>。主文件<strong>按非键属性排序</strong>，索引文件的索引字段是无重复的。<strong>指针指向的是记录</strong>。（<strong>通过记录继续往下走</strong>）；</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/6.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>用B+树建立非键属性稠密索引</p>
+<p>索引字段是主文件的<strong>非主键属性</strong>。主文件不按此非键属性排序，<strong>索引文件的索引字段值是有重复的</strong>。指针指向的是<strong>记录</strong>。</p>
+<p><img src="/images/blogs/csdn-116568547/7.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+<h4 id="9-3-B树"><a href="#9-3-B树" class="headerlink" title="9.3 B树"></a>9.3 B树</h4><ul>
+<li>索引字段仅出现一次，或者在<strong>叶节点</strong>，或者在<strong>非叶节点</strong>；</li>
+<li><strong>指向主文件的指针</strong>出现于<strong>叶结点或非叶结点</strong>；</li>
+<li><strong>所有结点</strong>才能覆盖所有键值的索引；</li>
+</ul>
+<h4 id="9-3-B-VS-B-比较"><a href="#9-3-B-VS-B-比较" class="headerlink" title="9.3+ B VS B+比较"></a>9.3+ B VS B+比较</h4><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>B树</th>
+<th>B+树</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一块中，索引项个数</td>
+<td>较少，因为加入主文件指针</td>
+<td>较多</td>
+</tr>
+<tr>
+<td>索引字段值出现在哪</td>
+<td>或叶节点、或非叶节点</td>
+<td>叶节点</td>
+</tr>
+<tr>
+<td>指向主文件的指针存在哪里</td>
+<td>或叶节点、或非叶节点</td>
+<td>叶节点</td>
+</tr>
+<tr>
+<td>分裂与合并方法是否一致</td>
+<td>不一致</td>
+<td>不一致</td>
+</tr>
+</tbody></table>
+<h4 id="9-4-散列索引"><a href="#9-4-散列索引" class="headerlink" title="9.4 散列索引"></a>9.4 散列索引</h4><ul>
+<li><p>基本散列索引</p>
+<p>思想：Hash桶，<strong>插入时</strong>桶满则申请<strong>溢出桶</strong>；删除时，<strong>尝试合并溢出桶</strong>；</p>
+<p>问题：Hash函数问题；<strong>键值数过多问题</strong>等；</p>
+</li>
+<li><p><strong>静态散列索引</strong> - 桶数固定</p>
+<p>按照基本散列索引来搞；</p>
+</li>
+<li><p><strong>动态散列索引</strong> - 桶数不固定</p>
+<ul>
+<li><strong>可拓展散列索引（散列二进制，调整使用位数，从前算起；桶数组翻倍）</strong></li>
+<li><strong>线性散列索引（散列二进制，容纳阈值，超过即分裂，线性增长，允许溢出桶，位数为log2n向上取整，从右算起）</strong></li>
+</ul>
+</li>
+</ul>
+<h4 id="9-5-逆索引"><a href="#9-5-逆索引" class="headerlink" title="9.5 逆索引"></a>9.5 逆索引</h4><blockquote>
+<p>例如：</p>
+<p>id &#x3D; 1234</p>
+<p>reverse id &#x3D; 4321，建立逆索引，使相似的数据相隔较远；</p>
+</blockquote>
+<ul>
+<li><p>缺点：聚集性差，范围查询支持得不好；</p>
+</li>
+<li><p>优点：</p>
+<p>防止叶节点过热；</p>
+<p>读入后保存在内存中的数据<strong>也有顺序</strong>；</p>
+</li>
+</ul>
+<h3 id="10-数据库查询算法"><a href="#10-数据库查询算法" class="headerlink" title="10. 数据库查询算法"></a>10. 数据库查询算法</h3><h4 id="10-1-查询概述"><a href="#10-1-查询概述" class="headerlink" title="10.1 查询概述"></a>10.1 查询概述</h4><ul>
+<li><p>基本思想：</p>
+<p>解析语句为各种基本运算组合，调用基本动作执行；</p>
+</li>
+<li><p>查询优化：</p>
+<p>尽早做<strong>投影、选择</strong></p>
+</li>
+<li><p>操作总览：</p>
+<ul>
+<li>一次单一元组的操作：<ul>
+<li>选择；</li>
+<li>投影；</li>
+</ul>
+</li>
+<li>一次整个关系的操作：<ul>
+<li>去重；</li>
+<li>聚合；</li>
+<li>排序；</li>
+</ul>
+</li>
+<li>二元操作：<ul>
+<li>（包）交</li>
+<li>（包）并</li>
+<li>（包）差</li>
+<li>连接、笛卡尔积</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="10-2-I-x2F-O复杂性"><a href="#10-2-I-x2F-O复杂性" class="headerlink" title="10.2 I&#x2F;O复杂性"></a>10.2 I&#x2F;O复杂性</h4><blockquote>
+<p>计算读入磁盘块数的次数即可，后面有时间再补充</p>
+</blockquote>
+<h4 id="10-3-迭代器构造查询实现"><a href="#10-3-迭代器构造查询实现" class="headerlink" title="10.3 迭代器构造查询实现"></a>10.3 迭代器构造查询实现</h4><ul>
+<li><p>提出</p>
+<p>两种策略：</p>
+<ul>
+<li>物化策略：每一次输出的中间结果都写回磁盘；</li>
+<li>流水线策略：每一次输出的中间结果都作为下一个模块的输入；</li>
+</ul>
+</li>
+</ul>
+<h4 id="10-4-基于索引的算法"><a href="#10-4-基于索引的算法" class="headerlink" title="10.4 基于索引的算法"></a>10.4 基于索引的算法</h4><ul>
+<li><p>示例</p>
+<p>假设B（R）&#x3D;1000, T（R）&#x3D;20000, 即：R有20000个元组存放到1000个块中。a是R的一个属性，在a上有一个索引，并且考虑σ（a&#x3D;0）（R）操作；</p>
+<ul>
+<li>如果R是聚簇的（<strong>a字段排序</strong>），且不使用索引，则查询代价为1000个I&#x2F;O；</li>
+<li>如果R是非聚簇的（<strong>a字段无序</strong>），且不使用索引，则查询代价为20000个I&#x2F;O；</li>
+<li>如果V（R，a）&#x3D; 100，且索引是聚簇的，则每个值平均占有1000 &#x2F; 100 &#x3D; 10个块，可由聚簇索引直接定位，故查询代价为10个I&#x2F;O，<strong>其中V（R，a）代表a属性在R中出现的不同值个数；</strong></li>
+<li>如果V（R，a）&#x3D; 100，且索引是非聚簇的，也就是带有重复，每个索引项指向一条记录，平均每个值对应20000 &#x2F; 100 &#x3D; 200个元组，每个元组可能散布在磁盘的各个块中，因此至多需要200次I&#x2F;O；</li>
+<li>如果V（R，a）&#x3D; 20000，即代表a是主键，不管聚簇还是非聚簇，索引项都指向一条记录，因此，I&#x2F;O为1次；</li>
+</ul>
+</li>
+<li><p>ZIG-ZAG算法</p>
+<blockquote>
+<p>跳来跳去算法</p>
+</blockquote>
+<p>基本思想：</p>
+<p>通过B+树索引比较R与S的索引项a与b完成：如果a大，则移动b；否则移动a。具体算法如下：</p>
+<ol>
+<li>读R的第一个索引项至a，读S的第一个索引项至b；</li>
+<li>若 a ！&#x3D; b，则：<ol>
+<li>a &lt; b，读R的下一个索引项至a，继续执行步骤2；</li>
+<li>a &gt; b，读S的下一个索引项至b，继续执行步骤2；</li>
+</ol>
+</li>
+<li>若 a &#x3D; b，则输出R与S对应关系的连接，直到R与S的连接处理完毕；若还未处理完毕，则读R的下一个索引项至a，继续执行2；</li>
+</ol>
+</li>
+</ul>
+<h4 id="10-5-两趟扫描算法"><a href="#10-5-两趟扫描算法" class="headerlink" title="10.5 两趟扫描算法"></a>10.5 两趟扫描算法</h4><blockquote>
+<p>问题驱动：</p>
+<p>若关系所占块远远大于内存块，则一趟扫描不再能够处理一些情形；</p>
+</blockquote>
+<ul>
+<li><p><strong>两阶段</strong>多路归并排序（TPMMS）</p>
+<ol>
+<li>对集合R分组；</li>
+<li>对分组进行内排序，读出写回I&#x2F;O次数共 2B（R）；</li>
+<li>对内排序结果做第二趟扫描归并排序，读出写回 I&#x2F;O次数共2B（R）；</li>
+<li>共4B（R）次I&#x2F;O次数；</li>
+</ol>
+<blockquote>
+<p>显然：</p>
+<p>分组的组数 ≤ M - 2；（一个<strong>比较块</strong>，一个<strong>输出缓冲块</strong>）</p>
+<p>分组的块数 ≤ M；</p>
+<p>即TPMMS适用于：</p>
+<p>B（R）≤ M（M - 2）＜ M²</p>
+<p>如果B（R）&gt; M²，TPMMS不再适用，可能需要更多趟的排序，例如：内存大小3块，待排序关系30块；</p>
+<p>由于内存块只有3块，其中一块作为输出缓冲块，于是可用块数为2，两两比较时，逻辑较为简单，不需要建立<strong>比较块</strong>，因此用两块作为输入缓冲区即可；</p>
+<ol>
+<li>显然，为了内排序，我们将原关系分为10组，每组3块，刚好可以进行内排序；</li>
+<li>然后两两归并，得到5组具有6块已排序的子关系；</li>
+<li>再两两归并，得到2组具有12块已排序的子关系，一个具有6块已排序的子关系；</li>
+<li>再两两归并，得到一组具有24块已排序的子关系，一组具有6块已排序的子关系；</li>
+<li>最后两两归并，得到30块已排序的关系；</li>
+</ol>
+</blockquote>
+</li>
+<li><p><strong>基于排序的两趟扫描算法</strong></p>
+<blockquote>
+<p>通常可以通过修改TPMMS的第二趟扫描算法实现</p>
+</blockquote>
+<ul>
+<li><p>去重操作</p>
+<p><strong>保证当且仅当输出缓冲区已满，还要向其输出记录时，才写回，向其输出记录时，要保证该记录在输出缓冲区中无重复；在每组输出元素到比较块时，要保证每组的输出与上一次的输出结果不同；</strong></p>
+</li>
+<li><p>聚集操作</p>
+<p>在第二趟扫描的过程中，对重复记录做分组聚集计算；</p>
+</li>
+<li><p>包交、并、差</p>
+<ul>
+<li><p>包并 R ∪ S</p>
+<p>直接合并即可，无需两趟算法；</p>
+</li>
+<li><p>包交 R ∩ S</p>
+<p>在第二趟扫描时统计重复次数；</p>
+<blockquote>
+<p>输出t的次数是它在R和S中出现的<strong>最小次数；</strong></p>
+</blockquote>
+</li>
+<li><p>包差 R - S</p>
+<blockquote>
+<p>输出t的次数是它在R中的次数减去其在S中出现的次数；</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><p>集合交、并、差（集合中无重复元素）</p>
+<ul>
+<li><p>集合并 R ∪ S</p>
+<p>重复的只输出一次；</p>
+</li>
+<li><p>集合交 R ∩ S</p>
+<p>只输出R与S中重复的；</p>
+</li>
+<li><p>集合差 R - S</p>
+<p>只输出R中有的，S中没有的</p>
+</li>
+</ul>
+</li>
+<li><p>基于排序的连接算法</p>
+<ul>
+<li>先TPMMS；</li>
+<li>再利用TPMMS结果做连接；</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>基于散列的两趟扫描算法</strong></p>
+<p><strong>思想：</strong> 元组在子表上满足的关系，在大关系中也满足</p>
+<blockquote>
+<p>第一趟：</p>
+<p>散列子表，用散列函数<strong>h</strong>将原始关系划分成M - 1个子表并存储</p>
+<p>第二趟：</p>
+<p>处理每个子表，用另一散列函数**h’**将子表读入内存并建立内存结构，进行不同的操作；</p>
+</blockquote>
+<ul>
+<li><p>去重</p>
+<p>h &#x3D; 计算元组部分属性值 % M；</p>
+<p>h‘ &#x3D; 计算整个元组的值 % M；</p>
+<blockquote>
+<p>元组<strong>在子表上不重复</strong>，则<strong>在大关系中亦不重复</strong></p>
+</blockquote>
+</li>
+<li><p>分组聚集</p>
+<p>h &#x3D; 计算“分组属性”的值 % M；</p>
+<p>h’ &#x3D; 以“分组属性”的二进制位串重新计算值，然后 % M；</p>
+</li>
+<li><p>并、差、交</p>
+<blockquote>
+<p>这里只介绍集合并</p>
+</blockquote>
+<ul>
+<li><p>第一趟：以相同散列函数散列散列两个操作对象R和S，形成R1,…,RM 和 S1,…,SM；（R1对应的散列计算结果应该等于S1对应的散列计算结果，例如：<strong>都是1</strong>）</p>
+</li>
+<li><p>第二趟：</p>
+<p>将Si再整体散列读入到内存中，再依次处理Ri的每一块。如判断在Ri,Si都出现元组t,则仅输出t的一个副本，否则输出Si和Ri。</p>
+</li>
+</ul>
+</li>
+<li><p>基于散列的连接</p>
+<ul>
+<li><p>第一趟：使用相同散列函数散列两个操作对象R和S，形成R1,…,RM 和 S1,…,SM</p>
+</li>
+<li><p>第二趟：</p>
+<p>将Si再整体散列读入到内存中，再依次处理Ri的每一块。进行连接。</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="11-查询优化技术"><a href="#11-查询优化技术" class="headerlink" title="11. 查询优化技术"></a>11. 查询优化技术</h3><h4 id="11-1-概述"><a href="#11-1-概述" class="headerlink" title="11.1 概述"></a>11.1 概述</h4><p>三个层面的优化：</p>
+<ul>
+<li><p>语义优化：利用模型的语义及完整性规则，优化查询；</p>
+<blockquote>
+<p>去掉无关属性、无关表</p>
+</blockquote>
+</li>
+<li><p>语法优化：利用语法结构，优化操作执行顺序；</p>
+<blockquote>
+<p>尽可能早做连接和投影操作</p>
+</blockquote>
+</li>
+<li><p>执行优化：存取路径和<strong>执行算法的选择与执行次序</strong>优化；</p>
+<blockquote>
+<p>代价评估，选择代价最少的例行程序及确定相应参数</p>
+</blockquote>
+</li>
+</ul>
+<p><strong>逻辑优化基本策略：</strong></p>
+<ul>
+<li>尽可能早地做<strong>选择和投影</strong>；</li>
+<li>把<strong>选择和投影串接</strong>起来；</li>
+<li>把<strong>投影与其前后地二元运算</strong>结合起来；</li>
+<li>把某些<strong>选择与其前的笛卡尔积</strong>合并成一个<strong>连接</strong>；</li>
+<li>执行连接运算前对关系进行适当预处理；</li>
+<li>找出表达式的<strong>公共子表达式</strong>；</li>
+</ul>
+<h4 id="11-2-关系代数操作次序交换等价性"><a href="#11-2-关系代数操作次序交换等价性" class="headerlink" title="11.2 关系代数操作次序交换等价性"></a>11.2 关系代数操作次序交换等价性</h4><p>设E1、E2是两个关系操作表达式，若E1、E2表示相同的映射，即当E1，E2地同名变量带入相同关系后产生相同的结果，则说E1、E2是等价的。记为E1 ≡ E2；</p>
+<h5 id="11-2-1-L1：连接与连接，积与积交换律"><a href="#11-2-1-L1：连接与连接，积与积交换律" class="headerlink" title="11.2.1 L1：连接与连接，积与积交换律"></a>11.2.1 L1：连接与连接，积与积交换律</h5><p><img src="/images/blogs/csdn-116568547/8.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-2-L2：连接与连接，积与积结合律"><a href="#11-2-2-L2：连接与连接，积与积结合律" class="headerlink" title="11.2.2 L2：连接与连接，积与积结合律"></a>11.2.2 L2：连接与连接，积与积结合律</h5><p><img src="/images/blogs/csdn-116568547/9.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-3-L3：投影串接律"><a href="#11-2-3-L3：投影串接律" class="headerlink" title="11.2.3 L3：投影串接律"></a>11.2.3 L3：投影串接律</h5><p><img src="/images/blogs/csdn-116568547/10.png" alt="在这里插入图片描述"></p>
+<h5 id=""><a href="#" class="headerlink" title=""></a></h5><h5 id="11-2-4-L4：选择串接律"><a href="#11-2-4-L4：选择串接律" class="headerlink" title="11.2.4 L4：选择串接律"></a>11.2.4 L4：选择串接律</h5><p><img src="/images/blogs/csdn-116568547/11.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-5-L5：选择和投影交换律"><a href="#11-2-5-L5：选择和投影交换律" class="headerlink" title="11.2.5 **L5：选择和投影交换律"></a>11.2.5 **L5：选择和投影交换律</h5><p><img src="/images/blogs/csdn-116568547/12.png" alt="在这里插入图片描述"></p>
+<p>即，<strong>把E先变小</strong>，再做选择，再做投影；（即<strong>尽早做投影、选择</strong>）</p>
+<h5 id="11-2-6-L6：选择和积交换律"><a href="#11-2-6-L6：选择和积交换律" class="headerlink" title="11.2.6 **L6：选择和积交换律"></a>11.2.6 **L6：选择和积交换律</h5><p><img src="/images/blogs/csdn-116568547/13.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-7-L7：投影和积交换律"><a href="#11-2-7-L7：投影和积交换律" class="headerlink" title="11.2.7 **L7：投影和积交换律"></a>11.2.7 **L7：投影和积交换律</h5><p><img src="/images/blogs/csdn-116568547/14.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-8-L8：选择和并的交换律"><a href="#11-2-8-L8：选择和并的交换律" class="headerlink" title="11.2.8 L8：选择和并的交换律"></a>11.2.8 L8：选择和并的交换律</h5><p><img src="/images/blogs/csdn-116568547/15.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-9-L9：选择和差的交换律"><a href="#11-2-9-L9：选择和差的交换律" class="headerlink" title="11.2.9 L9：选择和差的交换律"></a>11.2.9 L9：选择和差的交换律</h5><p><img src="/images/blogs/csdn-116568547/16.png" alt="在这里插入图片描述"></p>
+<h5 id="11-2-10-L10：投影和并的交换律"><a href="#11-2-10-L10：投影和并的交换律" class="headerlink" title="11.2.10 L10：投影和并的交换律"></a>11.2.10 L10：投影和并的交换律</h5><p><img src="/images/blogs/csdn-116568547/17.png" alt="在这里插入图片描述"></p>
+<h4 id="11-3-逻辑层优化算法"><a href="#11-3-逻辑层优化算法" class="headerlink" title="11.3 逻辑层优化算法"></a>11.3 逻辑层优化算法</h4><ol>
+<li><p>依据定理<strong>L4：选择串接律</strong>，把原式变为σF1（σF2（E））的形式；</p>
+</li>
+<li><p>对每个选择，依据定理L4到L9，尽可能将它移至树的底部；</p>
+</li>
+<li><p>对每个投影，依据定理L3，L7，L10和L5；</p>
+</li>
+<li><p>依据定理L4至L5把串接的选<strong>择和投影组合为单个选择、单个投影</strong>，或者 一选择 后跟一个投影。</p>
+</li>
+<li><p>对修改后的语法树，将其内结点按以下方式分组：</p>
+<p>每个<strong>二元运算结点</strong>(<strong>积、并、 差、连接</strong>等)和<strong>其所有一元运算直接祖先结点</strong>放在一组；对于其后代结点，<strong>若后代结点是一串一元运算且以树叶为终点，则将这些一元运算结点放在该组中</strong>；若该二元运算结点是<strong>笛卡儿积</strong>，且其后代结点不能和它组合成等连接，则不能将后代结点归入该组。</p>
+</li>
+<li><p>产生一个程序：它以每组结点为一步，<strong>但后代组先执行</strong>；</p>
+</li>
+</ol>
+<h4 id="11-4-物理层-x2F-执行优化"><a href="#11-4-物理层-x2F-执行优化" class="headerlink" title="11.4 物理层&#x2F;执行优化"></a>11.4 物理层&#x2F;执行优化</h4><ul>
+<li><p>概述</p>
+<p>各种基本操作的实现，例如：一趟扫描算法、两趟扫描算法等；</p>
+</li>
+<li><p>收集表信息</p>
+<ul>
+<li><p>DB2</p>
+<p>runstats on table xxx;</p>
+</li>
+<li><p>Oracle</p>
+<p>analyze table xxx compute statistics for table;</p>
+</li>
+</ul>
+</li>
+<li><p>代价估算</p>
+<table>
+<thead>
+<tr>
+<th align="center">符号</th>
+<th align="center">意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">T（R）</td>
+<td align="center">关系R的元组数</td>
+</tr>
+<tr>
+<td align="center">B（R）</td>
+<td align="center">关系R的块数</td>
+</tr>
+<tr>
+<td align="center">I（R）</td>
+<td align="center">关系R的每个元组的字节数</td>
+</tr>
+<tr>
+<td align="center">f（R）</td>
+<td align="center">关系R一块存储的元组数</td>
+</tr>
+<tr>
+<td align="center">V（R，A）</td>
+<td align="center">A属性出现的不同值</td>
+</tr>
+<tr>
+<td align="center">SC（R，A）</td>
+<td align="center">R中属性A的选择基数，即，满足A上等值条件的平均记录数</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>投影运算估计</p>
+<p><strong>例</strong></p>
+<p>磁盘块大小&#x3D;1024 Byte ，R的元组长度&#x3D;100 Byte, 10元组&#x2F;块，T®&#x3D;10,000，求B（ΠL（R）），设ΠL（R）的元组长度 &#x3D; 20 Byte, 50元组&#x2F;块，则B（ΠL（R））&#x3D; 200；</p>
+</li>
+<li><p>选择运算</p>
+<ul>
+<li><p><strong>类型1：</strong> S &#x3D; σ（A&#x3D;C）（R）</p>
+<ol>
+<li>T（S）介于0到T（R） - V（R，A） + 1 之间；</li>
+<li>当V（R，A）已知时，T（S） &#x3D; T（R）&#x2F; V（R，A）；</li>
+<li>当V（R，A）未知时，T（S） &#x3D; T（R）&#x2F; 10；</li>
+</ol>
+</li>
+<li><p><strong>类型2：</strong> S &#x3D; σ（A &lt; C）（R）</p>
+<p>T（S） &#x3D; T（R） &#x2F; 3；（注意，＞，&#x3D;，＜分别占三分之一）</p>
+</li>
+<li><p><strong>类型3：</strong> S &#x3D; σ（A &#x3D; C and B &lt; 20）（R）</p>
+<ol>
+<li>T（S） &#x3D; T（R）&#x2F; 30</li>
+<li>T（S） &#x3D; T（R） &#x2F; （3 * V（R，A））</li>
+</ol>
+</li>
+<li><p><strong>类型4：</strong> S &#x3D; σ（C1 or C2）（R）</p>
+<p>T（S） &#x3D; （1 - （1 - p（C1））* （1 - p（C2）））* T（R）</p>
+</li>
+</ul>
+</li>
+<li><p>连接运算（以相同元素出现可能性小的集合为准）</p>
+<p>T（S） &#x3D; T（R）* T（S）&#x2F;max（V（R，Y），V（S，Y））</p>
+<p><strong>例</strong></p>
+<p>T（R）&#x3D;10000, T（S）&#x3D;50000, V（R, Y） &#x3D; 500, V（S, Y）&#x3D;1000，估计T（R 自然连接 S）；</p>
+<p>T &#x3D; 10000 * 50000 &#x2F; 1000 &#x3D; 500000</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="12-事务处理"><a href="#12-事务处理" class="headerlink" title="12 事务处理"></a>12 事务处理</h3><h4 id="12-1-事务的概念"><a href="#12-1-事务的概念" class="headerlink" title="12.1 事务的概念"></a>12.1 事务的概念</h4><p>事务是数据库管理系统提供的控制数据操作的一种手段，通过这一手段，应用程序员将<strong>一系列的数据库操作组合在一起作为一个整体进行操作和控制</strong>， 以便数据库管理系统能够提供一致性状态转换的保证；</p>
+<h4 id="12-2-事务的特性"><a href="#12-2-事务的特性" class="headerlink" title="12.2 事务的特性"></a>12.2 事务的特性</h4><ul>
+<li><p>宏观性：多条语句被<strong>打包</strong>执行；</p>
+</li>
+<li><p>微观性：事务内部的基本操作可以交叉执行；</p>
+</li>
+<li><p>ACID</p>
+<ul>
+<li><p>原子性（Atomicity）</p>
+<p>DO or Nothing</p>
+</li>
+<li><p>一致性（Consistency）</p>
+<p>不能出现三种典型不一致性：<strong>修改丢失、重复读错误、脏读</strong>；</p>
+<ul>
+<li><strong>丢失修改：</strong> 都读入，都写入，某个事务看不到另一个事务的写入操作；</li>
+<li><strong>重复读错误：</strong> 某事务读两次，两次结果不一致；</li>
+<li><strong>脏读：</strong> 某事务读入一个<strong>被撤销的属性修改</strong>；</li>
+</ul>
+</li>
+<li><p>隔离性（Isolation）</p>
+<p>DBMS保证并发执行的事务之间不受影响。<strong>串行性</strong>；</p>
+</li>
+<li><p>持续性（Durability）</p>
+<p>DBMS保证已提交的事务的影响<strong>是持久的</strong>，被撤销的事务的影响是<strong>可恢复的</strong>；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="12-3-事务相关概念"><a href="#12-3-事务相关概念" class="headerlink" title="12.3 事务相关概念"></a>12.3 事务相关概念</h4><ul>
+<li><p>事务调度</p>
+<p>一组事务的基本步骤的一种执行顺序称为对这组事务的一个调度；</p>
+<blockquote>
+<p>并发调度：多个事务宏观上看是并行执行的，但微观上是交叉执行的；</p>
+</blockquote>
+</li>
+<li><p>并发调度的正确性：</p>
+<p><strong>当且仅当</strong>在这个<strong>并发调度下所得到的新数据库结果</strong>与<strong>分别串行地运行这些事务所得的新数据库完全一致</strong>，则说调度是<strong>正确</strong>的；</p>
+</li>
+<li><p>可串行性</p>
+<p><strong>不管数据库初始状态如何</strong>，一个调度对数据库状态的影响都和某个<strong>串行调度</strong>相同，则我们说这个调度是<strong>可串行化的 （Serializable）或具有可串行性（Serializability）</strong>；</p>
+<blockquote>
+<p>可串行性强调<strong>结果</strong></p>
+<ul>
+<li>可串行化调度一定是正确的调度；</li>
+<li>正确的调度，却不一定是可串行化的调度（和<strong>数据相关</strong>）；</li>
+</ul>
+</blockquote>
+</li>
+<li><p>冲突</p>
+<p>调度中一对连续的动作：<strong>如果它们的顺序交换</strong>，那么涉及的事务中<strong>至少有一个事务的行为会改变</strong>；</p>
+<ul>
+<li>同一事务内任何两个动作间；</li>
+<li>不同事务对同一元素的写；</li>
+<li>不同事务对同一元素的一读一写；</li>
+</ul>
+</li>
+<li><p>冲突可串行性</p>
+<p>一个调度，如果通过<strong>交换相邻两个无冲突的操作</strong>能够转换到某一个<strong>串行的调度</strong>，则称此调度为<strong>冲突可串行化的调度</strong>；</p>
+<blockquote>
+<ul>
+<li>满足冲突可串行一定满足可串行</li>
+<li>反之不然</li>
+</ul>
+</blockquote>
+</li>
+<li><p>总结</p>
+<p>并发调度正确 &gt; 可串行 &gt; 冲突可串行</p>
+</li>
+</ul>
+<h4 id="12-4-判断并发调度正确方法-冲突可串行性判别方法"><a href="#12-4-判断并发调度正确方法-冲突可串行性判别方法" class="headerlink" title="12.4 判断并发调度正确方法 - 冲突可串行性判别方法"></a>12.4 判断并发调度正确方法 - 冲突可串行性判别方法</h4><ol>
+<li>构造一个有向图；</li>
+<li>节点是每一个事务Ti。如果Ti的操作与Tj的操作发生冲突，且Ti在Tj前执行，则绘制一条边，由Ti指向Tj，表示Ti要在Tj前执行；</li>
+<li>若无环，则冲突可串行化；</li>
+</ol>
+<h4 id="12-5-如何产生正确的并发调度"><a href="#12-5-如何产生正确的并发调度" class="headerlink" title="12.5 如何产生正确的并发调度"></a>12.5 如何产生正确的并发调度</h4><h5 id="12-5-1-基于封锁的方法"><a href="#12-5-1-基于封锁的方法" class="headerlink" title="12.5.1 基于封锁的方法"></a>12.5.1 基于封锁的方法</h5><ul>
+<li><p>锁的类型</p>
+<ul>
+<li>排他锁（X）：不允许同时读写；</li>
+<li>共享锁（S）：允许同时读；</li>
+<li>更新锁（U）：可升级为同时写；</li>
+<li>增量锁（I）：增量更新锁，例如：A +&#x3D; X；</li>
+</ul>
+</li>
+<li><p>相容性矩阵</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/18.png" alt="在这里插入图片描述"></p>
+<p><img src="/images/blogs/csdn-116568547/19.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>封锁协议</p>
+<ul>
+<li><p>0级协议</p>
+<ol>
+<li>加入<strong>写锁</strong>，能够让另外的事务看到对A的修改，而不至于<strong>丢失修改</strong>；</li>
+<li>由于可能会<strong>事务回滚</strong>，因此，0级协议不能保证脏读不发生；</li>
+<li>由于<strong>另一个事务</strong>可以先后两次读A，因此0级协议不能保证重复读错误；</li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/20.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>1级协议</p>
+<ol>
+<li><strong>写锁</strong>直到Commit时才释放，此时A要么提交修改，要么回滚，其他事务能够清除看到该事务的<strong>写操作</strong>，因此，在避免丢失修改的同时，有效防止脏读；</li>
+<li>对于另一个事务而言，对A的重复读操作还是存在？</li>
+</ol>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/21.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>2级协议</p>
+<ol>
+<li>为读数据加入共享锁；</li>
+<li>对读入数据B而言，重复读仍可能发生，因为另一个事务写入了B；</li>
+</ol>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/22.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>3级协议</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">1. 均在Commit时释放锁；</span><br><span class="line">2. 可防止重复读错误；</span><br><span class="line">3. 可防止所有不一致性；</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/23.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>封锁粒度</p>
+<ul>
+<li>并发度小，封锁开销小；</li>
+<li>并发度大，封锁开销大；</li>
+</ul>
+</li>
+<li><p>两段封锁协议</p>
+<ul>
+<li><p>描述</p>
+<p>读写数据之前要获得锁。<strong>每个事务中所有封锁请求先于任何一个解锁请求</strong>；解锁后不得再次封锁；</p>
+</li>
+<li><p>优势</p>
+<p>是冲突可串行的；</p>
+</li>
+<li><p>缺陷</p>
+<p>可能产生死锁；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="12-5-2-基于时间戳的方法"><a href="#12-5-2-基于时间戳的方法" class="headerlink" title="12.5.2 基于时间戳的方法"></a>12.5.2 基于时间戳的方法</h5><blockquote>
+<p>RT（X）：元素X最后读时间戳；</p>
+<p>WT（X）：元素X最后写时间戳；</p>
+<p>TS（T）：事务T的时间戳；</p>
+</blockquote>
+<ul>
+<li><p>调度规则1</p>
+<p>有冲突即回滚事务，并重启；</p>
+</li>
+<li><p>托马斯写规则</p>
+<p>过时的写可直接被忽略，而无需撤销；</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/24.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>调度规则2</p>
+<p>引入C（X），代表X的提交位，用于防止脏读；</p>
+<ul>
+<li><p>读请求</p>
+<ul>
+<li><p>TS（T） ≥ WT（X），可发生，检查C（X）位，若真，则同意请求，修改RT（X）；若为假，则推迟T的读请求；</p>
+</li>
+<li><p>TS（T）&lt; WT（X），回滚；</p>
+</li>
+</ul>
+</li>
+<li><p>写请求</p>
+<ul>
+<li>TS（T） ≥ RT（X），TS（T） ≥ WT（X），修改WT（X），置C（X）为假，表示事务T未提交；</li>
+<li>TS（T） ≥ RT（X），TS（T） &lt; WT（X），<strong>根据托马斯写规则</strong>，该请求可发生。若C（X）为真，那么表示可以忽略该次写入请求；若C（X）为假，表示不可忽略该次请求，推迟事务T的写请求，直到C（X）为真或事务T终止；</li>
+<li>TS（T） &lt; RT（X），回滚；</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="12-5-3-基于有效性确认的方法"><a href="#12-5-3-基于有效性确认的方法" class="headerlink" title="12.5.3 基于有效性确认的方法"></a>12.5.3 基于有效性确认的方法</h5><blockquote>
+<p>RS（T）：事务T读数据集合；</p>
+<p>WS（T）：事务T写数据集合；</p>
+</blockquote>
+<ul>
+<li><p>基本思想</p>
+<ul>
+<li>每个事务具有时间戳表明起始时间；</li>
+<li>事务分三个阶段进行：<strong>读阶段，有效性确认阶段，写阶段</strong>；</li>
+<li>每个成功确认的事务是在其有效性确认的瞬间执行的；</li>
+</ul>
+</li>
+<li><p>具体做法</p>
+<p>看FIN——FIN（T‘）包含在START（T）到FIN（T）之间，就要考察FIN（T’）和START（T），以及FIN（T‘）和VAL（T）；前者检查RS（T）与WS（T’）的关系，后者检查WS（T‘）和VAL（T）的关系；</p>
+</li>
+</ul>
+<h3 id="13-故障恢复技术"><a href="#13-故障恢复技术" class="headerlink" title="13 故障恢复技术"></a>13 故障恢复技术</h3><blockquote>
+<p>故障恢复技术设计到保障事务的原子性和持久性</p>
+</blockquote>
+<h4 id="13-1-概述"><a href="#13-1-概述" class="headerlink" title="13.1 概述"></a>13.1 概述</h4><ul>
+<li>三种类型故障<ul>
+<li>事务故障</li>
+<li>系统故障：掉电、关机等；</li>
+<li>介质故障：0、1翻转；</li>
+</ul>
+</li>
+<li>三种恢复手段<ul>
+<li>事务撤销与重做；</li>
+<li>运行日志；</li>
+<li>备份；</li>
+</ul>
+</li>
+<li>两个重要时刻：<ul>
+<li>转储点；</li>
+<li>检查点；</li>
+</ul>
+</li>
+</ul>
+<h4 id="13-2-日志技术"><a href="#13-2-日志技术" class="headerlink" title="13.2 日志技术"></a>13.2 日志技术</h4><h5 id="13-2-1-日志缓冲区处理策略"><a href="#13-2-1-日志缓冲区处理策略" class="headerlink" title="13.2.1 日志缓冲区处理策略"></a>13.2.1 日志缓冲区处理策略</h5><ul>
+<li><p>Force</p>
+<p>内存中的数据<strong>最晚</strong>在commit时写入磁盘；（<strong>无需REDO</strong>）；</p>
+</li>
+<li><p>No Steal</p>
+<p><strong>不允许事务在commit之前</strong>把内存中的数据写入磁盘；（<strong>无需UNDO</strong>）；</p>
+</li>
+<li><p>No Force</p>
+<p>内存中的数据可以<strong>一直保留</strong>，在<strong>commit之后过一段时间</strong>写入磁盘；（不保证写入，要<strong>REDO</strong>）</p>
+</li>
+<li><p>Steal</p>
+<p>允许事务<strong>在commit之前</strong>把内存中的数据写入磁盘；（恢复到崩溃前的状态，要<strong>UNDO</strong>）；</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/25.png" alt="在这里插入图片描述"></p>
+<h5 id="13-2-2-UNDO型日志"><a href="#13-2-2-UNDO型日志" class="headerlink" title="13.2.2 UNDO型日志"></a>13.2.2 UNDO型日志</h5><p>写入日志的顺序：</p>
+<ol>
+<li>&lt;T, X, v&gt;；（v为旧值）</li>
+<li>OUTPUT（X）</li>
+<li>或；</li>
+</ol>
+<blockquote>
+<p>写盘前不提交</p>
+</blockquote>
+<p><strong>恢复方法：</strong></p>
+<p>自底向上恢复，跳过COMMIT，若某条记录已经COMMIT，则跳过；若某条记录没有COMMIT或已被ABORT，则重做该记录；</p>
+<p><strong>检查点应用：</strong></p>
+<ul>
+<li>静态检查点（停止接受新事务）</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/26.png" alt="在这里插入图片描述"></p>
+<ul>
+<li>动态检查点（可接受新事务）</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/27.png" alt="在这里插入图片描述"></p>
+<h5 id="13-2-3-REDO型日志"><a href="#13-2-3-REDO型日志" class="headerlink" title="13.2.3 REDO型日志"></a>13.2.3 REDO型日志</h5><p><strong>写入日志的顺序：</strong></p>
+<ol>
+<li>&lt;T, X, v&gt;；（v为新值）</li>
+<li>或；</li>
+<li>OUTPUT（X）；</li>
+</ol>
+<blockquote>
+<p>写盘前提交</p>
+</blockquote>
+<p><strong>恢复方法：</strong></p>
+<p>自顶向下恢复，重做成功COMMIT的记录，其他数据不管；</p>
+<p><strong>检查点应用：</strong></p>
+<ul>
+<li><p>静态检查点</p>
+<p>从处向下<strong>REDO</strong>；</p>
+</li>
+<li><p>动态检查点</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568547/28.png" alt="在这里插入图片描述"></p>
+<h5 id="13-2-4-UNDO-x2F-REDO型日志"><a href="#13-2-4-UNDO-x2F-REDO型日志" class="headerlink" title="13.2.4 UNDO&#x2F;REDO型日志"></a>13.2.4 UNDO&#x2F;REDO型日志</h5><p><strong>写入日志的顺序：</strong></p>
+<ol>
+<li>&lt;T, X, u，v&gt;；（v为新值，u为旧值）</li>
+<li>或；</li>
+<li>OUTPUT（X）；</li>
+</ol>
+<p>或</p>
+<ol>
+<li>&lt;T, X, u，v&gt;；（v为新值，u为旧值）</li>
+<li>OUTPUT（X）；</li>
+<li>或；</li>
+</ol>
+<blockquote>
+<p>写盘前提交（REDO）或写盘后提交（REDO）</p>
+</blockquote>
+<p><strong>恢复方法：</strong></p>
+<p>先UNDO，后REDO，通过COMMIT关键字判断REDO，UNDO；</p>
+<p>下述日志经过恢复过程：</p>
+<p><img src="/images/blogs/csdn-116568547/29.png" alt="在这里插入图片描述"></p>
+<ol>
+<li><p>UNDO</p>
+<ul>
+<li><p>发现ABORT T3，即T3未完成，UNDO T3：</p>
+<p>X3 &#x3D; m1；</p>
+<p>X1 &#x3D; v2；</p>
+</li>
+<li><p>T1、T2均COMMIT，即事务T1、T2均已完成，无需UNDO；</p>
+</li>
+</ul>
+</li>
+<li><p>REDO</p>
+<ul>
+<li><p>发现T1、T2均COMMIT，需要REDO</p>
+<p>X1 &#x3D; v1；</p>
+<p>X1 &#x3D; v2；</p>
+<p>X2 &#x3D; k1；</p>
+<p>X3 &#x3D; m1；</p>
+</li>
+<li><p>发现T3没有COMMIT，则无需REDO</p>
+</li>
+</ul>
+</li>
+</ol>
+<p>综上，最终结果为：</p>
+<p>x1 &#x3D; v2；x3 &#x3D; m1；x2 &#x3D; k1；</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/05/13/csdn-116761395/">← 项目集锦之一——GOMOKU五子棋项目</a>
+        <a rel="next" href="/2021/05/09/csdn-116568398/">数据库复习 - PART2 - 建模设计与范式 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

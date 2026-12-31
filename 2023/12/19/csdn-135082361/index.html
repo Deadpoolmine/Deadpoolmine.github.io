@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>从C/C++ Extension到Clangd：Linux开发实战 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/12/19/csdn-135082361/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="从C/C++ Extension到Clangd：Linux开发实战 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/12/19/csdn-135082361/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>从C/C++ Extension到Clangd：Linux开发实战</h1>
+      <div class="post-meta">
+        <time datetime="2023-12-19T13:46:13.000Z">2023-12-19</time>
+         · <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>, <a class="category-link" href="/categories/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E6%8A%80%E5%B7%A7/">软件使用技巧</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-135082361" data-base="1484">1,484</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h3 id="1-为什么使用Clangd"><a href="#1-为什么使用Clangd" class="headerlink" title="1. 为什么使用Clangd"></a>1. 为什么使用Clangd</h3><p>最初入门VSCode写C程序的时候，各种教程推荐我们安装C&#x2F;C++ Extension，然后在<code>.vscode/c_cpp_configurations.json</code>里书写编译命令，这对于写Hello World等简单的应用程序而言是再方便不过的了。</p>
+<p>然而随着编程级别的不断深入，接触到的目录结构越来越复杂，需要一套编译框架来帮助我们编译整个工程。<code>Makefile/Cmake</code>应运而生。在大型项目结构下（例如：Linux Kernel），<code>.vscode/c_cpp_configurations.json</code>的代码提示功能逐渐捉襟见肘：你会看到各种代码飙红，跳转失灵&#x2F;失败现象。</p>
+<p><code>Clangd</code>能够很好地解决这一问题。在我理解来看，<code>Clangd</code>会将项目编译的整个过程索引下来，建立起代码跳转结构，从而基本做到0延迟0错误的跳转</p>
+<h3 id="2-VSCode-Clangd"><a href="#2-VSCode-Clangd" class="headerlink" title="2. VSCode + Clangd"></a>2. VSCode + Clangd</h3><p>相关配置教程已经有很多了，以下是博主的参考</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/139480735">借助clangd实现VSCode C++代码补全</a></li>
+</ul>
+<p>这里值得说明的是两个问题：</p>
+<ol>
+<li><strong>Clangd版本选择</strong>：<code>clangd</code> 版本必须大于11代码才能够高亮，参考<a target="_blank" rel="noopener" href="https://github.com/clangd/vscode-clangd/issues/72">这里</a>。Ubuntu一般来说会提供许多<code>clangd</code>版本供选择，下载正确版本（例如：clangd-12）。</li>
+<li><strong>Clangd路径配置</strong>：VSCode通过<code>ctrl + shift + p</code> 打开设置，在拓展中找到<code>clangd</code>，下拉找到Path，修改为对应<code>Clangd</code>的路径即可。<strong>值得说明的是</strong>，如果系统默认的<code>Clangd</code>版本已经大于11了，那么这一步可以忽略。</li>
+</ol>
+<p><img src="/images/blogs/csdn-135082361/1.png" alt="在这里插入图片描述"></p>
+<h3 id="3-生成compile-commands-json"><a href="#3-生成compile-commands-json" class="headerlink" title="3. 生成compile_commands.json"></a>3. 生成compile_commands.json</h3><p><code>Clangd</code>搜索<code>--compile_commands-dir</code>路径下的<code>compile_commands.json</code>文件来建立索引结构，<code>compile_commands.json</code>指明了该工程的编译方式。下面是<code>--compile_commands-dir</code>配置的一个例子。<br><img src="/images/blogs/csdn-135082361/2.png" alt="在这里插入图片描述"><br>生成<code>compile_commands.json</code>的方式主要有两种，可以参考博主<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/134812583">上一篇博客</a>。</p>
+<h3 id="4-Linux开发实战"><a href="#4-Linux开发实战" class="headerlink" title="4. Linux开发实战"></a>4. Linux开发实战</h3><p>接下来用两个Linux开发例子展示<code>Clangd</code>的强大之处。</p>
+<h4 id="4-1-Linux内核模块开发"><a href="#4-1-Linux内核模块开发" class="headerlink" title="4.1 Linux内核模块开发"></a>4.1 Linux内核模块开发</h4><p>很久以前博主写过这样一篇博客：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/113573343">用VSCode进行Linux内核模块开发的BUG解决方案</a>。这里面讲述了如何通过配置<code>.vscode/c_cpp_configurations.json</code>来避免VSCode的错误提示。</p>
+<p>使用<code>Clangd</code>后，在模块目录下（确保你有正确的Makefile）直接运行</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">make clean &amp;&amp; bear make</span><br></pre></td></tr></table></figure>
+
+<p>即可生成<code>compile_commands.json</code>，重新加载一下窗口就能进行任意跳转。</p>
+<h4 id="4-2-Linux内核开发"><a href="#4-2-Linux内核开发" class="headerlink" title="4.2 Linux内核开发"></a>4.2 Linux内核开发</h4><p>Linux内核目录结构极为复杂，每个目录都有自己的Makefile。社区提供了一个脚本来生成<code>compile_commands.json</code>。</p>
+<p>需要注意的是，在运行该脚本前，需要config并编译内核，这样脚本才能生成对应的编译命令。流程如下</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">生成.config</span></span><br><span class="line">make menuconfig</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">最大核心编译内核</span></span><br><span class="line">make -j$(nproc)</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">生成compile_commands.json</span></span><br><span class="line">python3 ./scripts/clang-tools/gen_compile_commands.py</span><br></pre></td></tr></table></figure>
+
+<p>等待<code>Clangd</code>自动构建索引，然后就能丝滑跳转。</p>
+<h3 id="5-总结"><a href="#5-总结" class="headerlink" title="5. 总结"></a>5. 总结</h3><p>随着开发结构愈发复杂，<code>.vscode/c_cpp_configurations.json</code>无法很好地进行代码跳转任务。本文介绍了如何通过<code>Clangd</code>进行更丝滑开发的办法。掌握这一点，我们就可以🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/cpp-lang/" rel="tag">c++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/c%E8%AF%AD%E8%A8%80/" rel="tag">c语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2024/01/04/csdn-135395674/">← 论文悦读（7）——NVM文件系统之Trio（SOSP‘23）文件系统</a>
+        <a rel="next" href="/2023/12/05/csdn-134812583/">从Makefile生成compile_commands.json →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

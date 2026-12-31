@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>制作根文件系统：一站式配置脚本 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/01/26/csdn-122705567/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="制作根文件系统：一站式配置脚本 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/01/26/csdn-122705567/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>制作根文件系统：一站式配置脚本</h1>
+      <div class="post-meta">
+        <time datetime="2022-01-26T22:27:31.000Z">2022-01-26</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-122705567" data-base="972">972</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>本文承接自<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/121194613">用VSCode + QEMU跑起来能够可视化Debug的NOVA文件系统</a>，在上篇文章中我们使用CentOS8自带的initramfs来作为qemu的initramfs，这样实在不方便：不可定制化，启动时间太长等，在这篇文章中博主将介绍利用busybox制作initramfs的方法，并会提供一套全自动化构建rootfs脚本，不多BB，直接起飞。如果不想看步骤，直接看第二节：一站式配置脚本即可。<br>参考资料：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://emreboy.wordpress.com/2012/12/20/building-a-root-file-system-using-busybox/">https://emreboy.wordpress.com/2012/12/20/building-a-root-file-system-using-busybox/</a></li>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/399857241">https://zhuanlan.zhihu.com/p/399857241</a></li>
+</ul>
+</blockquote>
+<h2 id="1-利用BusyBox构建根目录文件系统"><a href="#1-利用BusyBox构建根目录文件系统" class="headerlink" title="1. 利用BusyBox构建根目录文件系统"></a>1. 利用BusyBox构建根目录文件系统</h2><h3 id="1-1-BusyBox安装与编译"><a href="#1-1-BusyBox安装与编译" class="headerlink" title="1.1 BusyBox安装与编译"></a>1.1 BusyBox安装与编译</h3><ul>
+<li><p><strong>下载BusyBox源码</strong><br>在Github上有BusyBox的镜像源码，直接克隆即可：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git clone https://github.com/mirror/busybox.git</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>配置BusyBox</strong></p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cd busybox</span><br><span class="line">make menuconfig</span><br></pre></td></tr></table></figure>
+
+<p>接下来，勾选<strong>Build static binary</strong>（回车或者Y都可以勾选）。<strong>注意：</strong> 这个选项在<strong>Setting</strong>大目录下<br><img src="/images/blogs/csdn-122705567/1.png" alt="在这里插入图片描述"><br>勾选完成后，方向键右→退出，并且选择保存<br><img src="/images/blogs/csdn-122705567/2.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p><strong>编译BusyBox</strong><br>接下来的工作就简单啦，直接：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">make &amp;&amp; make install</span><br></pre></td></tr></table></figure></li>
+</ul>
+<hr>
+<p>这里可能会提示-lxx找不到的问题，例如，博主就被提示了<code>-lm</code>找不到，也就是<code>libmath</code>（Stackoverflow 上搜一搜就知道了），数学库找不到，经过查询，这个库包含在glibc中，离谱了，OS不可能没有这个库吧。那经过查阅资料呢，发现这个问题一般来说是没有静态链接库导致的，（当然，也有另外的方法可以制作根文件系统，利用<code>lld</code>命令查看busybox所需的所有动态链接库，并且把动态链接库都复制到根目录文件系统中就好了，这个留作未来介绍吧）。</p>
+<p>如果运气好，这些静态链接库能通过包管理器找到（yum、apt等），但如果运气不好，就像CentOS8一样，就倒霉了。解决方法博主在<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/122620619?spm=1001.2014.3001.5502">解决在CentOS 8编译glibc-static</a>中已经介绍了，按照这个思路就可以下载各种各样的包。</p>
+<h3 id="1-2-制作文件系统"><a href="#1-2-制作文件系统" class="headerlink" title="1.2 制作文件系统"></a>1.2 制作文件系统</h3><p>在当前目录下会多出一个<code>_install</code>文件夹，这个便是我们用作我们的根文件系统，我们将他复制到与busybox相同的目录下，方便管理：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost busybox]$ ls _install</span><br><span class="line">bin  linuxrc  sbin  usr</span><br><span class="line">[deadpool@localhost busybox]$ cp _install ../initramfs -r &amp;&amp; cd ../initramfs</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><p><strong>添加必要文件夹</strong><br>我们还需要运行必备的：<code>proc</code>、<code>sys</code>、<code>dev</code>文件夹，另外，我们还要建立<code>etc</code>文件夹，里面需要存放<code>init</code>脚本：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mkdir -p proc sys dev etc</span><br><span class="line">mkdir -p etc/init.d</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>添加开机启动脚本</strong></p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">1. 创建rcS</span></span><br><span class="line">touch etc/init.d/rcS</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">2. 写入以下内容</span></span><br><span class="line">echo &quot;&quot;&quot;</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!bin/sh</span></span><br><span class="line"></span><br><span class="line">mount -t proc none /proc</span><br><span class="line"></span><br><span class="line">mount -t sysfs none /sys</span><br><span class="line"></span><br><span class="line">/sbin/mdev -s	# 扫描并填充/dev文件夹</span><br><span class="line">&quot;&quot;&quot; &gt; etc/init.d/rcS</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">3. 修改rcS为可执行文件</span></span><br><span class="line">chmod +x etc/init.d/rcS</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>打包为initramfs</strong></p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">find . -print0 | cpio --null -ov --format=newc &gt; ../initramfs.cpio</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>最终目录结构如下：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost rootfs]$ ls</span><br><span class="line">busybox  initramfs  initramfs.cpio</span><br></pre></td></tr></table></figure>
+
+<p>其中，<code>initramfs.cpio</code>即可作为QEMU系统<code>-initrd</code>的参数</p>
+<h2 id="2-一站式配置脚本"><a href="#2-一站式配置脚本" class="headerlink" title="2. 一站式配置脚本"></a>2. 一站式配置脚本</h2><p>主要通过脚本消除<code>make menuconfig</code>的交互，直接将Linux的config脚本复制到busybox的scripts下，这里博主已经为大家做好了，就在<a target="_blank" rel="noopener" href="https://github.com/Deadpoolmine/auto-make-rootfs.git">这个仓库</a>中。一站式配置脚本就是将1中的步骤整合起来，形成一个单独的脚本。如下：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!/usr/bin/bash</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">编译busybox</span></span><br><span class="line">git clone https://github.com/Deadpoolmine/auto-make-rootfs.git</span><br><span class="line">cd auto-make-rootfs</span><br><span class="line">make defconfig</span><br><span class="line">./scripts/config -e STATIC</span><br><span class="line">make -j$(nproc) </span><br><span class="line">make install</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">制作根文件系统</span></span><br><span class="line">cp _install ../initramfs -r </span><br><span class="line">cd ../initramfs</span><br><span class="line">mkdir -p proc sys dev etc</span><br><span class="line">mkdir -p etc/init.d</span><br><span class="line">touch etc/init.d/rcS</span><br><span class="line">echo &quot;&quot;&quot;</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!bin/sh</span></span><br><span class="line">mount -t proc none /proc</span><br><span class="line">mount -t sysfs none /sys</span><br><span class="line">/sbin/mdev -s	# 扫描并填充/dev文件夹</span><br><span class="line">&quot;&quot;&quot; &gt; etc/init.d/rcS</span><br><span class="line">chmod +x etc/init.d/rcS</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">打包</span></span><br><span class="line">find . -print0 | cpio --null -ov --format=newc &gt; ../initramfs.cpio</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">查看</span></span><br><span class="line">cd .. &amp;&amp; ls</span><br></pre></td></tr></table></figure>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/nvm-upper/" rel="tag">NVM</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/file-system/" rel="tag">file system</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/git/" rel="tag">git</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/02/02/csdn-122772336/">← 解决Failed to find an available port: Address already in use</a>
+        <a rel="next" href="/2022/01/24/csdn-122663716/">解决Windows 10不显示打字框 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

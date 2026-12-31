@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>论文悦读（7）——NVM文件系统之Trio（SOSP‘23）文件系统 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2024/01/04/csdn-135395674/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="论文悦读（7）——NVM文件系统之Trio（SOSP‘23）文件系统 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2024/01/04/csdn-135395674/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>论文悦读（7）——NVM文件系统之Trio（SOSP‘23）文件系统</h1>
+      <div class="post-meta">
+        <time datetime="2024-01-04T20:44:45.000Z">2024-01-04</time>
+         · <a class="category-link" href="/categories/%E8%AE%BA%E6%96%87%E6%82%A6%E8%AF%BB/">论文悦读</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-135395674" data-base="1292">1,292</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>导读：</p>
+<ul>
+<li>TRIO是一个新型用户态PM文件系统框架，其核心是将文件系统状态分离：Core State用于保存文件系统固有状态，由KernFS控制；Auxiliary State从Core State构建用户态LibFS。TRIO将LibFS可信域缩小至单个APP从而避免对其他LibFS产生影响：每个APP对应一个LibFS，LibFS不可被应用共享。不同LibFS对同一个文件的操作需要先通过Core State验证，才能移交给请求的LibFS。</li>
+<li>TRIO的观察比较简单，现有的用户态PM文件系统最大挑战在于对元数据的安全性保证。然而现有的方法要么性能不足（通过一个可信对象进行请求中转，需要进程间通信），要么不够安全（允许直接操作元数据，但缺乏元数据完整性验证机制）。TRIO采用<strong>缩小可信域范围+运行前验证</strong>的方式来解决这一问题：每个LibFS需要先通过Core State的验证，然后才能获得该文件的数据+元数据访问权。如果出现Corruption，那么后续的LibFS就无法通过验证，此时通过回滚操作恢复元数据完整的Core State，从而保证元数据安全。</li>
+<li>TRIO这篇文章的核心insight可以从很多角度考虑，个人认为比较有意思（虽然作者只从文件系统状态分离角度阐述，让人不明觉厉）。<strong>个人的理解该架构的本质</strong>是：缩小可信域范围（对比ZoFS的LibFS可信域范围为Coffer，TRIO为APP，避免LibFS共享）及运行前验证（已有的方法采用元数据运行时验证，即请求中转，或不验证直接访问）。</li>
+</ul>
+</blockquote>
+<h3 id="1-背景（Background）"><a href="#1-背景（Background）" class="headerlink" title="1. 背景（Background）"></a>1. 背景（Background）</h3><h4 id="1-1-NVM-Technologis"><a href="#1-1-NVM-Technologis" class="headerlink" title="1.1 NVM Technologis"></a>1.1 NVM Technologis</h4><p>TRIO很鸡贼，因为Optane DCPMM退出市场了，所以他们首先介绍了通用NVM技术的关键特性：</p>
+<ul>
+<li>NVM可以被CPU直接Load&#x2F;Store</li>
+<li>可以通过MMU等强制对NVM区域的访问权限 (理解为映射为r&#x2F;w&#x2F;rw等)</li>
+<li>NVM访问延迟低</li>
+<li>NVM是可字节级寻址的</li>
+</ul>
+<p>为了避免与傲腾产生强关联性，TRIO列了一大堆现在的和未来的NVM，包括：battery-backed DRAM，CXL，battery-backed DRAM and flash memory。</p>
+<h4 id="1-2-File-System-Customization"><a href="#1-2-File-System-Customization" class="headerlink" title="1.2 File System Customization"></a>1.2 File System Customization</h4><p>Customization可以设计针对特殊负载的最优文件系统。主要优势来自于两个方面：</p>
+<ul>
+<li>Customization不需要特权 (个人理解是不需要和可信任实体耦合，简单来说，编写APP不用修改OS)。</li>
+<li>Customization之间不会相互影响 (通用系统在某负载表现优异，但另外的负载可能就不行，Customization可以解决这种问题)</li>
+</ul>
+<h4 id="1-3-Userspace-NVM-File-Systems"><a href="#1-3-Userspace-NVM-File-Systems" class="headerlink" title="1.3 Userspace NVM File Systems"></a>1.3 Userspace NVM File Systems</h4><p>**Thread Model：**硬件、内核、可信任用户态进程是可信的，LibFS与应用是不可信的</p>
+<p><strong>Goal：</strong>用户态NVM文件系统需要避免LibFS与应用对<strong>元数据</strong>的攻击</p>
+<p>已有方法：</p>
+<ul>
+<li><strong>请求中转 (Mediation)</strong>: 通过一个可信任进程来处理LibFS的请求，这一方面带来高额进程间通信 (IPC) 开销，一方面阻碍了Customization，因为元数据修改需要植入到可信进程内部，LibFS的设计需要可信权限。</li>
+<li><strong>直接修改 (DAX)</strong>: 一些已有工作默认运行在可信环境中，于是不对元数据做检查；另一些工作通过缩小可信域来缓解元数据损坏的影响，如ZoFS，多个APP通过共享LibFS对Coffer进行访问，错误不会跨Coffer传递。<strong>由于ZoFS不做元数据检查并且APP能够共享LibFS</strong>，所以仍然会受到多种攻击，包括: Memory-based exploitation (如，通过修改LibFS的指针，在Copy时泄露敏感数据)；语义攻击（移除目录项等）。</li>
+</ul>
+<h3 id="2-观察与动机（Observation-amp-Motivation）"><a href="#2-观察与动机（Observation-amp-Motivation）" class="headerlink" title="2. 观察与动机（Observation &amp; Motivation）"></a>2. 观察与动机（Observation &amp; Motivation）</h3><p>现有的方法要么开销大，要么无法保证元数据安全，如何设计一个既高效又安全的用户态文件系统呢？</p>
+<ul>
+<li><strong>避免请求中转</strong>: 这会带来严重的IPC开销，并且阻碍Customization</li>
+<li><strong>强制可信第三方进行元数据验证</strong>: 不进行元数据验证会带来安全问题，虽然LibFS可以自行验证，不过这带来更高复杂度，且LibFS没有特权，无法进行错误恢复，因此需要一个可信第三方进行验证</li>
+<li><strong>避免LibFS状态共享 (最小化可信域)</strong>: 在应用间共享LibFS会带来安全问题，因此，每个LibFS只能由一个应用使用。此外，APP间必须互斥写文件，但可以并发读文件。</li>
+</ul>
+<h3 id="3-设计与实现（Design-amp-Implementation）"><a href="#3-设计与实现（Design-amp-Implementation）" class="headerlink" title="3. 设计与实现（Design &amp; Implementation）"></a>3. 设计与实现（Design &amp; Implementation）</h3><h4 id="3-1-TRIO-Arhitecture"><a href="#3-1-TRIO-Arhitecture" class="headerlink" title="3.1 TRIO Arhitecture"></a>3.1 TRIO Arhitecture</h4><p>TRIO将文件系统状态分为两种：</p>
+<ul>
+<li>Core State：文件系统的本质状态，丢失后不可生成（如：文件数据、文件名、访问权限、目录结构等）</li>
+<li>Auxiliary State：辅助状态，可以根据Core State再生成（如：文件描述符、锁、Cache等）</li>
+</ul>
+<p>TRIO由三部分组成：<strong>Per-APP LibFS</strong>、<strong>Kernel Controller</strong>以及<strong>可信Integrity Verifier</strong>。其中，Kernel Controller用于共享资源访问控制（例如：Inode、NVM页面等），Integrity Verifier用于在<strong>文件共享</strong>时验证Core State的有效性。</p>
+<p><img src="/images/blogs/csdn-135395674/1.png" alt="在这里插入图片描述"></p>
+<p>共享流程：① LibFS-A请求访问文件&#x2F;foo，② Kernel Controller允许LibFS-A访问&#x2F;foo的Core State，将对应页面映射到LibFS空间，③ LibFS根据&#x2F;foo的Core State，构建Auxiliary State，④ 直接I&#x2F;O，⑤ 在文件共享过程中，LibFS-A unmap文件，⑥ Kernel Controller向Integrity Verifier发送验证请求，⑧ 如果验证失败，Kernel Controller恢复&#x2F;foo的Core State状态，⑨ 验证通过，Kernel Controller允许LibFS-B访问&#x2F;foo的Core State，⑩ LibFS-B构建Auxiliary State并直接I&#x2F;O</p>
+<blockquote>
+<p>如何应对无意的BUG或者错误？</p>
+<p>可以通过设计相应的Core State来避免这一问题，True。</p>
+</blockquote>
+<h4 id="3-2-ArckFS"><a href="#3-2-ArckFS" class="headerlink" title="3.2 ArckFS"></a>3.2 ArckFS</h4><p>为了显示TRIO架构的优越性，本文构建了ArckFS。整体架构如下图所示。这里值得说明的是，KVFS和FPFS是两个基于TRIO的Customization文件系统。这里可以看出，整个TRIO架构仍然类似SplitFS是一个堆叠式文件系统，LibFS通过mmap向上层提供POSIX-like I&#x2F;O接口。</p>
+<p><img src="/images/blogs/csdn-135395674/2.png" alt="在这里插入图片描述"></p>
+<h5 id="3-2-1-Core-State"><a href="#3-2-1-Core-State" class="headerlink" title="3.2.1 Core State"></a>3.2.1 Core State</h5><blockquote>
+<p>Core State提供了最基本的文件系统语义，提供数据索引，但不提供数据组织</p>
+</blockquote>
+<ul>
+<li><strong>Layout</strong>：如上图所示，包括Super Block，Shadow Inode Table (用于提供元数据完整性)，以及各种文件数据页。LibFS对SB有读权限，对Shadow Inode Table无权限，LibFS对文件数据页的访问权限受制于文件的权限。</li>
+<li><strong>Core State of Regular File</strong>：如下图所示，文件的Core State包括Index Page + Data Page</li>
+<li><strong>Core State of Directory</strong>：如下图所示，目录的Core State同样包括Index Page + Data Page，但Data Page里面装的是目录项</li>
+</ul>
+<p><img src="/images/blogs/csdn-135395674/3.png" alt="在这里插入图片描述"></p>
+<h5 id="3-2-2-Auxiliary-State"><a href="#3-2-2-Auxiliary-State" class="headerlink" title="3.2.2 Auxiliary State"></a>3.2.2 Auxiliary State</h5><ul>
+<li><strong>Regular File</strong>：如上图所示，ArckFS (LibFS) 构建Radix Tree索引数据；通过读写锁及Range Lock来保证文件的多线程操作的Scalability。ArckFS (LibFS) 通过扫描Index Pages插入构建Radix Tree</li>
+<li><strong>Directory</strong>：如上图所示，ArckFS (LibFS) 构建Hash Table索引目录，通过为Non-full Data Page维护Tail来保证高并发。ArckFS (LibFS) 扫描Index Pages + Data Pages中的目录项来构建Hash Table索引</li>
+</ul>
+<p>当进行文件共享时，ArckFS LibFS的Auxiliary State会被释放。</p>
+<h5 id="3-2-3-Verifier"><a href="#3-2-3-Verifier" class="headerlink" title="3.2.3 Verifier"></a>3.2.3 Verifier</h5><p>Integrity Verifier参考e2fsck进行元数据完整性检测，主要进行如下四点验证：</p>
+<ul>
+<li><strong>Inode和目录项的字段都是有效的</strong>：① 文件类型是有效的；② 目录下没有重名文件；③ 文件名中没有&#x2F;</li>
+<li><strong>文件的Inode号、索引页和数据页都是有效的</strong>：Kernel Controller会维护这些资源的分配信息，并在map&#x2F;unmap文件时更新这些信息，Integrity Verifier根据这些信息进行检测。</li>
+<li><strong>目录树是完整的</strong>：Integrity Verifier会将<strong>当前的目录树</strong>与<strong>Checkpoint的目录树</strong>做对比来判断<strong>已经被删除的目录</strong>，接着Integrity Verifier需要检查该目录没有被任何LibFS引用</li>
+<li><strong>访问权限</strong>：应用可以直接修改Inode的权限从而进行攻击，Kernel Controller在Shadow Inode Table中记录文件的固有权限，并以Shadow Inode Table为参照进行文件的权限检查。对于必须修改文件权限的操作，例如，chmod和chown，LibFS请求Kernel Controller在Shadow Inode Table中进行修改。</li>
+</ul>
+<p>错误修复：通过回滚到上一个Checkpoint来进行修复。</p>
+<ul>
+<li><p><strong>Checkpoint</strong>：Checkpoint发生在LibFS以写权限拿到文件映射之前，ArckFS会将文件的元数据（文件和目录的Index Pages、目录的Data Pages）都存下来。在文件共享过程中，如果检测失败，ArckFS会Notify LibFS来解决错误，如果无法解决，那么被映射的文件会变成只读。</p>
+</li>
+<li><p><strong>Fix</strong>：出错的文件会被拷贝一份，然后回滚到上一个Checkpoint状态。</p>
+</li>
+</ul>
+<h5 id="3-2-4-Crash-Consistency"><a href="#3-2-4-Crash-Consistency" class="headerlink" title="3.2.4 Crash Consistency"></a>3.2.4 Crash Consistency</h5><ul>
+<li><strong>Overview</strong>：ArckFS的Core State不做Crash Consistency保证，LibFS必须自行进行Recover。由于ArckFS不信任其他LibFS，因此会在完成Recovery后进行Verify。</li>
+<li><strong>Consistency mode</strong>：ArckFS的LibFS保证Metadata的一致性不保证Data一致性。</li>
+</ul>
+<h5 id="3-2-5-Implmentation"><a href="#3-2-5-Implmentation" class="headerlink" title="3.2.5 Implmentation"></a>3.2.5 Implmentation</h5><ul>
+<li><strong>Multicore Scalability</strong>：ArckFS除了使用细粒度锁机制，还大量使用per-CPU设计</li>
+<li><strong>适配Optane DCPMM</strong>：使用和OdinFS一样的方法把I&#x2F;O卸载均摊到其他NUMA节点上</li>
+</ul>
+<h4 id="3-3-KVFS-amp-FPFS"><a href="#3-3-KVFS-amp-FPFS" class="headerlink" title="3.3 KVFS &amp; FPFS"></a>3.3 KVFS &amp; FPFS</h4><p>为了说明Customization的好处，本文设计了除ArckFS外两个文件系统，分别适应不同的负载。</p>
+<ul>
+<li><strong>KVFS</strong>：适于小文件存储，包括Email客户端等。KVFS提供了get和set两个特殊的接口，分别读取&#x2F;写入特定的文件，从而避免了open&#x2F;close开销，此外，将索引换成线性表，避免了树遍历开销。</li>
+<li><strong>FPFS</strong>：设计full-path indexing来加速路径查询。</li>
+</ul>
+<p>TRIO中Customization同样具有局限性：Core State的Customization需要特权，例如，目前ArckFS的Core State并不支持Log-structured文件系统。</p>
+<h3 id="4-评估（Evaluation）"><a href="#4-评估（Evaluation）" class="headerlink" title="4. 评估（Evaluation）"></a>4. 评估（Evaluation）</h3><p>这里比较有意思的是TRIO架构带来的性能提升主要来源于<strong>直接数据&#x2F;元数据访问</strong>以及OdinFS的<strong>多核拓展能力</strong>，因此，在大多数情况下ArckFS的性能应该都是最优的。TRIO的劣势在于File Sharing会带来较大的开销，包括map&#x2F;unmap，verify以及rebuild auxiliary state。</p>
+<h4 id="4-1-Single-Thread-Performance"><a href="#4-1-Single-Thread-Performance" class="headerlink" title="4.1 Single-Thread Performance"></a>4.1 Single-Thread Performance</h4><p><img src="/images/blogs/csdn-135395674/4.png" alt="在这里插入图片描述"></p>
+<p>ArckFS-nd代表无delegation。</p>
+<ul>
+<li>图(a)与(b)，4K块时，ArckFS-nd更快是因为delegation需要进程间通信；2MB时，ArckFS更快是因为直接数据&#x2F;元数据访问以及delegation带来的并行写入</li>
+<li>图©与(d)，ArckFS更快，得益于直接用户态元数据修改。</li>
+</ul>
+<h4 id="4-2-Data-Operation-Performance"><a href="#4-2-Data-Operation-Performance" class="headerlink" title="4.2 Data Operation Performance"></a>4.2 Data Operation Performance</h4><p>| <img src="/images/blogs/csdn-135395674/5.png" alt="在这里插入图片描述"><br>| <img src="/images/blogs/csdn-135395674/6.png" alt="在这里插入图片描述"><br>|<br>| ———————————————————— | ———————————————————— |</p>
+<ul>
+<li>单个NUMA Node下，ArckFS提升比较小，主要性能提升来自于DAX。</li>
+<li>多NUMA Node下，ArckFS和OdinFS远超其他的，是因为用了delegation，但是ArckFS比OdinFS更快，是因为DAX</li>
+</ul>
+<h4 id="4-3-Scalability"><a href="#4-3-Scalability" class="headerlink" title="4.3 Scalability"></a>4.3 Scalability</h4><p><img src="/images/blogs/csdn-135395674/7.png" alt="在这里插入图片描述"></p>
+<p>FxMark测试结果表明ArckFS的可拓展性很好，这得益于其用户态元数据直接访问和细粒度锁结构。</p>
+<h4 id="4-4-Sharing-Cost"><a href="#4-4-Sharing-Cost" class="headerlink" title="4.4 Sharing Cost"></a>4.4 Sharing Cost</h4><p>两个应用Sharing同一个File，下面是测试结果，可以发现ArckFS性能下降极为严重。为了解决这个问题，ArckFS使用Trust-group来避免两个应用Sharing时的元数据检查。</p>
+<p><img src="/images/blogs/csdn-135395674/8.png" alt="在这里插入图片描述"></p>
+<p>下图是性能开销分析，可以看到主要开销来源于map&#x2F;unmap以及verification</p>
+<p><img src="/images/blogs/csdn-135395674/9.png" alt="在这里插入图片描述"></p>
+<h4 id="4-5-Macrobenchmark-and-Real-world-Applications"><a href="#4-5-Macrobenchmark-and-Real-world-Applications" class="headerlink" title="4.5 Macrobenchmark and Real-world Applications"></a>4.5 Macrobenchmark and Real-world Applications</h4><ul>
+<li><p><strong>Filebench</strong></p>
+<p>Webproxy与Varmail本身就有scalability问题，因此这里只放到16线程。ArckFS性能很好。</p>
+<p><img src="/images/blogs/csdn-135395674/10.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p><strong>LevelDB</strong></p>
+<p><img src="/images/blogs/csdn-135395674/11.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p><strong>Customization</strong></p>
+<p>这里要研究KVFS（针对小文件优化）以及FPFS（针对目录深度查询优化）的性能优势。分别在Webproxy和Varmail负载下进行测试。这里Webproxy每个文件有512MB，严重与KVFS预设场景不符，怀疑可能是笔误。Varmail负载创建了深度为20的目录。</p>
+<p>测试结果表明这两种Customization的LibFS都能够进一步超过ArckFS性能。</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-135395674/12.png" alt="在这里插入图片描述"></p>
+<h3 id="5-总结"><a href="#5-总结" class="headerlink" title="5. 总结"></a>5. 总结</h3><p>本文通过TRIO架构：<strong>缩小LibFS可信域至APP</strong> + <strong>运行前验证</strong>，解决了用户态PM文件系统元数据性能与安全问题，但与之换来的是更高昂的APP间文件共享开销。</p>
+<p>Anyway，TRIO工作看起来不是特别复杂，且其贡献仍然聚焦于NVM，不过其中蕴含的思想与哲理：<strong>对文件系统状态划分</strong>及<strong>对Customization的探讨</strong>是值得借鉴与推广的。</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/nvm-upper/" rel="tag">NVM</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/" rel="tag">文件系统</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%9E%E6%98%93%E5%A4%B1%E5%86%85%E5%AD%98/" rel="tag">非易失内存</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2024/02/25/csdn-136285146/">← 记一次GRUB未显示解决方案</a>
+        <a rel="next" href="/2023/12/19/csdn-135082361/">从C/C++ Extension到Clangd：Linux开发实战 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

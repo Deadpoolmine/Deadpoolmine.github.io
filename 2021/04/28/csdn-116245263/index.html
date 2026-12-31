@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Software Architecture Review · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/04/28/csdn-116245263/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Software Architecture Review · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/04/28/csdn-116245263/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Software Architecture Review</h1>
+      <div class="post-meta">
+        <time datetime="2021-04-28T22:50:44.000Z">2021-04-28</time>
+         · <a class="category-link" href="/categories/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/">软件工程</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-116245263" data-base="542">542</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>软件体系结构复习提纲。好久没发博客了，3、4月来第一篇竟是复习相关的文章😂……奈何事情多啊~~~</p>
+</blockquote>
+<h2 id="Software-Architect-Review"><a href="#Software-Architect-Review" class="headerlink" title="Software Architect Review"></a>Software Architect Review</h2><h3 id="1-What-is-SA"><a href="#1-What-is-SA" class="headerlink" title="1. What is SA"></a>1. What is SA</h3><h4 id="1-1-Definition-of-SA"><a href="#1-1-Definition-of-SA" class="headerlink" title="1.1 Definition of SA"></a>1.1 Definition of SA</h4><p>the SA of a system is the set of structures needed to reason about the system, which comprise software elements, relations among them, and properties of both.</p>
+<h4 id="1-2-Three-Categories"><a href="#1-2-Three-Categories" class="headerlink" title="1.2 Three Categories"></a>1.2 Three Categories</h4><ol>
+<li>Module</li>
+<li>Component and Connector (C&amp;C)</li>
+<li>Allocation</li>
+</ol>
+<h4 id="1-3-Definition-of-Views"><a href="#1-3-Definition-of-Views" class="headerlink" title="1.3 Definition of Views"></a>1.3 Definition of Views</h4><p>A <em><strong>view</strong></em> is a representation of a coherent set of architectural elements, as written by and read by system stakeholders.</p>
+<h4 id="1-4-Summary"><a href="#1-4-Summary" class="headerlink" title="1.4 Summary"></a>1.4 Summary</h4><p><strong>An Architecture has an impact on the architect, the organization, and potentially, the industry</strong></p>
+<h3 id="2-Guiding-Questions"><a href="#2-Guiding-Questions" class="headerlink" title="2. Guiding Questions"></a>2. Guiding Questions</h3><ol>
+<li><p><strong>What are the tactics for security?</strong></p>
+<blockquote>
+<p>Security is a measure of the system’s ability to <strong>protect data and information</strong> from <strong>unauthorized access</strong> while still <strong>providing access to people and systems that are authorized</strong>.</p>
+<p>Three Main Characteristics – CIA</p>
+<ul>
+<li>Confidentiality</li>
+<li>Integrity</li>
+<li>Availability</li>
+</ul>
+</blockquote>
+<p>Security Tactics Includes:</p>
+<ul>
+<li><p><strong>Detect Attacks</strong></p>
+<p>Detect <strong>Intrusion</strong>, Detect <strong>Service Denial</strong>, Verify <strong>Message Integrity</strong>, Detect <strong>Message Delay</strong></p>
+</li>
+<li><p><strong>Resist Attacks</strong></p>
+<p><strong>Identify</strong> Actors, <strong>Authenticate</strong> Actors, <strong>Authorize</strong> Actors, Limit Access, Limit Exposure, Encrypt Data, Separate Entities, Change Default Settings</p>
+</li>
+<li><p><strong>React to Attacks</strong></p>
+<p><strong>Revoke</strong> Access, <strong>Lock Computer</strong>, <strong>Inform</strong> Actors</p>
+</li>
+<li><p><strong>Recover from Attacks</strong></p>
+<p><strong>Maintain Audit Trail</strong>, Restore</p>
+</li>
+</ul>
+<p>In summary: <strong>Detect, Resist, React, Recover</strong></p>
+</li>
+<li><p><strong>Do you know to which categories each tactic belongs?</strong></p>
+<p><strong>Table 1: Tactics and Categories</strong></p>
+<table>
+<thead>
+<tr>
+<th align="left">Availability</th>
+<th>Modifiability</th>
+<th>Testability</th>
+<th>Usability</th>
+<th>Performance</th>
+<th>Security</th>
+<th>Interoperability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Detect <strong>Faults</strong>: Monitor, Heartbeat and so on.</td>
+<td><strong>Reduce Size</strong> of Module: Split Module</td>
+<td>Control and Observe System State: <strong>Record</strong>, <strong>Sandbox</strong>, Localize State Storage</td>
+<td>Support <strong>User initiative</strong>: Cancel, Undo and so on</td>
+<td><strong>Control Resource Demand</strong>: Reduce Overhead, Prioritize events and so on</td>
+<td>Detect Attacks</td>
+<td><strong>Locate</strong>: Discover Service</td>
+</tr>
+<tr>
+<td align="left">Recover from <strong>Faults</strong>: Active <strong>Redundancy</strong>, Exception Handling, Rollback,<strong>Retry</strong></td>
+<td>Increase Cohesion: Increase <strong>Semantic Coherence</strong></td>
+<td>Limit Complexity: Limit <strong>Structural Complexity</strong>, Limit <strong>non-determinism（不确定性）</strong></td>
+<td>Support <strong>System Initiative</strong>: Maintain Task Model, Maintain User Model, Maintain <strong>System Model</strong></td>
+<td><strong>Manage Resources</strong>: Increase Resources, Introduce Concurrency, Schedule Resources and so on</td>
+<td>Resist Attacks</td>
+<td><strong>Manage Interfaces</strong>: Orchestrate Tailor Interface</td>
+</tr>
+<tr>
+<td align="left">Prevent <strong>Faults</strong>: <strong>Transactions</strong>, Predictive Model</td>
+<td>Reduce Coupling: <strong>Encapsulate</strong>, Use an <strong>Intermediary</strong>, Abstract <strong>Common Services</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>React to Attacks</strong></td>
+<td></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td>Defer Binding??（延迟绑定？）</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Recover from Attacks</td>
+<td></td>
+</tr>
+</tbody></table>
+</li>
+<li><p><strong>What is authentication?（认证）</strong></p>
+<blockquote>
+<p>authentication has a strong relationship with <strong>security</strong>, so we can find its definition in Chapter <strong>Security</strong></p>
+</blockquote>
+<p>Authentication means <strong>“Who you are”</strong> which verifies the identities of the parties to a transaction and checks if they are truly who they claim to be.</p>
+</li>
+<li><p><strong>What is non-repudiation?（不可否认性）</strong></p>
+<p>Non-repudiation guarantees that the sender&#x2F;recipient of a message cannot later deny having sent&#x2F;received the message, which means “<strong>You cannot deny what you have been do</strong>”</p>
+</li>
+<li><p><strong>What is authorization?（授权）</strong></p>
+<p>While authorization means <strong>“What you can do”</strong> which <strong>grants a user the privileges</strong> to perform a task.</p>
+</li>
+<li><p><strong>What is confidentiality?（保密性）</strong></p>
+<blockquote>
+<p>Take an example for confidentiality, a hacker cannot access your income tax returns on a government computer.</p>
+</blockquote>
+<p>Confidentiality is the property that data or services are protected from unauthorized access.</p>
+</li>
+<li><p><strong>What is the example concrete scenario for security?</strong></p>
+<p><strong>An unhappy employee</strong> from a remote location <strong>tries to modify the pay rate table</strong> <strong>during normal operations</strong>. The system <strong>maintains an audit trail</strong> and the correct data is <strong>restored within a day</strong>.</p>
+<ul>
+<li><strong>Stimulus:</strong> try to modify the pay rate table.</li>
+<li><strong>Source of stimulus:</strong> an unhappy employee.</li>
+<li><strong>Environment:</strong> during the normal operations.</li>
+<li><strong>Artifact:</strong> The System.</li>
+<li><strong>Response:</strong> maintains an audit trail.</li>
+<li><strong>Response measure:</strong> correct data is restored within a day.</li>
+</ul>
+</li>
+<li><p><strong>What are the tactics for availability?</strong></p>
+<blockquote>
+<p>Availability mainly refers to three points:</p>
+<ul>
+<li>a property of software that it is there and <strong>ready to carry out its task</strong> when you need it to be.</li>
+<li>the ability of a system to <strong>mask or repair faults</strong> such that the cumulative service outage period does <strong>not exceed a required value over a specified time interval</strong>.</li>
+<li>is about <strong>minimizing service outage time by mitigating faults</strong>.</li>
+</ul>
+</blockquote>
+<p>Availability tactics includes:</p>
+<ul>
+<li><p><strong>Detect Faults</strong></p>
+<p>Ping&#x2F;Echo, Monitor, Heartbeat, Voting（投票选举法？）, and so on.</p>
+</li>
+<li><p><strong>Recover from Faults</strong></p>
+<p>Redundancy, Retry, Rollback, Shadow, and so on.</p>
+</li>
+<li><p><strong>Prevent from Faults</strong></p>
+<p>Transactions, Predictive Model（预测模型？理解为银行家死锁避免算法？） and so on.</p>
+</li>
+</ul>
+</li>
+<li><p><strong>What are the tactics for performance?</strong></p>
+<blockquote>
+<p>Performance is about <strong>time</strong>, and the software system’s ability to meet timing requirements. Which means <strong>when events occur, the system must respond to them in time</strong>.</p>
+</blockquote>
+<p>Performance tactics includes:</p>
+<ul>
+<li><p><strong>Control Resources Demand</strong></p>
+<p>Manage sampling rate, Limit event response, Prioritize events, Reduce overhead, Bound execution times and so on.</p>
+</li>
+<li><p><strong>Manage Resources</strong></p>
+<p>Increase Resources, Introduce concurrency, Maintain multiple copies of data.</p>
+</li>
+</ul>
+</li>
+<li><p><strong>What questions are answered by the component-connector patterns?</strong></p>
+</li>
+</ol>
+<pre><code>Component-and-Connector explains **how the system is expected to work and accomplish its job**.
+</code></pre>
+<ol start="11">
+<li><strong>What questions are answered by allocation patterns?</strong></li>
+</ol>
+<pre><code>&gt; Take an simple example:
+&gt; 
+&gt; Modules are assigned to **teams** to develop, and assigned to places in **a file structure** for **implementation, integration, and testing**.
+
+Allocation structures describe the **mapping** from **software structures** to the **system’s environments**.
+</code></pre>
+<ol start="12">
+<li><strong>What are the components of the client server pattern?</strong></li>
+</ol>
+<pre><code>It’s a simple question. C-S pattern must involved Comp. Client and Comp. Server.
+</code></pre>
+<ol start="13">
+<li><strong>What are the connectors of the client server pattern?</strong></li>
+</ol>
+<pre><code>Request / Reply connector: a data connector employing a request / reply protocol.
+</code></pre>
+<ol start="14">
+<li><strong>What are the constraints of the client server pattern?</strong></li>
+</ol>
+<pre><code>*   Clients are connected to servers **through request / reply connectors**.
+*   Server components can be clients **to other servers**.
+</code></pre>
+<ol start="15">
+<li><strong>What are the benefits of the client server pattern?</strong></li>
+</ol>
+<pre><code>*   Simple to implement.
+*   improve the **scalability** and **availability** by **centralizing** the **control of large numbers of resources and services**.
+</code></pre>
+<ol start="16">
+<li><strong>What are the major drivers of the client server pattern?</strong></li>
+</ol>
+<pre><code>There are shared resources and services that large numbers of **distributed clients** wish to access, and for which we wish to **control access or quality of service**.
+</code></pre>
+<ol start="17">
+<li><strong>Which structures&#x2F;views does the client-server pattern belong to?</strong></li>
+</ol>
+<pre><code>Component&amp;Connectors, simple.
+</code></pre>
+<ol start="18">
+<li><strong>What are the benefits of the layer pattern?</strong></li>
+</ol>
+<pre><code>*   **Minimize** the interaction among the different development organizations.
+*   Nice portability, modifiability and re-usability.
+</code></pre>
+<ol start="19">
+<li><strong>What are the major drivers of the layer pattern?</strong></li>
+</ol>
+<pre><code>Modules of the system may be **independently developed and maintained**.
+</code></pre>
+<ol start="20">
+<li><strong>What are the components of the peer-to-peer pattern?</strong></li>
+</ol>
+<pre><code>Peer, which is an independent component running on a network node.
+</code></pre>
+<ol start="21">
+<li><strong>What are the connectors of the peer-to-peer pattern?</strong></li>
+</ol>
+<pre><code>**Request / Reply connector**, which is used to connect to the peer network.
+</code></pre>
+<ol start="22">
+<li><strong>What are the constraints of the peer-to-peer pattern?</strong></li>
+</ol>
+<pre><code>*   The number of **allowable attachments** to any given peer.
+*   The **number of hops** used for searching for a peer.
+*   Which peers **know about** which other peers.
+*   Some P2P networks are organized with **star topologies**, in which **peers only connect to super-nodes**.
+</code></pre>
+<ol start="23">
+<li><strong>What are the weaknesses of the peer-to-peer pattern?</strong></li>
+</ol>
+<pre><code>*   Managing **data consistency**, **data / service availability**, **backup**, and **recovery** are all more complex.
+*   Small P2P systems may **not be able to achieve quality goals** such as performance and availability.
+</code></pre>
+<ol start="24">
+<li><strong>What are the benefits of the peer-to-peer pattern?</strong></li>
+</ol>
+<pre><code>*   each peer can share their services with high availability and scalability.
+*   all peers are **“equal”**, they can be either client or server at the same time.
+</code></pre>
+<ol start="25">
+<li><strong>What are the major drivers of the peer-to-peer pattern?</strong></li>
+</ol>
+<pre><code>**Distributed computational entities** need to **cooperate and collaborate** to **provide a service to a distributed community of users**.
+</code></pre>
+<ol start="26">
+<li><strong>Which structures&#x2F;views does the publish-subscribe pattern belong to?</strong></li>
+</ol>
+<pre><code>Pub-Sub pattern belongs to **Module** Structure.
+</code></pre>
+<ol start="27">
+<li><strong>What are the weaknesses of the publish-subscribe pattern?</strong></li>
+</ol>
+<pre><code>*   Reliability – No **strong guarantee** on broker to **deliver content** to subscriber. After a publisher publishes the event, **it assumes** that all corresponding subscribers would receive it.
+*   Potential bottleneck in **brokers** when subscribers and publishers **overload** them.
+</code></pre>
+<ol start="28">
+<li><strong>What are the weaknesses of the SOA pattern?</strong></li>
+</ol>
+<pre><code>&gt; SOA means Service Oriented Architecture. The major driver of SOA is that **service consumers need to be able to understand and use services without any knowledge of their implementation**. SOA provides interoperability of distributed components running on **different platforms and written in different implementation languages**, provided by **different organizations**, and **distributed across the Internet**.
+
+*   We can’t control the evolution of independent services
+    
+*   There is a **performance overhead** associated with the **middle-ware**, which may be performance bottlenecks, and typically **do not provide performance guarantees**.
+    
+</code></pre>
+<ol start="29">
+<li><strong>Which of the patterns has ESB component?</strong></li>
+</ol>
+<pre><code>&gt; ESB refers to Enterprise Service Bus
+
+SOA Pattern
+</code></pre>
+<ol start="30">
+<li><strong>What are: ADD, ATAM, ASR, SOA?</strong></li>
+</ol>
+<pre><code>| **ADD** | **ATAM** | **ASR** | **SOA** |
+| --- | --- | --- | --- |
+| **ADD** refers to The **Attribute Driven Design Method**. It’s a method for designing to ASR (Architecturally Significant Requirements) | **ATAM** refers to The **Architecture Trade-off Analysis Method**. And it’s designed for several situations: **1.** Evaluators need not be familiar with the architecture or its business goals. **2.** The system **need not yet be constructed.** **3.** There may be **a large number of stakeholders.** | **ASR** refers to **Architecturally Significant Requirements**. Which means a requirement that will have a profound effect on the **architecture**. | **SOA** refer to Service Oriented Architecture. The goal of SOA is to let consumers **understand and use services** without any knowledge of implementation. |
+</code></pre>
+<ol start="31">
+<li><strong>What are the outputs of ADD?</strong></li>
+</ol>
+<pre><code>&gt; The Steps of ADD is as follows:
+&gt; 
+&gt; 1.  Initialize an element of the system to design
+&gt;     
+&gt; 2.  Identify the ASRs for the chosen element
+&gt;     
+&gt; 3.  Generate a design solution for the chosen element
+&gt;     
+&gt;     ![在这里插入图片描述](/images/blogs/csdn-116245263/1.png)
+&gt;     
+&gt; 4.  Inventory remaining requirements and select the input from **Utility Tree** for next Iteration.
+&gt;     
+&gt; 5.  Repeat steps 1-4 until all the ASRs have been satisfied.
+&gt;     
+
+ADD outputs **Architectural elements** and **their relationship**.
+
+*   Responsibility of elements
+*   Interactions
+*   Information flow among the elements
+</code></pre>
+<ol start="32">
+<li><strong>What are the outputs of ATAM?</strong></li>
+</ol>
+<pre><code>*   Primary Outputs of the ATAM
+    *   A set of risks and nonrisks
+        *   A risk is defined as **an architectural decision** that may **lead to undesirable consequences in light of quality attribute requirements**.
+        *   A nonrisk **is an architectural decision that is deemed safe**
+    *   A set of risk themes
+        *   examines the full set of risks to **look for themes** that identify system weaknesses in the architecture.
+        *   These risk themes will threaten the **project’s business goals**.
+*   Other Outputs of the ATAM
+    *   A concise **presentation of the architecture**.
+    *   Articulation of the **business goals**.
+    *   **Prioritized QA requirements** expressed as quality attribute scenarios.
+    *   Mapping of **architectural decisions to quality requirements**.
+</code></pre>
+<ol start="33">
+<li><strong>Who are the stakeholders?</strong></li>
+</ol>
+<pre><code>A stakeholder is a **party** that has an interest in **a company** and can either **affect or be affected by the business**. The primary stakeholders in a typical corporation are its **investors**, **employees**, **customers**, and **suppliers**.
+</code></pre>
+<ol start="34">
+<li><strong>Which stakeholders participate in the architecture design process?</strong></li>
+</ol>
+<pre><code>*   Developers
+*   Testers
+*   Integrators
+*   Maintainers
+*   Performance engineers
+*   Users
+*   Builders of systems
+*   …
+</code></pre>
+<ol start="35">
+<li><strong>What is a trade-off in architecture?</strong></li>
+</ol>
+<pre><code>A trade-off point is found in the architecture when a parameter of an architectural construct is host to **more than one sensitivity point** where the measurable quality attributes are **affected differently** by **changing that parameter**.
+</code></pre>
+<ol start="36">
+<li><strong>How tactics interact with each other?</strong></li>
+</ol>
+<pre><code>*   Pattern is composed of tactics.
+*   Each tactics has **pluses and minuses** (side effects). Then use another tactic to help **mitigate the minuses**. Then another minuses will happen.
+</code></pre>
+<ol start="37">
+<li><strong>What is the relationship between the tactics and quality requirements?</strong></li>
+</ol>
+<pre><code>Tactics can help achieve quality requirements.
+</code></pre>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB/" rel="tag">经验分享</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/" rel="tag">软件架构</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/05/06/csdn-116448067/">← 数据库复习 - PART1 - 数据库基本运用</a>
+        <a rel="next" href="/2021/03/01/csdn-114259169/">剑指Offer.1 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

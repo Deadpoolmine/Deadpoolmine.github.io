@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Git、VSCode、Python等软件使用小技巧记录 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/11/24/csdn-128024895/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Git、VSCode、Python等软件使用小技巧记录 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/11/24/csdn-128024895/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Git、VSCode、Python等软件使用小技巧记录</h1>
+      <div class="post-meta">
+        <time datetime="2022-11-24T19:25:11.000Z">2022-11-24</time>
+         · <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>, <a class="category-link" href="/categories/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E6%8A%80%E5%B7%A7/">软件使用技巧</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-128024895" data-base="666">666</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p><code>git</code>、<code>vscode</code>等软件的使用技巧老是忘记，每次都要网上找博客， 每次找的博客质量还不一样，里在赣甚么。于是，本文专门搬运相关优质博客供自己和大家参考</p>
+</blockquote>
+<h2 id="0-引子"><a href="#0-引子" class="headerlink" title="0. 引子"></a>0. 引子</h2><p>本文收录在软件使用技巧中，文章包括：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/124571313">系统使用小技巧</a></li>
+</ul>
+<h2 id="1-Git使用相关"><a href="#1-Git使用相关" class="headerlink" title="1. Git使用相关"></a>1. Git使用相关</h2><h3 id="1-1-gitignore立即生效"><a href="#1-1-gitignore立即生效" class="headerlink" title="1.1 .gitignore立即生效"></a>1.1 .gitignore立即生效</h3><p>参考博客如下：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/81075e5cb1e7">优质博客</a></li>
+</ul>
+<p>相关代码如下：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">git rm -r --cached .  #清除缓存</span><br><span class="line">git add . #重新trace file</span><br><span class="line">git commit -m &quot;update .gitignore&quot; #提交和注释</span><br><span class="line">git push origin master #可选，如果需要同步到remote上的话</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-2-git统计代码行数"><a href="#1-2-git统计代码行数" class="headerlink" title="1.2 git统计代码行数"></a>1.2 git统计代码行数</h3><p>参考博客如下：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.pankajtanwar.in/blog/counting-my-contributions-to-a-git-repo">优质博文</a></li>
+</ul>
+<p>参考代码如下，其中，<code>since</code>代表统计从何时开始</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git log --since=&quot;2022-12-05&quot; --oneline --shortstat | grep &#x27;insertions(+)&#x27; | awk -F &#x27; &#x27; &#x27;&#123; addition+=$4; remove+=$6 &#125; END &#123; print addition, remove; &#125;&#x27;</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-VSCode"><a href="#2-VSCode" class="headerlink" title="2. VSCode"></a>2. VSCode</h2><h3 id="2-1-各种快捷键"><a href="#2-1-各种快捷键" class="headerlink" title="2.1 各种快捷键"></a>2.1 各种快捷键</h3><ul>
+<li><code>Crtl + Shift</code> + `：快速新建终端</li>
+<li><code>Shift + Alt + F12</code>：快速查找引用</li>
+<li><code>Shift + Alt + F</code>：快速格式化代码</li>
+<li><code>Alt + ←</code>：退回到上次浏览点</li>
+<li><code>Alt + →</code>：前进到上次浏览点</li>
+</ul>
+<h3 id="2-2-对选中部分进行查找、替换"><a href="#2-2-对选中部分进行查找、替换" class="headerlink" title="2.2 对选中部分进行查找、替换"></a>2.2 对选中部分进行查找、替换</h3><blockquote>
+<p>参考<a target="_blank" rel="noopener" href="https://www.cnblogs.com/jiqing9006/p/13300817.html">vscode 对选中区域中的代码进行替换</a></p>
+</blockquote>
+<p>选中代码片段后按下<code>Alt + L</code>再<code>Ctrl + F</code>搜索替换即可</p>
+<h2 id="3-Python"><a href="#3-Python" class="headerlink" title="3. Python"></a>3. Python</h2><h3 id="3-1-执行shell并获取输出"><a href="#3-1-执行shell并获取输出" class="headerlink" title="3.1 执行shell并获取输出"></a>3.1 执行shell并获取输出</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://cloud.tencent.com/developer/news/257058#:~:text=%E7%94%A8Python%E8%B0%83%E7%94%A8Shell%E5%91%BD%E4%BB%A4%E6%9C%89%E5%A6%82%E4%B8%8B%E5%87%A0%E7%A7%8D%E6%96%B9%E5%BC%8F%EF%BC%9A%20os.system%20%28%22The%20command%20you%20want%22%29.%20%E8%BF%99%E4%B8%AA%E8%B0%83%E7%94%A8%E7%9B%B8%E5%BD%93%E7%9B%B4%E6%8E%A5%EF%BC%8C%E4%B8%94%E6%98%AF%E5%90%8C%E6%AD%A5%E8%BF%9B%E8%A1%8C%E7%9A%84%EF%BC%8C%E7%A8%8B%E5%BA%8F%E9%9C%80%E8%A6%81%E9%98%BB%E5%A1%9E%E5%B9%B6%E7%AD%89%E5%BE%85%E8%BF%94%E5%9B%9E%E3%80%82%20%E8%BF%94%E5%9B%9E%E5%80%BC%E6%98%AF%E4%BE%9D%E8%B5%96%E4%BA%8E%E7%B3%BB%E7%BB%9F%E7%9A%84%EF%BC%8C%E7%9B%B4%E6%8E%A5%E8%BF%94%E5%9B%9E%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%B0%83%E7%94%A8%E8%BF%94%E5%9B%9E%E5%80%BC%EF%BC%8C%E6%89%80%E4%BB%A5windows%E5%92%8Clinux%E6%98%AF%E4%B8%8D%E4%B8%80%E6%A0%B7%E7%9A%84%E3%80%82,%28%29%E4%B8%8D%E8%BF%94%E5%9B%9E%E4%BB%BB%E4%BD%95%E5%80%BC%EF%BC%8C%E5%A4%B1%E8%B4%A5%E6%97%B6%EF%BC%8Cclose%20%28%29%E8%BF%94%E5%9B%9E%E7%B3%BB%E7%BB%9F%E8%BF%94%E5%9B%9E%E5%80%BC.%20%E5%8F%AF%E8%A7%81%E5%AE%83%E8%8E%B7%E5%8F%96%E8%BF%94%E5%9B%9E%E5%80%BC%E7%9A%84%E6%96%B9%E5%BC%8F%E5%92%8Cos.system%E4%B8%8D%E5%90%8C%E3%80%82%20%E7%AC%AC%E4%B8%89%E7%A7%8D%EF%BC%8C%E4%BD%BF%E7%94%A8commands%E6%A8%A1%E5%9D%97%20%EF%BC%8C%E5%90%8C%E6%A0%B7%E7%9C%8B%E4%B8%80%E7%BB%84%E4%BE%8B%E5%AD%90%E3%80%82%20%E6%A0%B9%E6%8D%AE%E4%BD%A0%E9%9C%80%E8%A6%81%E7%9A%84%E4%B8%8D%E5%90%8C%EF%BC%8Ccommands%E6%A8%A1%E5%9D%97%E6%9C%89%E4%B8%89%E4%B8%AA%E6%96%B9%E6%B3%95%E5%8F%AF%E4%BE%9B%E9%80%89%E6%8B%A9%E3%80%82getstatusoutput%2C%20getoutput%2C%20getstatus%E3%80%82">Python中执行shell并获取输出</a></li>
+</ul>
+<p>总的来说，使用os.popen，如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 如下脚本检查在Linux下所有挂载的文件系统</span></span><br><span class="line"><span class="keyword">import</span> os</span><br><span class="line">p = os.popen(<span class="string">&quot;mount -v&quot;</span>)</span><br><span class="line">mounted_fses = p.readlines()</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-pip3换源"><a href="#3-2-pip3换源" class="headerlink" title="3.2 pip3换源"></a>3.2 pip3换源</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/skyyzq/article/details/113417832">python pip 换国内源的办法（永久和临时两种办法）</a></li>
+</ul>
+<p>主要在这里把临时换源揪出来：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pip install 目标包 -i https://pypi.tuna.tsinghua.edu.cn/simple</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-SSH"><a href="#4-SSH" class="headerlink" title="4. SSH"></a>4. SSH</h2><h3 id="4-1-跳板机配置"><a href="#4-1-跳板机配置" class="headerlink" title="4.1 跳板机配置"></a>4.1 跳板机配置</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/74193910">跳板机配置方法</a></li>
+<li><a target="_blank" rel="noopener" href="https://seekstar.github.io/2021/01/20/vnc%E9%80%9A%E8%BF%87ssh%E9%9A%A7%E9%81%93%E8%BF%9E%E6%8E%A5%E5%88%B0linux%E6%9C%8D%E5%8A%A1%E5%99%A8/">通过跳板机连接VNC</a></li>
+</ul>
+<h3 id="4-2-VPN"><a href="#4-2-VPN" class="headerlink" title="4.2 VPN"></a>4.2 VPN</h3><ul>
+<li><p>服务器使用本机VPN</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ssh -R port_on_server:localhost:port_for_vpn user@ip</span><br></pre></td></tr></table></figure></li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/git/" rel="tag">git</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/github/" rel="tag">github</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/11/25/hello-world/">← 第一篇HEXO博客</a>
+        <a rel="next" href="/2022/11/19/csdn-127939682/">Review of Matrix Theory （HITSZ） 含22年真题 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

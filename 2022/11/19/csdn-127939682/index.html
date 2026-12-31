@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Review of Matrix Theory （HITSZ） 含22年真题 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/11/19/csdn-127939682/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Review of Matrix Theory （HITSZ） 含22年真题 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/11/19/csdn-127939682/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Review of Matrix Theory （HITSZ） 含22年真题</h1>
+      <div class="post-meta">
+        <time datetime="2022-11-19T18:31:30.000Z">2022-11-19</time>
+         · <a class="category-link" href="/categories/%E6%95%B0%E5%AD%A6%E8%A7%A3%E6%9E%90/">数学解析</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-127939682" data-base="982">982</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>HITSZ矩阵分析复习（Prof. Zaoyang Guo授课）</p>
+</blockquote>
+<h2 id="1-复习小记"><a href="#1-复习小记" class="headerlink" title="1. 复习小记"></a>1. 复习小记</h2><blockquote>
+<p>懒了，记个思路在这里。</p>
+</blockquote>
+<p>与本科学习线性代数很大一个不同点在于，Guo的矩阵分析课逐步深入地引领我们了解各式各样矩阵定义定理的由来，是带有Motivation的。</p>
+<p>总而言之，研究生的矩阵分析是先回答Why，再回答How；而本科阶段的线性代数只回答了How，因此我们学习起来非常抽象而且考完就忘。</p>
+<p>线性代数是一门非常重要的课程。虽然对博主的领域没有太大的帮助，但是对于理解图形、空间的变换确实一个非常常用的法宝。</p>
+<p>与之前的复习类文章不同，本文主要梳理课程大纲，剖析线性代数的由来，并后续不断向其中加入章节具体内容。希望通过本文让大家更好地理解抽象的线代。</p>
+<h3 id="1-1-Overview"><a href="#1-1-Overview" class="headerlink" title="1.1 Overview"></a>1.1 Overview</h3><ul>
+<li><p><strong>Chapter 1. 问题的由来</strong>：如何解方程组<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax&#x3D;b</annotation></semantics></math></span>？</p>
+</li>
+<li><p><strong>Chapter 2. 行列式</strong></p>
+<ul>
+<li><strong>如何更方便地判断方程组是否有解</strong>：定义<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>t</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">det(A)</annotation></semantics></math></span>，即通过计算矩阵<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span>的某些性质来快速判断<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax&#x3D;b</annotation></semantics></math></span>解的情况。</li>
+<li>……</li>
+</ul>
+</li>
+<li><p><strong>Chapter 3. 向量空间</strong></p>
+<ul>
+<li><strong>探索</strong><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Ax</annotation></semantics></math></span><strong>的结果</strong>：定义向量空间。只要<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span>在<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Ax</annotation></semantics></math></span>构成的空间中，那么<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax&#x3D;b</annotation></semantics></math></span>就有解</li>
+<li><strong>探索方程</strong><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax&#x3D;b</annotation></semantics></math></span><strong>中有效方程的个数</strong>：定义<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>a</mi><mi>n</mi><mi>k</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Rank(A)</annotation></semantics></math></span></li>
+<li><strong>基</strong>：找到一个矩阵<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span>，使得<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Ax</annotation></semantics></math></span>的结果可以表示任意向量？</li>
+</ul>
+</li>
+<li><p><strong>Chapter 4. 线性变换</strong></p>
+<ul>
+<li><strong>将</strong><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax&#x3D;b</annotation></semantics></math></span><strong>拔高抽象为一种空间的映射就可以表示对向量进行拉伸、缩放、旋转等物理操作</strong></li>
+<li>……</li>
+</ul>
+</li>
+<li><p><strong>Chapter 5. 特征根与特征向量</strong></p>
+<ul>
+<li><strong>是否存在一个数值等价于矩阵变换的操作</strong>：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mi>λ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Ax&#x3D;\lambda x</annotation></semantics></math></span>，找到该数值并求解<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li><p><strong>Chapter 6. 正交</strong></p>
+<ul>
+<li><strong>如何表示空间中的某个点</strong>：从不同的原点出发构建正交坐标系，由此定义正交、正交矩阵等</li>
+<li>……</li>
+</ul>
+</li>
+<li><p><strong>Chapter 7. 特殊矩阵</strong></p>
+</li>
+<li><p><strong>Chapter 8. SVD</strong></p>
+</li>
+</ul>
+<h2 id="2-2022年试题回忆"><a href="#2-2022年试题回忆" class="headerlink" title="2. 2022年试题回忆"></a>2. 2022年试题回忆</h2><ol>
+<li><p>给出两组向量集合，判断向量的<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>p</mi><mi>a</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">span</annotation></semantics></math></span>是否组成子空间的基<br><strong>思路</strong>：先说明向量组构成子空间，再判断向量是否线性独立</p>
+</li>
+<li><p>给出一个矩阵<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span>，求<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>a</mi><mi>n</mi><mi>k</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Rank(A)</annotation></semantics></math></span>以及子空间<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>u</mi><mi>l</mi><mi>l</mi><mi>i</mi><mi>t</mi><mi>y</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Nullity(A)</annotation></semantics></math></span>，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>o</mi><mi>w</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Row(A)</annotation></semantics></math></span>与<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>o</mi><mi>l</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Col(A)</annotation></semantics></math></span>的基<br><strong>思路</strong>：行变换即可</p>
+</li>
+<li><p>给出<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T(\overline b_1 )</annotation></semantics></math></span>，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T(\overline b_2 )</annotation></semantics></math></span>，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>3</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T(\overline b_3 )</annotation></semantics></math></span>，求解线性变换在基<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">BB&amp;#x27;</annotation></semantics></math></span>下对应的表征矩阵（Matrix Representation）<br><strong>思路</strong>：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>&#x3D;</mo><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mo stretchy="false">]</mo><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></msub><mo separator="true">,</mo><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>2</mn></msub><mo stretchy="false">)</mo><msub><mo stretchy="false">]</mo><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></msub><mo separator="true">,</mo><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>3</mn></msub><mo stretchy="false">)</mo><msub><mo stretchy="false">]</mo><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A&#x3D;([T(\overline b_1 )]<em>&amp;#123;B&amp;#x27;&amp;#125;, [T(\overline b_2 )]</em>&amp;#123;B&amp;#x27;&amp;#125;, [T(\overline b_3 )]<em>&amp;#123;B&amp;#x27;&amp;#125;)</annotation></semantics></math></span>，这里<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mo stretchy="false">]</mo><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></msub></mrow><annotation encoding="application/x-tex">[T(\overline b_1 )]</em>&amp;#123;B&amp;#x27;&amp;#125;</annotation></semantics></math></span>代表<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="true">‾</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T(\overline b_1 )</annotation></semantics></math></span>在<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">B&amp;#x27;</annotation></semantics></math></span>基下对应的坐标</p>
+</li>
+<li><p>说明如下矩阵在什么情况下可对角化<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="true">(</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mi>a</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mi>b</mi></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mi>c</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mi>d</mi></mstyle></mtd></mtr></mtable><mo fence="true">)</mo></mrow><annotation encoding="application/x-tex">\begin&amp;#123;pmatrix&amp;#125; a &amp; b \ c &amp; d \end&amp;#123;pmatrix&amp;#125;</annotation></semantics></math></span><br><strong>思路</strong>：① 写出<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mo>−</mo><mi>λ</mi><mi>I</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|A-\lambda I|</annotation></semantics></math></span>多项式 ② 讨论根：如果根不同，则一定可以；如果根相同，则必须保证<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>m</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><mi>λ</mi><mi>I</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>&#x3D;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">dim(N(A-\lambda I))&#x3D;2</annotation></semantics></math></span></p>
+</li>
+<li><p>计算<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>A</mi></msup></mrow><annotation encoding="application/x-tex">e^A</annotation></semantics></math></span><br><strong>思路</strong>：计算<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span>的特征值、特征向量，求解<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>&#x3D;</mo><mi>S</mi><mi>D</mi><msup><mi>S</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">A&#x3D;SDS^&amp;#123;-1&amp;#125;</annotation></semantics></math></span>，则<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>A</mi></msup><mo>&#x3D;</mo><mi>S</mi><msup><mi>e</mi><mi>D</mi></msup><msup><mi>S</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">e^A&#x3D;Se^DS^&amp;#123;-1&amp;#125;</annotation></semantics></math></span>。<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span>是对角阵，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>D</mi></msup></mrow><annotation encoding="application/x-tex">e^D</annotation></semantics></math></span>的对角线上每个元素为<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><msub><mi>λ</mi><mi>i</mi></msub></msup></mrow><annotation encoding="application/x-tex">e^&amp;#123;\lambda_i&amp;#125;</annotation></semantics></math></span></p>
+</li>
+<li><p>求证如果<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span>非奇异，则<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^TA</annotation></semantics></math></span>正定<br><strong>思路</strong>：很简单，① 写出求<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^TA</annotation></semantics></math></span>的正定表达式：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>T</mi></msup><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">x^TA^TAx</annotation></semantics></math></span> ② 由<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mi mathvariant="normal">∣</mi><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">|A|\ne0</annotation></semantics></math></span>知<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>T</mi></msup><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi><mo>&#x3D;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^TA^TAx&#x3D;0</annotation></semantics></math></span>当且仅当<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&#x3D;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&#x3D;0</annotation></semantics></math></span>，所以<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ne 0</annotation></semantics></math></span>时<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>T</mi></msup><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^TA^TAx&gt;0</annotation></semantics></math></span>，证毕</p>
+</li>
+<li><p>求解矩阵的<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">QR</annotation></semantics></math></span>分解<br><strong>思路</strong>：对矩阵<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span>进行施密特正交化（不断投影），正交阵即为<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span>，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span>自己凑凑也能凑出来，标准方法就是把每次除以的模记录下来，但最简单的就是计算<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>&#x3D;</mo><mi>Q</mi><mi>R</mi><mo>⇒</mo><msup><mi>Q</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>A</mi><mo>&#x3D;</mo><mi>R</mi><mo>⇒</mo><msup><mi>Q</mi><mi>T</mi></msup><mi>A</mi><mo>&#x3D;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">A&#x3D;QR\Rightarrow Q^&amp;#123;-1&amp;#125;A&#x3D;R\Rightarrow Q^TA&#x3D;R</annotation></semantics></math></span></p>
+</li>
+</ol>
+<h2 id="3-总结"><a href="#3-总结" class="headerlink" title="3. 总结"></a>3. 总结</h2><p>总体来说，Matrix Theory讲得比较不错，把本科的很多空缺补上了，至此才明白矩阵、秩、向量空间、子空间等的用处以及由来。OK，🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%9F%A9%E9%98%B5/" rel="tag">矩阵</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/" rel="tag">线性代数</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/11/24/csdn-128024895/">← Git、VSCode、Python等软件使用小技巧记录</a>
+        <a rel="next" href="/2022/11/12/csdn-127824386/">Review of AI (HITSZ) 含22年真题回顾 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

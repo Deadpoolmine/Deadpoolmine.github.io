@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Linux服务器远程崩溃查看dmesg实践及踩坑 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/03/10/csdn-123397795/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Linux服务器远程崩溃查看dmesg实践及踩坑 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/03/10/csdn-123397795/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Linux服务器远程崩溃查看dmesg实践及踩坑</h1>
+      <div class="post-meta">
+        <time datetime="2022-03-10T12:21:48.000Z">2022-03-10</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-123397795" data-base="4088">4,088</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>在进行内核开发的时候，性能测试必须将内核模块部署到远程服务器上，一旦崩溃，难以定位错误。本文介绍配置kdump工具进行崩溃记录的方法。话不多说，直接开始</p>
+</blockquote>
+<h2 id="1-基本方法"><a href="#1-基本方法" class="headerlink" title="1. 基本方法"></a>1. 基本方法</h2><p>一般来说我们利用<code>kdump</code>工具进行崩溃后记录，<code>kdump</code>的主要原理就是在内核崩溃后，启动一个小内核来转储内存dmesg的信息。其基本配置方法已经有多篇文章进行介绍，我们这里不再赘述，仅给出链接：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_41961459/article/details/108802625">Linux内核崩溃重启后查看上次的dmesg</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_41961459/article/details/109127592">Linux内核panic后查看dmesg</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/8e031b28d98b">CentOS7配置kdump</a></li>
+</ul>
+<h2 id="2-Cent-OS-8-Kdump配置实践与踩坑"><a href="#2-Cent-OS-8-Kdump配置实践与踩坑" class="headerlink" title="2. Cent OS 8 Kdump配置实践与踩坑"></a>2. Cent OS 8 Kdump配置实践与踩坑</h2><p>博主使用Cent OS 8服务器，在完成上面操作配置过程后，一直报错，这是<code>/etc/default/grub</code>的配置（参考<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_41961459/article/details/109127592">Linux内核panic后查看dmesg</a>）：<br><img src="/images/blogs/csdn-123397795/1.png" alt="在这里插入图片描述"><br>接下来运行（参考<a target="_blank" rel="noopener" href="https://www.jianshu.com/p/8e031b28d98b">CentOS7配置kdump</a>）：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo grub2-mkconfig -o /boot/grub2/grub.cfg</span><br></pre></td></tr></table></figure>
+
+<p><code>reboot</code>后，启用服务，但是服务<strong>无法启动</strong>：<br><img src="/images/blogs/csdn-123397795/2.png" alt="在这里插入图片描述"><br>这里报错：<strong>No memory reserved for crash kernel</strong></p>
+<h3 id="2-1-错误定位"><a href="#2-1-错误定位" class="headerlink" title="2.1 错误定位"></a>2.1 错误定位</h3><blockquote>
+<p>如果直接查看解决方案，请移步2.2节</p>
+</blockquote>
+<p>好，<strong>现在就离谱了</strong>，我明明改了<code>/etc/default/grub</code>的<code>crashkernel</code>，但为啥仍然报错呢？</p>
+<p>难道是<code>grub</code>没生效？运行下述命令：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost hunter-kernel]$ cat /proc/cmdline</span><br><span class="line"></span><br><span class="line">BOOT_IMAGE=(hd0,gpt4)/vmlinuz-5.1.0 </span><br><span class="line">root=/dev/mapper/cl-root ro crashkernel=auto </span><br><span class="line">resume=/dev/mapper/cl-swap </span><br><span class="line">rd.lvm.lv=cl/root rd.lvm.lv=cl/swap rhgb quiet</span><br></pre></td></tr></table></figure>
+
+<p>可以看到，这里的<code>crashkernel</code>纹丝不动，还是<code>auto</code>，开始疑惑了……无意间想到可能除了<code>grub</code>之外还有其他<code>bootloader</code>，运行下述命令：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost hunter-kernel]$ ls /boot/</span><br><span class="line">...</span><br><span class="line">efi                                                  </span><br><span class="line">grub2 </span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+
+<p>好家伙，除了有个<code>grub2</code>，那里还有个<code>efi</code>，顺着<code>efi</code>目录找下去，找到了另一个<code>grub.cfg</code>：<code>/boot/efi/EFI/centos/grub.cfg</code>，<code>vim</code>打开文件查看，发现其<code>kernelopts</code>正是：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">root=/dev/mapper/cl-root ro crashkernel=auto </span><br><span class="line">resume=/dev/mapper/cl-swap </span><br><span class="line">rd.lvm.lv=cl/root rd.lvm.lv=cl/swap rhgb quiet</span><br></pre></td></tr></table></figure>
+
+<p>破案了，接下来的任务就是修改<code>/boot/efi/EFI/centos/grub.cfg</code>。</p>
+<p>重新运行命令：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo grub2-mkconfig -o /boot/efi/EFI/centos/grub.cfg</span><br></pre></td></tr></table></figure>
+
+<p>重启后仍然报错，要崩溃了，怎么回事呢？难道是也不是这个<code>grub.cfg</code>，验证一下（下面的crashkernel博主修改为了768M）：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost hunter-kernel]$ cat /proc/cmdline</span><br><span class="line"></span><br><span class="line">BOOT_IMAGE=(hd0,gpt4)/vmlinuz-5.1.0 </span><br><span class="line">root=/dev/mapper/cl-root ro crashkernel=768M </span><br><span class="line">resume=/dev/mapper/cl-swap </span><br><span class="line">rd.lvm.lv=cl/root rd.lvm.lv=cl/swap rhgb quiet</span><br></pre></td></tr></table></figure>
+
+<p>这说明<code>grub.cfg</code>修改正确……到底是怎么回事呢？我决定查看一下内核日志</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost hunter-kernel]$ dmesg | grep crashkernel</span><br><span class="line">...</span><br><span class="line">[    0.014088] Memory for crashkernel is not reserved</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+
+<p>原来如此，这就可能是crashkernel的内存设置大小不对，可以参考<a target="_blank" rel="noopener" href="https://access.redhat.com/solutions/5729641">这里</a>。<br>于是博主修改为512M（博主机器有128GB内存），重新进行配置步骤，成功了，Working Like a Charm。</p>
+<h3 id="2-2-解决方案"><a href="#2-2-解决方案" class="headerlink" title="2.2 解决方案"></a>2.2 解决方案</h3><p>重新修改<code>crashkernel</code>大小为512M：<br><img src="/images/blogs/csdn-123397795/3.png" alt="在这里插入图片描述"><br>运行下述指令（首先确定你的机器用的<code>grub.cfg</code>文件到底是哪个，博主的应该是<code>/boot/efi/EFI/centos/grub.cfg</code>，见<strong>2.1节</strong>）：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo grub2-mkconfig -o /boot/efi/EFI/centos/grub.cfg</span><br></pre></td></tr></table></figure>
+
+<p>接下来重启机器</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo reboot</span><br></pre></td></tr></table></figure>
+
+<p><code>dmesg</code>确认<code>crashkernel</code>内存已经保留：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost hunter-kernel]$ dmesg | grep crash</span><br><span class="line">...</span><br><span class="line">[    0.014088] Reserving 512MB of memory at 128MB for crashkernel (System RAM: 130690MB)</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+
+<p>开启<code>kdump</code>服务</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">systemctl start kdump.service</span><br></pre></td></tr></table></figure>
+
+<p>查看：<br><img src="/images/blogs/csdn-123397795/4.png" alt="在这里插入图片描述"><br>OK，从现在开始，我们就可以起飞了🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/" rel="tag">服务器</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BF%90%E7%BB%B4/" rel="tag">运维</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/04/04/csdn-123951026/">← Linux下Optane DCPMM Interleaved和Non-interleaved模式配置</a>
+        <a rel="next" href="/2022/03/09/csdn-123372132/">VSCode的launch.json和task.json解读 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

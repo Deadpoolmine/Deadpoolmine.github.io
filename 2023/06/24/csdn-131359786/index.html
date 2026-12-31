@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>论文悦读（5）——NVM文件系统之CtFS（FAST‘22）文件系统 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/06/24/csdn-131359786/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="论文悦读（5）——NVM文件系统之CtFS（FAST‘22）文件系统 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/06/24/csdn-131359786/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>论文悦读（5）——NVM文件系统之CtFS（FAST‘22）文件系统</h1>
+      <div class="post-meta">
+        <time datetime="2023-06-24T11:49:50.000Z">2023-06-24</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E8%AE%BA%E6%96%87%E6%82%A6%E8%AF%BB/">论文悦读</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-131359786" data-base="1325">1,325</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>导读：</p>
+<ul>
+<li>CtFS最为核心的地方是利用持久化内存NVM的内存特性，构建了基于连续虚拟地址空间的NVM文件系统，从而可以通过硬件MMU快速索引。CtFS通过构建全局持久化页表（Persistent Page Table，PPT）来完成虚拟空间到NVM地址的映射。相比SCMFS，CtFS通过对虚拟空间进行精细化分以及<code>pswap()</code>技术保证文件的大小动态缩减（这是SCMFS所未提及的问题）。</li>
+<li>CtFS的动机是发现现有的文件系统索引开销较大，因此使用硬件MMU加速索引可以基本避免索引的软件开销。这个Idea看起来在重庆大学提出的SIMFS中也是类似的思想。但相比于SIMFS，CtFS需要将PPT的部分拷贝到DRAM中，而SIMFS为每个文件部署Page Table，并且可以直接嵌入到进程Page Table中访问。但令人奇怪的是，CtFS并没有与SIMFS做对比，可能没有调研到SIMFS文件系统。</li>
+<li>总之，设计基于虚拟地址空间访问的NVM文件系统是个人看来比较有吸引力的工作，这既能够发挥NVM的存储性能，又能很好地利用NVM的内存特性。后续对NVM的研究中可以时常思考这一点。</li>
+</ul>
+</blockquote>
+<h3 id="1-背景（Background）"><a href="#1-背景（Background）" class="headerlink" title="1. 背景（Background）"></a>1. 背景（Background）</h3><h4 id="1-1-NVM"><a href="#1-1-NVM" class="headerlink" title="1.1 NVM"></a>1.1 NVM</h4><blockquote>
+<p>以下内容为个人评述</p>
+</blockquote>
+<p>商用NVM，Optane DCPMM宣布停产，这对于学术界或者工业界都不算一个好消息。NVM的研究是否还能继续？很多人开溜，又要去追CXL（CXL是一种新型互联标准，似乎可以为高速设备提供内存访问接口）。个人认为无论是CXL还是NVM其本意都是将存储器的大容量与内存的便捷高效访问结合起来。因此，在NVM上的研究可能可以迁移到基于CXL协议的设备上。其二，虽然Intel的Optane DCPMM停产，但是嵌入式领域还有大量NVM设备，例如：NOR Flash，这个设备支持字节级寻址，同时支持持久性保存。因此，对NVM的研究仍然是有意义的。后续的研究需要继续充分探索、挖掘NVM的特性。</p>
+<h4 id="1-2-NVM文件系统"><a href="#1-2-NVM文件系统" class="headerlink" title="1.2 NVM文件系统"></a>1.2 NVM文件系统</h4><p>文章将现有NVM文件系统划分为两个技术点</p>
+<ul>
+<li><strong>使用DAX</strong>：EXT4-DAX、XFS-DAX、PMFS等</li>
+<li><strong>用户态访问</strong>：ZoFS（见<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/124303978">这里</a>）、SplitFS（见<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/127185626">这里</a>）等</li>
+</ul>
+<p>但是本文认为现有的这些文件系统都是基于树型索引，例如，为了将一个文件的<code>offset</code>转换为NVM上的块地址，需要使用软件方法便利查找树型索引，这对于快速PM设备来说会带来较大的开销。</p>
+<h4 id="1-3-快速索引方案"><a href="#1-3-快速索引方案" class="headerlink" title="1.3 快速索引方案"></a>1.3 快速索引方案</h4><p>为了避免索引开销，可以使用<strong>连续分配</strong>的文件系统，即，文件的空间是连续的，知道文件数据的首地址后，做简单的加法就可以找到<code>offset</code>对应的数据块地址。但是，这种方案存在三个挑战：</p>
+<ul>
+<li><strong>固定</strong>文件分配大小会产生内部碎片问题；</li>
+<li><strong>可变</strong>文件分配大小会产生外部碎片问题；</li>
+<li>为支持连续空间，文件大小变化（尤其是增长）会带来严重的数据迁移问题；</li>
+</ul>
+<p>仔细一想，这些问题其实与<strong>操作系统内存管理</strong>产生的问题一致。示意图如下</p>
+<p><img src="/images/blogs/csdn-131359786/1.png" alt="在这里插入图片描述"></p>
+<p>现有的解决方案有2种：</p>
+<ul>
+<li><strong>只读文件系统</strong></li>
+<li><strong>基于连续虚拟地址的文件系统</strong>：SCMFS、SIMFS（原文没有）等。核心是保证虚拟内存的连续性，并通过硬件MMU做虚拟地址到NVM地址的翻译；</li>
+</ul>
+<p>然而，CtFS认为现有的基于虚拟内存的方案只考虑了High-Level的设计，缺乏对真实实践的思考，例如：没有详细说明文件是如何分配以及更新的。事实上，SIMFS已经把这些问题考虑得比较清楚了。不过CtFS与SIMFS的解决方案很不同，本文不做赘述。</p>
+<h3 id="2-观察与动机（Observation-amp-Motivation）"><a href="#2-观察与动机（Observation-amp-Motivation）" class="headerlink" title="2. 观察与动机（Observation &amp; Motivation）"></a>2. 观察与动机（Observation &amp; Motivation）</h3><p>CtFS主要针对EXT4-DAX和SplitFS进行观察，也对应于1.2节提到的两种类型的文件系统（DAX和用户态访问）。这里再回顾一下SplitFS，其搭建在EXT4-DAX之上，使用<code>mmap()</code>对NVM空间进行直接访问。具体来说，SplitFS的用户态库维护了一系列2MB的<code>mmap()</code>映射区域，这些映射区域属于一个在EXT4-DAX中创建的文件。为了访问SplitFS中文件的<code>offset</code>，SplitFS首先需要找到该<code>offset</code>在EXT4-DAX中对应文件的<code>offset</code>，然后再由EXT4-DAX通过搜索extent树来获取真实的NVM地址。</p>
+<p>测试负载主要选择如下6种：</p>
+<ul>
+<li>Append：向一个空文件中重复追加写4KB数据；</li>
+<li>SWE（Empty）：向一个空文件中顺序写入10GB数据。其中，每次利用<code>pwrite()</code>写入1GB数据；</li>
+<li>SW&#x2F;SR：顺序读写10GB数据，每次I&#x2F;O量为1GB；</li>
+<li>RR&#x2F;RW：以4KB对齐方式在一个10GB文件中读写数据，数据读写总量为10GB（即总共2621440次）</li>
+</ul>
+<p>测试结果如下：<br><img src="/images/blogs/csdn-131359786/2.png" alt="在这里插入图片描述"></p>
+<p>其中，<code>ext4</code>和<code>ext4r</code>分别对应于在连续分配和随机分配的文件上跑测试。连续分配的文件类似SWE。随机分配的文件以稀疏文件方式给出。二者最大区别在于extent的深度。连续分配的文件可以被extent更好地表示，随机分配的则需要更多的extent才能表示。例如，对于一个10GB的文件，连续分配只需要12个extents，而随机分配则需要256个extents。</p>
+<p>可以看出来，<code>ext4</code>的内核部分索引时间占据较大，尤其是在Append、SWE、RW、RR负载下，主要因为这些负载IO次数较多，会造成较多extent树访问。SplitFS底层基于<code>ext4</code>索引，因此相应的负载也占据较大的内核索引延迟。</p>
+<p>由此，CtFS进一步观察到索引带来的开销，构成了本文使用硬件MMU索引的动机。</p>
+<h3 id="3-CtFS设计与实现（Design-amp-Implementation）"><a href="#3-CtFS设计与实现（Design-amp-Implementation）" class="headerlink" title="3. CtFS设计与实现（Design &amp; Implementation）"></a>3. CtFS设计与实现（Design &amp; Implementation）</h3><h4 id="3-1-系统概览（Architecture）"><a href="#3-1-系统概览（Architecture）" class="headerlink" title="3.1 系统概览（Architecture）"></a>3.1 系统概览（Architecture）</h4><p>CtFS是一个用户态文件系统，其在用户态访问元数据和数据。文件或目录被分配在连续虚拟内存空间中。相较于传统文件系统的从<code>offset</code>到NVM块地址索引，CtFS将该过程移交给MMU完成。具体而言，CtFS有如下4点设计目标：</p>
+<ul>
+<li><strong>POSIX兼容性</strong>：CtFS用户态文件系统基本需要通过提供POSIX兼容接口为应用使用；</li>
+<li><strong>同步写入</strong>：CtFS保证写操作都是同步的，即<code>fsync()</code>在CtFS中没有啥作用；</li>
+<li><strong>崩溃一致性</strong>：CtFS使用<code>Redo Log</code>和<code>pswap()</code>（个人觉得比较类似COW）保证元数据和数据一致性。</li>
+<li><strong>并发操作</strong>：使用读写锁保证并发操作；</li>
+</ul>
+<p>与NOVA与SplitFS类似，CtFS同样提供<code>sync</code>模式与<code>strict</code>模式，前者不保证数据一致性，而后者保证数据一致性。下图显示了CtFS的基本架构。其中，<code>Partition</code>代表各文件占据的虚拟内存空间。</p>
+<p><img src="/images/blogs/csdn-131359786/3.png" alt="在这里插入图片描述"></p>
+<p>主要由用户态库<code>ctU</code>和内核子系统<code>ctK</code>构成。前者提供文件系统基本语义，后者提供虚拟内存相关实现。<code>ctU</code>在虚拟内存空间中管理文件系统结构，<code>ctK</code>提供虚拟地址到NVM物理地址的映射。映射由存储在NVM上的Persistent Page Table（<code>PPT</code>）完成。当<code>ctU</code>发生<code>page fault</code>时，<code>ctK</code>就会查询<code>PPT</code>并将对应映射插入内核页表中。当<code>PPT</code>中的映射无效后，<code>ctK</code>就会从内核页表中移除相应映射，并刷下相应的<code>TLB</code>项。</p>
+<h4 id="3-2-文件系统结构（ctU）"><a href="#3-2-文件系统结构（ctU）" class="headerlink" title="3.2 文件系统结构（ctU）"></a>3.2 文件系统结构（<code>ctU</code>）</h4><p><code>ctU</code>主要用于管理连续的虚拟地址空间。它采用一种类似伙伴分配器的方式进行空间的管理。如下图所示。<code>ctU</code>将虚拟地址空间划分为<code>L0</code>-<code>L9</code>10个大小层级。<code>L0</code>是以4KB为单位的<code>Partition</code>，<code>L9</code>是以512GB为单位的<code>Partition</code>。每个层级之间大小相差8倍（而非伙伴分配器的2倍），从个人角度来看，这样的设计对文件系统使用更友好。</p>
+<ul>
+<li><p><strong>文件管理</strong>：CtFS总是分配比文件大小更大的<code>Partition</code>即可，例如，为1KB的文件分配4KB的<code>Partition</code>（<code>L0</code>层级），这样子每个文件都拥有连续的虚拟地址空间；</p>
+</li>
+<li><p><strong>文件系统布局</strong>：下图显示了CtFS在虚拟空间中的布局结构。CtFS将1TB的连续<strong>虚拟地址</strong>空间划分为两个<code>L9</code>的<code>Partition</code>，第一个<code>Partition</code>被用于存储文件系统元数据，例如：超级块、索引节点（Inode）等。Inode中存放着该文件数据对应的虚拟地址起始地址。第二个<code>Partition</code>则被用于存放文件系统的数据存储。</p>
+<p>每个<code>Partition</code>有三种状态，分别是：已分配（Allocated，A）、已划分（Partitioned，P）以及空（Empty，E）。为文件分配的<code>Partition</code>被标记为<code>A</code>。被标记为<code>P</code>的<code>Partition</code>被划分为8个下一层级<code>Partition</code>。例如，图中，一个<code>L9</code>的<code>Partition</code>被分成了8个<code>L8</code>的<code>Partition</code>，并且第1、3个L8的<code>Partition</code>仍然处于划分状态<code>P</code>，这意味着这两个<code>L8</code>的<code>Partition</code>将被继续划分为2$\times$8个<code>L7</code>的<code>Partition</code>。以此类推。<br><img src="/images/blogs/csdn-131359786/4.png" alt="在这里插入图片描述"></p>
+<blockquote>
+<p>作者进一步总结了这种层级架构的性质：</p>
+<ul>
+<li>对于任何<code>Partition</code>，其父亲<code>Partition</code>必须处于被划分的<code>P</code>状态（容易理解）</li>
+<li>对于任何<code>Partition</code>中的地址，其父亲<code>Partition</code>也含有该地址（因为是父亲划分下来的）</li>
+<li>只要<code>L9</code>的<code>Partition</code>能够与512GB对齐，则任何子<code>Partition</code>的起始地址都可以与<code>Partition</code>的大小对齐</li>
+</ul>
+</blockquote>
+</li>
+<li><p><strong>Partition头（Header）</strong>：每个<code>P</code>状态的<code>Partition</code>都需要一个头结构来记录元数据信息，例如<code>Partition</code>的状态。<code>ctU</code>将头结构存储在每个<code>Partition</code>对应的第一个4KB页面。<code>ctU</code>使用2个比特来表示<code>Partition</code>的三个状态。为了加速<code>Partition</code>分配，头结构会含有一个<strong>空闲等级</strong>字段记录<strong>最高的有空闲Partition的层级</strong>。例如，上图中<code>L9 Partition</code>的空闲等级为8，因为其子<code>Partition</code>（即<code>L8</code>）有至少一个空闲<code>Partition</code>（共三个<code>L8</code>空闲<code>Partition</code>）；<code>L8 Partition</code>的空闲等级为7，因为其子<code>Partition</code>（即<code>L7</code>）有2个空闲的<code>Partition</code>。据此，如果需要分配一个等级为<code>LN</code>的<code>Partition</code>，<code>ctU</code>就会避免查找<strong>空闲等级</strong>小于<code>N</code>的且状态为<code>P</code>的<code>Partition</code>。</p>
+<p>因为<code>ctU</code>将头结构放在每个<code>P Partition</code>对应的第一个页面。因此，第一个页面永远不能为<code>A</code>状态，因为第一个被划分出来的<code>Partition</code>应该继续被划分以为文件分配空间。换句话说，含有头结构的<code>Partition</code>的所有第一个子<code>Partition</code>将一直处于<code>P</code>状态直到无法划分为止（<code>L0</code>-<code>L3</code>被定义为不可再分）。<code>ctU</code>将每个层级的头结构都存储在同一个页面中。<code>L3 Partition</code>的空间可以被分成512个<code>L0 Partition</code>、64个<code>L1 Partition</code>以及<code>8</code>个<code>L2 Partiton</code>，这些子<code>Partition</code>空间通过位图结构管理。</p>
+<blockquote>
+<p>这一部分总觉得作者写作太差，读起来非常费劲，第一个NVM页面与第一个子<code>Partition</code>纠缠不清，头结构的存储方式图中看起来是共用一个头结构，文章却说圈起来的头结构都在同一个页面……看了他们的Presentation，才稍微搞清楚一点：每个层级的头结构其实是分开的，一起构成一个大的头，如下图所示<br><img src="/images/blogs/csdn-131359786/5.png" alt="在这里插入图片描述"><br><img src="/images/blogs/csdn-131359786/6.png" alt="在这里插入图片描述"><br>用更通俗的语言来说：被划分的<code>Partition</code>会有一个头结构，由于第一个子<code>Partition</code>和这个被划分的<code>Partition</code>的起始地址相同，因此第一个子<code>Partition</code>也有这个相同的头结构，因此也处于被划分的状态，这导致所有第一个子<code>Partition</code>都被划分直到不可划分为止。为了记录不同划分层级的空闲等级，这个头结构需要包含所有划分等级的元数据信息，如上面第一张图所示，L9-L4的信息被存在一个类似数组的地方。这个头结构使用一个4KB的NVM页面存储。此外，文章也没有说明位图到底是如何存储的，通过上面第二张图可以看出，位图似乎是被嵌入到了头结构中。</p>
+</blockquote>
+</li>
+<li><p><strong>虚拟地址空间分配</strong>：初始化时，<code>ctU</code>会申请1TB的虚拟内存区域（用于提供两个<code>L9 Partition</code>）。这里需要说明的是进程地址空间不会与<code>ctU</code>使用的虚拟地址空间产生冲突，这是Linux Kernel保证的。</p>
+</li>
+<li><p><strong>TLB使用</strong>：对于CtFS来说，通过<code>ctK</code>的映射保证能够从虚拟地址访问NVM的物理地址，此时会消耗TLB Entry。因此，相较于其他文件系统，CtFS不会产生更多的TLB使用。分析如下：</p>
+<ul>
+<li><strong>非DAX文件系统</strong>：文件数据被缓存在内存Buffer中。与CtFS类似，这些缓存Buffer在内存中的数据会占据TLB项，数量取决于访问的数据量；</li>
+<li><strong>对于DAX文件系统</strong>：NVM的地址空间同样被映射到内核页表中，因此，对NVM的直接访问同样会占据TLB Entry，因此，CtFS也不会占据更多的TLB Entry；</li>
+</ul>
+</li>
+</ul>
+<h4 id="3-3-内核子系统（ctK）"><a href="#3-3-内核子系统（ctK）" class="headerlink" title="3.3 内核子系统（ctK）"></a>3.3 内核子系统（<code>ctK</code>）</h4><p>这一节作者主要介绍两个部分。其一是Persistent Page Table（PPT），其二是<code>pswap()</code>技术。</p>
+<p>PPT与传统的Linux四级页表类似，但PPT被持久化在NVM设备上，且其虚拟地址到物理地址的映射都采用的相对地址。这是因为：① 由于地址空间随机化导致<code>ctU</code>起始虚拟地址不同；② 由于硬件配置不同NVM的起始物理地址可能不同。这里需要说明的是<code>ctK</code>仅有一个PPT，但是每个进程都有一个各自的页表，因此，<code>ctK</code>只能将PPT中的映射关系拷贝到页表中。</p>
+<p><code>pswap()</code>是CtFS提出的一种针对页表的快速交换技术，个人感觉类似SplitFS搞的<code>relink()</code>那一套，不过<code>pswap()</code>的通用性更强，因为他针对持久化页表做出了新的设计。<code>pswap()</code>的功能是原子地交换PPT中两段相同大小的虚拟地址空间。举个例子，页表A指向一段物理地址看空间A，页表B指向物理地址空间B，<code>pswap()</code>后，页表A指向物理地址空间B，页表B指向物理地址空间A。在<code>pswap()</code>过程中，<code>ctK</code>会无效化原来页表A和页表B在进程页表中的映射，并且刷下相应的TLB Entry。因为这样比直接更新映射更高效。<code>pswap()</code>利用<code>Redo Log</code>保证了崩溃一致性，且支持并发操作（只要操作的空间不交叠，否则串行执行。<code>ctK</code>使用二叉搜索树记录将要执行的<code>pswap()</code>）。</p>
+<p>为了避免<code>pswap()</code>进行过多页表项交换，CtFS定义了<code>swap-aligned</code>，这里不赘述<code>swap-aligned</code>的含义。只需了解拥有<code>swap-aligned</code>性质的页表可以大大减少页表项的交换，如下图所示。这里只需通过修改4个页表项（一个PUD项、一个PMD项以及两个PTE项）即可完成<code>pswap()</code>。图中红蓝项即是被交换的项。<strong>其实，完全可以把页表想象成数据索引，<code>pswap()</code>就是对索引进行交换</strong>。</p>
+<p><img src="/images/blogs/csdn-131359786/7.png" alt="在这里插入图片描述"></p>
+<p>作者将由<code>memcpy()</code>实现的<code>pswap()</code>（没有说得太清楚，应该是使用<code>Log</code>直接交换物理空间的数据，造成二次数据拷贝）与<code>ctK</code>使用的<code>pswap()</code>做对比，可以发现<code>pswap()</code>有较大的优势。</p>
+<p><img src="/images/blogs/csdn-131359786/8.png" alt="在这里插入图片描述"></p>
+<h4 id="3-4-文件系统操作"><a href="#3-4-文件系统操作" class="headerlink" title="3.4 文件系统操作"></a>3.4 文件系统操作</h4><p>由于文件所占用空间是连续的虚拟地址空间，因此文件系统的读操作就变得非常简单，如下图所示，只需要根据<code>offset</code>计算虚拟地址，然后调用<code>memcpy()</code>将数据从NVM上拷贝数据至buf即可。<br><img src="/images/blogs/csdn-131359786/9.png" alt="在这里插入图片描述"></p>
+<p>对于写操作，CtFS会先为单次写分配一个足够大的<code>Partition</code>，当文件大小增长超过该<code>Partition</code>时，CtFS会升级该<code>Partition</code>。升级的过程实际上就是虚拟地址空间迁移的过程，这时映射的物理数据理应保持不动。这里回顾一下，CtFS支持<code>sync</code>和<code>strict</code>模式，前者不保证数据一致性，后者保证。<code>Partition</code>的升级和数据一致性的保证都需要依赖<code>psawp()</code>进行，下面介绍二者：</p>
+<ul>
+<li><p><strong>Partition升级</strong>：当某次写入超过当前文件分配的<code>Partition P0</code>时，CtFS会首先分配一个更大的<code>Partition P1</code>，然后调用<code>pswap(P0, P1)</code>完成虚拟地址空间的交换。<code>Partition</code>降级原理和升级类似；</p>
+</li>
+<li><p><strong>数据一致性</strong>：这里主要讨论的是数据覆盖写的情况。CtFS采用一种<strong>写后交换</strong>策略如下图Step 0所示，要从偏移为<code>O</code>的地方写<code>N</code>个字节，<code>N</code>横跨了三个页面。由此，见Step 1，CtFS分配一个与<code>P0</code>等大的<code>Partition P1</code>，然后拷贝页面<code>p1</code>中未被覆盖的部分，并写入待写的部分。接着，CtFS对虚拟地址空间<code>p1-p3</code>与<code>p5-p7</code>做交换，交换完成后，见Step 2，<code>P0</code>对应的数据就是覆盖写之后的数据了。<br><img src="/images/blogs/csdn-131359786/10.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+<h4 id="3-5-其他优化"><a href="#3-5-其他优化" class="headerlink" title="3.5 其他优化"></a>3.5 其他优化</h4><ul>
+<li><strong>大页优化</strong>：<code>ctK</code>会尽可能分配大页。这使得<code>L3</code>或<code>L3</code>往上的<code>Partition</code>都能够使用大页。然而，如果<code>pswap()</code>需要交换的空间非常小，那么大页就会先被拆解为4KB页面，这额外增加了<code>pswap()</code>的开销。CtFS默认启用大页优化。</li>
+<li><strong>追加写优化</strong>：在<code>strict</code>模式下，CtFS避免<strong>写后交换</strong>的操作，而直接追加写数据，然后更新文件大小。</li>
+<li><strong>数据I&#x2F;O优化</strong>：作者发现AVX512 NT 512-bit load&#x2F;store （VMOVDQU和MOVNTDQ）性能最佳。</li>
+</ul>
+<h4 id="3-6-文件系统保护"><a href="#3-6-文件系统保护" class="headerlink" title="3.6 文件系统保护"></a>3.6 文件系统保护</h4><p>这里需要说明的是，<code>ctU</code>的地址空间被嵌入在进程中，需要防止进程恶意修改文件系统空间。为此，CtFS使用Intel MPK进行用户态防护。即，<code>ctK</code>将所有NVM页面都标记为使用同一个MPK（CtFS称之为NONE）。每当<code>ctU</code>进行文件操作时，<code>ctU</code>将NONE MPK的权限设置为可读写，当完成操作后修改为不可访问。对于不同进程而言，由于MPK在每个核上都有，因此允许某些进程访问CtFS的页面，某些不能，从而起到保护隔离作用。</p>
+<blockquote>
+<p>关于Intel MPK，可以参考<a target="_blank" rel="noopener" href="https://mstmoonshine.github.io/p/intra-unikernel-mpk/">[论文分享] Intra-Unikernel Isolation with Intel Memory Protection Keys (mstmoonshine.github.io)</a>，核心思想是将内存页面分组并给予权限。</p>
+</blockquote>
+<p>这种保护措施无法避免恶意程序通过修改MPK来破坏文件系统。作者认为这使得CtFS的通用性受限，但可以部署在Data Center场景。</p>
+<h3 id="4-评估（Evaluation）"><a href="#4-评估（Evaluation）" class="headerlink" title="4. 评估（Evaluation）"></a>4. 评估（Evaluation）</h3><h4 id="4-1-微基准测试"><a href="#4-1-微基准测试" class="headerlink" title="4.1 微基准测试"></a>4.1 微基准测试</h4><h5 id="4-1-1-追加写"><a href="#4-1-1-追加写" class="headerlink" title="4.1.1 追加写"></a>4.1.1 追加写</h5><p><img src="/images/blogs/csdn-131359786/11.png" alt="在这里插入图片描述"></p>
+<p>得益于MMU索引，CtFS在Append负载下大大超过其他文件系统，甚至超过基于Memory-Mapped的SplitFS。这是因为SplitFS还是受制于底层文件系统的索引开销。</p>
+<h5 id="4-1-2-其他负载"><a href="#4-1-2-其他负载" class="headerlink" title="4.1.2 其他负载"></a>4.1.2 其他负载</h5><p><img src="/images/blogs/csdn-131359786/12.png" alt="在这里插入图片描述"></p>
+<p>可以看到CtFS总是最优的，无论在<code>sync</code>模式下还是在<code>strict</code>模式下</p>
+<h5 id="4-1-3-大页优化分析"><a href="#4-1-3-大页优化分析" class="headerlink" title="4.1.3 大页优化分析"></a>4.1.3 大页优化分析</h5><p><img src="/images/blogs/csdn-131359786/13.png" alt="在这里插入图片描述"></p>
+<p>这里对CtFS的大页优化进行了对比。实验结果表明大页优化在Append和SWE负载下能够很好地减少Page Fault耗时，因为节省了PPT拷贝开销和页面分配开销（<strong>注意，这两个负载面向的都是空文件，而SW、RW、SR、RR面向的都是已经存在的文件，因此没有缺页</strong>）。</p>
+<p>在<code>strict</code>模式的RW下，会触发大量<code>pswap()</code>。相比于使用基本页面，大页优化需要将页面拆分，因此耗时更长。</p>
+<h4 id="4-2-真实应用"><a href="#4-2-真实应用" class="headerlink" title="4.2 真实应用"></a>4.2 真实应用</h4><p>主要在Level DB和Rocks DB上测试</p>
+<ul>
+<li><strong>Level DB</strong></li>
+</ul>
+<p><img src="/images/blogs/csdn-131359786/14.png" alt="在这里插入图片描述"></p>
+<p>CtFS在Level DB上跑YCSB的结果非常不错。</p>
+<ul>
+<li><p><strong>Rocks DB</strong><br><img src="/images/blogs/csdn-131359786/15.png" alt="在这里插入图片描述"></p>
+<p>非常不错。</p>
+</li>
+</ul>
+<h4 id="4-3-资源开销测试"><a href="#4-3-资源开销测试" class="headerlink" title="4.3 资源开销测试"></a>4.3 资源开销测试</h4><p><img src="/images/blogs/csdn-131359786/16.png" alt="在这里插入图片描述"></p>
+<p>系统格式化后，CtFS的内存占用十分少。表格表明CtFS的各种操作（<code>open()</code>、<code>unlink()</code>）时间较少，或许与其目录实现相关，需要研究代码才能清楚。</p>
+<p>此外，CtFS在系统格式化后占用空间更少。元数据开销（跑完YCSB LoadA后的空间占用）与EXT4-DAX相似。</p>
+<h4 id="4-4-可拓展性"><a href="#4-4-可拓展性" class="headerlink" title="4.4 可拓展性"></a>4.4 可拓展性</h4><p><img src="/images/blogs/csdn-131359786/17.png" alt="在这里插入图片描述"></p>
+<p>作者在8核机器上进行测试，测试表明峰值出现在线程数为6的时候。性能下降的原因应该与傲腾NVM的特性相关。<code>OdinFS</code>利用一些异步机制解决了这个问题，有时间可以研读一下：<a target="_blank" rel="noopener" href="https://www.usenix.org/conference/osdi22/presentation/zhou-diyu">ODINFS: Scaling PM Performance with Opportunistic Delegation | USENIX</a></p>
+<h3 id="5-总结"><a href="#5-总结" class="headerlink" title="5. 总结"></a>5. 总结</h3><p>本文聚焦于索引开销问题，利用连续虚拟地址空间将索引开销offload至硬件MMU，从而大大减少索引开销。然而，如何分配虚拟地址空间以管理文件仍是一个待解决的挑战（虽然<a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/document/7377090">A New Design of In-Memory File System Based on File Virtual Address Framework | IEEE Journals &amp; Magazine | IEEE Xplore</a>好像已经解决了，而且看起来更高效），本文通过类似伙伴分配器的方法高效管理虚拟地址空间，并使用PPT完成页表映射。基于PPT，提出<code>pswap()</code>方法实现一致性操作以及文件大小增减操作。文章从问题、动机到解决方案、挑战到评估测试整套流程工整完整，值得学习。</p>
+<p>需要说明的是虽然本文思路简单，然而实现起来并不简单。需要对操作系统内核、进程页表、大页映射等非常熟悉。相比SIMFS而言，该工作更优秀的地方在于其已经开源：<a target="_blank" rel="noopener" href="https://github.com/robinlee09201/ctFS">robinlee09201&#x2F;ctFS (github.com)</a>。由于NVM的特性所致，未来NVM的技术发展必定和DRAM、Storage相融合，因此，该工作通过页表来高效访问NVM对于NVM研究者来说具有较高的参考价值。</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux-capitalized/" rel="tag">Linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/kernel/" rel="tag">kernel</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2023/07/19/csdn-131816921/">← CentOS 8 GLIBC升级失败系统崩溃抢修实战</a>
+        <a rel="next" href="/2023/06/21/csdn-131325092/">HITSZ嵌入式计算（研）23年Keil模拟器项目解决方案 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

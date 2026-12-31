@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>论文悦读（1）——NVM文件系统之NOVA文件系统 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/10/21/csdn-120885453/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="论文悦读（1）——NVM文件系统之NOVA文件系统 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/10/21/csdn-120885453/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>论文悦读（1）——NVM文件系统之NOVA文件系统</h1>
+      <div class="post-meta">
+        <time datetime="2021-10-21T14:14:36.000Z">2021-10-21</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E8%AE%BA%E6%96%87%E6%82%A6%E8%AF%BB/">论文悦读</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-120885453" data-base="3293">3,293</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="NOVA文件系统"><a href="#NOVA文件系统" class="headerlink" title="NOVA文件系统"></a>NOVA文件系统</h2><h3 id="1-背景（Background）"><a href="#1-背景（Background）" class="headerlink" title="1. 背景（Background）"></a>1. 背景（Background）</h3><h4 id="1-1-NVM技术"><a href="#1-1-NVM技术" class="headerlink" title="1.1 NVM技术"></a>1.1 NVM技术</h4><p>NOVA于2016年提出，当时的NVM设备包括：spin-torque transfer RAM （<strong>STT-RAM</strong>）、phase change memory（<strong>PCM</strong>）、resistive RAM（<strong>ReRAM</strong>）以及<strong>3D XPoint</strong>存储技术。</p>
+<p>这些NVM普遍提供了比SSD<strong>更快的访问速度</strong>、<strong>非易失性</strong>以及<strong>字节级寻址能力</strong>。</p>
+<p>NVM虽然比SSD快，但NVM都无法完全代替内存：要么因为访问延迟高于DRAM（PCM、ReRAM和3D XPoint），要么因为cell大小的限制（STT-RAM）。因为NVM的特性，<strong>因此NVM被部署在内存总线上，与DRAM并列，并且可以用内存访问指令对其读写</strong>。于是<strong>DRAM与NVM混合存储</strong>系统将无可厚非地变得普遍起来。</p>
+<hr>
+<blockquote>
+<p><strong>Tips 1：</strong> 值得一提的是，基本上所有<strong>文件系统</strong>都是<strong>DRAM与介质混合存储的系统</strong>。一般来说，为了加快访问速率，通常在DRAM里构建相应的索引数据结构，而在介质上保存元数据。</p>
+<p><strong>Tips 2：</strong> 有一篇文章专门介绍最近出来的Optane Memory介质特性，这将在后面补上。</p>
+</blockquote>
+<h4 id="1-2-NVM带来的挑战"><a href="#1-2-NVM带来的挑战" class="headerlink" title="1.2 NVM带来的挑战"></a>1.2 NVM带来的挑战</h4><p>主要有三点：性能、写入重排、原子性</p>
+<ul>
+<li><p><strong>性能</strong></p>
+<p>由于NVM在性能方面有着不俗于DRAM的表现，因此NVM的出现打破了<strong>软硬件协同</strong>之间的平衡。传统慢速存储设备，例如磁盘，他们在整个存储系统中<strong>占据了主要的访问延迟</strong>，此时我们可以暂时忽略<strong>软件开销</strong>。基于NVM的存储系统使得软件开销不得不被重视起来，不良的软件设计可能会<strong>浪费大量NVM所提供的性能优势</strong>。</p>
+<p>由于NVM可以直接使用内存指令进行访问，因此，现有的基于NVM的文件系统常常绕过DRAM和缓存对NVM直接访问，避免从NVM到DRAM的拷贝。这种方式又被成为<strong>Direct Access（DAX）</strong>或<strong>eXecute In Place（XIP）</strong>。NOVA也是一个DAX文件系统。</p>
+</li>
+<li><p><strong>写入重排</strong></p>
+<p>现代处理器和<strong>多级缓存</strong>结构为了提高性能，可能采取<strong>指令乱序</strong>方式。现有的一致性模型可以保证内存更新的一致性（可利用<code>mfence</code>），但是<strong>不能保证这些更新何时到达NVM</strong>（由于缓存系统）。</p>
+<p>现有的方法是利用<code>clflush</code>（理解为<strong>cache line flush</strong>）指令和<code>mfence</code>指令来强制<strong>将更新按照顺序</strong>刷回NVM，但是<code>clflush</code>每次刷回后，都会清除对应的<code>cache line</code>，这造成了巨大的<strong>性能开销</strong>。而内存屏障<code>mfence</code>也只能保证所有CPU能够看到一致的内存容貌，但不能<strong>保证更新从cache写回NVM的顺序</strong>。</p>
+<p>为了解决现有的问题，Intel提出<code>clflushopt</code>、<code>clwb</code>等指令。其中<code>clflushopt</code>可以一次刷回多个<strong>cache line</strong>，是<code>clflush</code>的进阶版；<code>clwb</code>指令可以刷回<strong>一个cache line</strong>，而不去清除它。NOVA的设计要把这些指令时刻记在心里。</p>
+</li>
+<li><p><strong>原子性</strong></p>
+<p>POSIX文件系统（传统Linux文件系统）要支持<strong>原子（All or Nothing）</strong> 操作。例如，<code>rename</code>操作失败，那么要保证原来的文件不会被更改、新的文件不会被创建。</p>
+<p>存储设备只能提供<strong>最初级的原子性保证</strong>。例如，磁盘提供基于扇区的原子写入，而处理器只保证8字节的原子写入。</p>
+<p>为了支持更复杂的原子更新，例如<code>rename</code>对多个文件进行操作，那么就要用更<strong>复杂的机制</strong>来保证原子性。</p>
+</li>
+</ul>
+<h4 id="1-3-常用的保证原子性-x2F-强一致性操作"><a href="#1-3-常用的保证原子性-x2F-强一致性操作" class="headerlink" title="1.3 常用的保证原子性&#x2F;强一致性操作"></a>1.3 常用的保证原子性&#x2F;强一致性操作</h4><p>传统的方法主要有三种：Journaling、Shadow pageing以及Log-structring</p>
+<ul>
+<li><p><strong>Journaling</strong></p>
+<p>很简单，<strong>更新之前</strong>先把更新先到<strong>Journal</strong>，然后再做更新。当系统崩溃后，重放<strong>Journal</strong>就能够恢复到系统一致的状态。但是<strong>Journaling</strong>常常需要两次数据写入，带来额外的开销。因此，常常只将<strong>元数据</strong>写到<strong>Journal</strong>中。</p>
+<p>Back pointers和顺序解耦方法也能进一步减少<strong>Journaling</strong>的开销，我们拭目以待。</p>
+<hr>
+<blockquote>
+<p>这两篇文章还没看，要准备看一下：</p>
+<p><strong>Back pointers</strong>：V. Chidambaram, T. Sharma, A. C. Arpaci-Dusseau, and R. H. Arpaci-Dusseau. Consistency without ordering. In Proceedings of the 10th USENIX Conference on File and Storage Technologies, FAST ’12, pages 9–9, Berkeley, CA, USA, 2012. USENIX Association</p>
+<p><strong>顺序解耦</strong>：V. Chidambaram, T. S. Pillai, A. C. Arpaci-Dusseau, and R. H. Arpaci-Dusseau. Optimistic crash consistency. In Proceedings of the Twenty-Fourth ACM Symposium on Operating Systems Principles, SOSP ’13, pages 228–243, New York, NY, USA, 2013. ACM.</p>
+</blockquote>
+</li>
+<li><p><strong>Shadow paging</strong></p>
+<p>即COW（Copy-on-Write）。在<strong>Shadow paging</strong>模式下，我们修改一个数据时，首先将数据拷贝，然后再对拷贝后的数据进行修改。</p>
+<p>修改后，还要对管理这些数据的索引进行修改，这很可能引起<strong>连锁的指针修改</strong>（介质上肯定维护着指针，修改这些指针又需要进行COW，于是便引起连锁反应），这种开销是非常大的。</p>
+</li>
+<li><p><strong>Log-structuring</strong></p>
+<p>又称为LFS（<strong>Log structured file system</strong>），这种文件系统最初是为磁盘设计的，LFS将随机写入合并为一个大的顺序写入，目的是最大程度利用磁盘的<strong>连续访问带宽</strong>。</p>
+<p>另外，LFS也经常被应用于Flash文件系统中，这主要是因为Flash设备的<strong>写入寿命</strong>有限。</p>
+<p>LFS的实现比较复杂，因为LFS必须保证一段连续的空闲空间，因此为了保证有这样<strong>一段连续空间，LFS必须不断回收过期数据</strong>。</p>
+<p>日志的回收常常带来新的开销和性能的降低。为了缓解这个问题，有些LFS设计了冷热数据分离的策略，并且针对不同的数据采用不同的回收方法。</p>
+<hr>
+<blockquote>
+<p><strong>冷热数据分离这个策略</strong>，我一直没搞明白它们为什么能够减少cleaning的开销，这篇文章还得看看：</p>
+<p><strong>冷热分离：</strong> J. Wang and Y. Hu. WOLF-A Novel Reordering Write Buffer to Boost the Performance of Log-Structured File Systems. In Proceedings of the 1st USENIX Conference on File and Storage Technologies, FAST ’02, pages 47–60, Monterey, CA, 2002. USENIX</p>
+<p><strong>SFS：</strong> C. Min, K. Kim, H. Cho, S.-W. Lee, and Y. I. Eom. SFS: Random Write Considered Harmful in Solid State Drives. In Proceedings of the 10th USENIX Conference on File and Storage Technologies, FAST ’12, page 12, 2012.</p>
+</blockquote>
+</li>
+</ul>
+<h4 id="1-4-当前基于NVM的文件系统"><a href="#1-4-当前基于NVM的文件系统" class="headerlink" title="1.4 当前基于NVM的文件系统"></a>1.4 当前基于NVM的文件系统</h4><p>这些文件系统被设计用于解决<strong>1.2节</strong>提到的挑战，其中一些文件系统采用了<strong>1.3节</strong>提到的方法。但这些文件系统都没有满足所有要求：</p>
+<ul>
+<li><p><strong>BPFS</strong></p>
+<p>BPFS是基于Shadow paging的文件系统。它提供了<strong>元数据</strong>和<strong>数据</strong>的一致性。BPFS使用短路（<strong>Short circuit</strong>）Shadow paging技术来减少Shadow paging的开销。但是涉及到跨越多级树的文件操作（例如：<strong>mv操作</strong>）仍然会带来巨大的开销。</p>
+</li>
+<li><p><strong>PMFS</strong></p>
+<p>PMFS是一个轻量级的DAX文件系统，它<strong>绕过了块层和文件系统缓存层</strong>，从而提升文件系统性能。PMFS使用<strong>Journaling方法</strong>来记录<strong>元数据</strong>的更新。但是在写入数据时是采用<strong>write in place</strong>（即像更新内存那样，直接修改对应位置的数据）的方法，这导致非原子性，文件系统一旦崩溃就会出现不一致的情况。</p>
+</li>
+<li><p><strong>Ext4-DAX</strong></p>
+<p>Ext4-DAX拓展了Ext4，使得Ext4具有直接访问NVM的能力，并且同样使用<strong>Journaling方法</strong>来保证<strong>元数据</strong>更新的原子性。但是Ext4-DAX不支持对<strong>数据</strong>的<strong>Journaling</strong>，因此，数据的更新仍然不是原子的。</p>
+</li>
+<li><p><strong>SCMFS</strong></p>
+<p>SCMFS利用OS层的虚拟内存管理模型，将文件映射为一大段虚拟内存，使得文件的访问变得轻量且简单。但是SCMFS并不提供任何<strong>元数据和数据</strong>的一致性保证。</p>
+</li>
+<li><p><strong>Aerie</strong></p>
+<p>Aerie是用户态文件系统。它不用经过VFS层，因此性能得到了提升。然而，由于Aerie文件系统通过与一个可信进程TFS通信，TFS将造成主要的性能瓶颈。此外，Aerie仅仅对<strong>元数据进行Journaling</strong>，因此其并不支持<strong>数据更新的原子性</strong>。</p>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p>这些<strong>NVM文件系统</strong>都值得被学习：</p>
+<p><strong>BPFS：</strong> J. Condit, E. B. Nightingale, C. Frost, E. Ipek, B. Lee, D. Burger, and D. Coetzee. Better I&#x2F;O through byteaddressable, persistent memory. In Proceedings of the ACM SIGOPS 22nd Symposium on Operating Systems Principles, SOSP ’09, pages 133–146, New York, NY, USA, 2009. ACM</p>
+<p><strong>PMFS：</strong> S. R. Dulloor, S. Kumar, A. Keshavamurthy, P. Lantz, D. Reddy, R. Sankaran, and J. Jackson. System Software for Persistent Memory. In Proceedings of the Ninth European Conference on Computer Systems, EuroSys ’14, pages 15:1–15:15, New York, NY, USA, 2014. ACM. <a target="_blank" rel="noopener" href="https://github.com/linux-pmfs/pmfs">https://github.com/linux-pmfs/pmfs</a></p>
+<p><strong>SCMFS：</strong> X. Wu and A. L. N. Reddy. SCMFS: A File System for Storage Class Memory. In Proceedings of 2011 International Conference for High Performance Computing, Networking, Storage and Analysis, SC ’11, pages 39:1–39:11, New York, NY, USA, 2011. ACM.</p>
+<p><strong>Aerie：</strong> H. Volos, S. Nalli, S. Panneerselvam, V. Varadarajan, P. Saxena, and M. M. Swift. Aerie: Flexible File-system Interfaces to Storage-class Memory. In Proceedings of the Ninth European Conference on Computer Systems, EuroSys ’14, pages 14:1–14:14, New York, NY, USA, 2014. ACM.</p>
+</blockquote>
+<h3 id="2-动机（Motivation）"><a href="#2-动机（Motivation）" class="headerlink" title="2. 动机（Motivation）"></a>2. 动机（Motivation）</h3><p>现有的基于SSD或者磁盘的文件系统的软件开销将大大<strong>浪费NVM能够提供的设备性能</strong>，但是现在提出的基于NVM的文件系统要么<strong>软件开销大</strong>，要么不能<strong>为应用提供强一致性保证</strong>，因此提出NOVA。</p>
+<p>NOVA旨在：</p>
+<ul>
+<li>最大程度的提高NVM文件系统的性能表现；</li>
+<li>提供强一致性保证；</li>
+</ul>
+<p>NOVA的贡献如下：</p>
+<ul>
+<li>为<strong>每个Inode分配一个独立</strong>的Log，从而提升并行性；</li>
+<li>Log<strong>只记录元数据而不记录数据</strong>，从而最小化Log并且减少垃圾回收开销；</li>
+<li>对于<strong>数据</strong>，NOVA采用<strong>Shadow paging模式</strong>来保证其原子性；</li>
+<li>对于<strong>多文件操作</strong>，NOVA通过轻量级<strong>Journaling</strong>保证原子性；</li>
+<li>各种奇技淫巧，包括：<strong>Per-CPU Free List</strong>；<strong>Fast GC和Thorough GC</strong>；<strong>Lazy Rebuild</strong>技术等；</li>
+</ul>
+<h3 id="3-NOVA设计与实现（Design-amp-Implementation）"><a href="#3-NOVA设计与实现（Design-amp-Implementation）" class="headerlink" title="3. NOVA设计与实现（Design &amp; Implementation）"></a>3. NOVA设计与实现（Design &amp; Implementation）</h3><h4 id="3-1-观察（Observation）"><a href="#3-1-观察（Observation）" class="headerlink" title="3.1 观察（Observation）"></a>3.1 观察（Observation）</h4><p>NOVA的设计基于三点<strong>观察</strong>：</p>
+<ul>
+<li><strong>支持原子更新的Log很容易实现</strong>，但是查找内容的效率却并不高（必须扫描Log）。另外，在<strong>NVM介质上实现高效查找</strong>数据结构比较难。（<strong>UBIFS在介质上维护了一颗B+树</strong>，但查找时间都是**O(logN)**）；</li>
+<li>日志型文件系统的难点在于<strong>需要一段连续的存储空间</strong>，但这对于NVM设备并非必须，因为NVM设备具有较好的<strong>随机访问</strong>速率；</li>
+<li><strong>Log structred</strong>文件系统对磁盘来说是很有好的，因为磁盘仅有单一磁头，但是对于NVM来说，<strong>单个Log限制了并行性</strong>，因此可以采用<strong>multi Log</strong>形式；</li>
+</ul>
+<h4 id="3-2-设计原则（Overview）"><a href="#3-2-设计原则（Overview）" class="headerlink" title="3.2 设计原则（Overview）"></a>3.2 设计原则（Overview）</h4><ul>
+<li><p><strong>Log布局在NVM上而索引布局在DRAM中</strong></p>
+<p>这是由于Log查询效率不高，但在NVM上实现高效查找数据结构较难的原因；</p>
+</li>
+<li><p><strong>每个Inode独有一个Log</strong></p>
+<p>单个Log影响并行，每个Inode一个Log大大增强了并行性。此外，NOVA保证了有效Log Entry（<strong>Log的每一项称为Log Entry，Log Entry可以是指针，也可以是具体内容</strong>）</p>
+</li>
+<li><p><strong>使用Log和轻量级Journaling机制来保证复杂的一致性更新</strong></p>
+<p>NOVA首先将<strong>Log Entry</strong>追加写到<strong>Log</strong>中，接着利用<strong>8B原子更新日志尾来提交日志</strong>，这样就避免了前面提到的<strong>两次写入问题</strong>（两次写入：可以理解为原来日志的机制是<strong>先写Log再写真实位置</strong>，而写到真实位置后，就<strong>相当于提交</strong>了此次写入；而这里<strong>修改日志尾</strong>就相当于提交写入了）</p>
+<p>针对目录操作操作，NOVA首先写入数据，然后把各个<strong>尾部更新操作</strong>写入Journal中。这种Journal是非常轻量的，因为POSIX中定义的<strong>文件操作涉及到的Inode数不超过4个</strong>，因此只需要在Journal中最多<strong>保存4次文件尾部更新信息</strong>即可。</p>
+</li>
+<li><p><strong>使用链表结构来组织Log</strong></p>
+<p>NOVA采用4KB NVM页面链表来组织Log，每个页面在末尾保存了指向下一个页面的指针。这是因为NVM<strong>并不需要靠局部性来保证访问性能</strong>，NVM自身具有不俗的随机访问性能。这样做有三个好处：</p>
+<ol>
+<li>分配Log时，不需要分配<strong>一大块NVM的连续</strong>区域；</li>
+<li>NOVA可以<strong>以4KB页面为粒度</strong>来回收日志；</li>
+<li>回收日志页面只<strong>涉及到几个指针的操作</strong>，非常轻量；（但还是需要拷贝<strong>有效的Log Entry</strong>）</li>
+</ol>
+</li>
+<li><p><strong>不Log文件的数据</strong></p>
+<p>NOVA<strong>采用COW机制</strong>来更新<strong>数据页面</strong>，而将数据更新的操作记录为一个<strong>元数据</strong>写入到Log中。这个元数据描述了<strong>数据的更新</strong>以及<strong>指向被更新后的页面</strong>；</p>
+<p>采用这种COW更新数据页面的原因有如下四点：</p>
+<ol>
+<li>Log<strong>更短</strong>，<strong>加速恢复</strong>；</li>
+<li>垃圾回收更简单有效，因为NOVA<strong>不需要</strong>拷贝文件<strong>数据</strong>，只需要拷贝<strong>Log Entry</strong>；</li>
+<li>回收页面和分配<strong>数据页面</strong>比较简单，因为只需要更新DRAM中的<strong>free list</strong>即可（这里的<strong>free list</strong>主要用于管理整个<strong>NVM的空闲4KB页面</strong>，采用<strong>红黑树</strong>结构管理）。如果将<strong>数据</strong>写到Log中，还需要为<strong>过期数据</strong>打上标记，不能立即回收；</li>
+<li>NOVA可以<strong>立即回收</strong>过时的数据页面，从而在<strong>写入量</strong>很大的情况下也能够很好的利用NVM的带宽。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p>Tips：</p>
+<p>NOVA的设计原则是新颖的，它通过减少Log大小来降低GC的开销以及实现的复杂度；此外，它通过对数据进行COW和追加Log Entry的方式来保证数据的一致性，而由于NOVA通过内存红黑树来管理空闲页面，因此NOVA可以迅速回收过时数据页面。</p>
+<p>NOVA日志结构亮点在于它采用了链表形式。</p>
+</blockquote>
+<h4 id="3-3-NOVA实现（NOVA-Implementation）"><a href="#3-3-NOVA实现（NOVA-Implementation）" class="headerlink" title="3.3 NOVA实现（NOVA Implementation）"></a>3.3 NOVA实现（NOVA Implementation）</h4><h5 id="3-3-1-NOVA总体架构布局"><a href="#3-3-1-NOVA总体架构布局" class="headerlink" title="3.3.1 NOVA总体架构布局"></a>3.3.1 NOVA总体架构布局</h5><p><img src="/images/blogs/csdn-120885453/1.png" alt="请添加图片描述"></p>
+<p>NOVA的<strong>NVM布局</strong>主要由四大部分组成：<strong>Superblock和Recovery Inode</strong>、<strong>Inode Tables</strong>、<strong>Journals</strong>以及<strong>Log&#x2F;Data Pages</strong>。</p>
+<p>其中，<strong>Superblock</strong>保存文件系统元数据信息；而<strong>Recovery Inode</strong>包括了再次挂载所需要的信息；</p>
+<p><strong>Inode Tables</strong>包含了<strong>Inodes</strong>；<strong>Journals</strong>保证多Inode操作的原子性；最后，NVM剩下的区域都是<strong>Log或者Data</strong>页面。</p>
+<p>出于<strong>可拓展性（Scalability）</strong>考虑，NOVA为每个CPU都划分了Inode Table、Journal以及<strong>Free List</strong>（这是一个在DRAM中的结构，用于空闲页面分配），这避免了全局锁带来的瓶颈问题。</p>
+<p><strong>具体实现</strong>如下：</p>
+<ul>
+<li><p><strong>Inode Table</strong></p>
+<p>每个CPU下都维护一个Inode Table。Inode Table的大小初始为2MB。每个Inode按照128字节对齐，因此，Inode Table就类似于一个数组，可以通过Inode号直接访问到对应Inode。</p>
+<p>NOVA按照<strong>round-robin</strong>方式（<strong>时间片轮转</strong>）分配Inode，所以Inode被均匀地分配在每个CPU所管辖的区域。</p>
+<p>如果Inode Table满后，NOVA就为该Inode Table再次创建一个2MB大小的Inode Table作为子Table，<strong>以链表形式连接</strong>。另外，每个Inode Table的每一个位置还维护着一个<strong>有效位</strong>，使得可以NOVA可以<strong>重用无效Inode</strong>的空间。</p>
+<p>NOVA的<strong>Inode</strong>包含了其Log的头指针<strong>head</strong>和尾指针<strong>tail</strong>，如前文所说，Log是由4KB页面的链式结构组成，<strong>tail</strong>总是指向最近一次提交的<strong>Log Entry</strong>。NOVA通过扫描<strong>head</strong>到<strong>tail</strong>的<strong>Log Entry</strong>来重建文件结构（<strong>内存结构</strong>，不管是目录文件还是普通文件，都采用<strong>Radix Tree</strong>来管理），该结构的建立是<strong>Lazy</strong>的，也就是只有要访问该文件时才会去建立。</p>
+</li>
+<li><p><strong>Journal</strong></p>
+<p>NOVA的<strong>Journal</strong>是一个<strong>4KB循环Buffer</strong>结构。每个<strong>Journal</strong>可以被描述为<code>&lt;enqueue, dequeue&gt;</code>。Journal只在要涉及对<strong>多个Inode操作</strong>的时候使用，用于保证<strong>多Inode操作的原子性</strong>，下面来看看<strong>Journal的工作原理</strong>：</p>
+<ol>
+<li>NOVA首先将Log Entry加入到各Inode的Log中；</li>
+<li>接着将<strong>各Inode的Log tail</strong>的值和地址<strong>写入Journal</strong>中（移动<code>Enqueue</code>指针）</li>
+<li>更新<strong>各Inode的Log tail</strong>指针；</li>
+<li>更新完毕后，利用原子操作让<strong>dequeue</strong>等于<strong>enqueue</strong>，说明已完成提交；</li>
+</ol>
+</li>
+<li><p><strong>空间管理</strong></p>
+<p>NOVA为每个CPU管辖的区域分配一个<strong>Free List</strong>，用于管理该区域内的空闲页面。如果当前CPU管辖的Free List中没有空闲页面了，那NOVA便向<strong>剩余最多页面</strong>的Free List发起请求。每个Free List<strong>都持有独立的锁</strong>，从而保证一致性。NOVA使用<strong>红黑树</strong>来管理Free List。</p>
+<p>NOVA<strong>不会时刻保存Free List</strong>的状态，在<strong>正常umount文件系统</strong>的时候，它才会将状态写回<strong>Recovery Inode</strong>中。如果非<strong>正常umount</strong>，NOVA便通过扫描所有Inode的Logs来重构Free List。</p>
+<p><strong>在为Log分配页面的时候</strong>，NOVA的做法比较激进。初始，一个Inode的Log只有一个Log Page。当该页面被写完后，NOVA就通过<strong>翻倍Log页面</strong>来扩展Log空间。当Log的<strong>长度大于某个阈值</strong>时，NOVA就每次<strong>添加固定数量</strong>的页面。</p>
+</li>
+</ul>
+<h5 id="3-3-2-NOVA原子性及写入顺序保证"><a href="#3-3-2-NOVA原子性及写入顺序保证" class="headerlink" title="3.3.2 NOVA原子性及写入顺序保证"></a>3.3.2 NOVA原子性及写入顺序保证</h5><ul>
+<li><p><strong>8B原子更新</strong></p>
+<p>NOVA用8B原子更新来提交Log、Journal等保证原子性；</p>
+</li>
+<li><p><strong>Log</strong></p>
+<p>NOVA用Log来记录对每个Inode的操作，例如<code>write</code>、<code>msync</code>、<code>chmod</code>等，从而保证原子性；</p>
+</li>
+<li><p><strong>轻量级Journal</strong></p>
+<p>NOVA通过Journal保证多Inode操作的原子性，例如对目录进行操作。在任何时候，Journal中的数据量<strong>不会超过64B</strong>，因为最复杂的POSIX调用<code>rename</code>最多涉及对4个Inode的操作，NOVA只需要16B来Journal每个<strong>尾部更新操作</strong>：8B的Log tail<strong>地址</strong>，8B的Log tail<strong>值</strong>；</p>
+</li>
+<li><p><strong>强制写入顺序</strong></p>
+<p>NOVA依靠<strong>三种写入顺序</strong>来保证一致性，因此NVM必须要<strong>保证这种写入顺序</strong>的一致性：</p>
+<ol>
+<li>先写数据，后更新<strong>Log tail</strong>；</li>
+<li>先提交Journal，再更新各Inode的Log tail；</li>
+<li>先写入数据，再回收脏页；</li>
+</ol>
+<p><strong>强制写入顺序模型</strong>如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">new_tail = append_to_log(inode-&gt;tail, entry); </span><br><span class="line">clwb(inode-&gt;tail, entry-&gt;length); <span class="comment">// writes back the log entry cachelines</span></span><br><span class="line">sfence();                         <span class="comment">// orders subsequent PCOMMIT</span></span><br><span class="line">PCOMMIT();                        <span class="comment">// commits entry to NVMM</span></span><br><span class="line">sfence();                         <span class="comment">// orders subsequent store</span></span><br><span class="line">inode-&gt;tail = new_tail;</span><br></pre></td></tr></table></figure>
+
+<p><code>clwb</code>保证被影响的<strong>cache lines</strong>都被刷回，<code>sfence</code>和<code>PCOMMIT</code>保证之前的命令全部到达<strong>NVM controller</strong>，接着的<code>sfence</code>保证<strong>Inode tail</strong>的更新不会发生在<code>PCOMMIT</code>之前。</p>
+</li>
+</ul>
+<h5 id="3-3-3-目录操作"><a href="#3-3-3-目录操作" class="headerlink" title="3.3.3 目录操作"></a>3.3.3 目录操作</h5><p><img src="/images/blogs/csdn-120885453/2.png" alt="请添加图片描述"></p>
+<p>NOVA的<strong>目录结构</strong>如上图所示，其主要由两部分组成：<strong>NVM上的Log</strong>和<strong>DRAM中的Radix Tree</strong>，Radix Tree主要用于<strong>加速目录项的查找以及维护有效目录项</strong>。</p>
+<p>目录文件的Log包含了<strong>两种Log Entry</strong>：<strong>Dentry</strong>和<strong>Inode update entry</strong>。</p>
+<p><strong>Dentry</strong>。包括所指<strong>目录&#x2F;文件的名称</strong>、<strong>Inode号</strong>以及<strong>时间戳</strong>。NOVA创建、删除、重命名文件时都会<strong>向其Log添加一个Dentry</strong>。</p>
+<p><strong>Inode update entry</strong>。记录目录Inode的更改，包括<strong>chown</strong>、<strong>chmod</strong>等操作，它们需要修改Inode的多个字段，因此利用<strong>Inode update entry</strong>来记录能够保证原子性。</p>
+<p>下面介绍<strong>创建、删除</strong>文件的目录操作：</p>
+<ul>
+<li><p><strong>创建文件zoo</strong></p>
+<p><strong>Step 1：</strong> 在Inode table中为<strong>zoo</strong>分配一个Inode；</p>
+<p><strong>Step 2：</strong> 在当前目录的Inode Log中<strong>追加写入一个Dentry</strong>，该Dentry指向该Inode；（<strong>图中Step 1</strong>）</p>
+<p><strong>Step 3：</strong> NOVA在当前CPU的<strong>Journal</strong>中记录对<strong>该目录Inode的tail的更新</strong>以及将<strong>zoo</strong>对应的<strong>Inode标记为Valid</strong>的操作；（因为创建一个文件涉及到对两个Inode的操作）</p>
+<p><strong>Step 4：</strong> NOVA完成<strong>Step 3</strong>中记录的操作，并<strong>提交Journal</strong>；（<strong>图中Step 2</strong>）</p>
+<p><strong>Step 5：</strong> NOVA更新DRAM中的Radix Tree；（<strong>图中Step 3</strong>）</p>
+</li>
+<li><p><strong>删除文件zoo</strong>（<strong>图中无显示</strong>）</p>
+<p><strong>Step 1：</strong> 在当前目录的Inode Log中追加写入一个<strong>Dentry</strong>，该<strong>Dentry</strong>的名字为<strong>zoo</strong>，但是Inode号指向0，表明删除<strong>zoo</strong>；</p>
+<p><strong>Step 2：</strong> 在zoo<strong>文件</strong>对应的Inode中追加写入一个<strong>Inode update entry</strong>（3.3.4节介绍）；</p>
+<p><strong>Step 3：</strong> 利用<strong>Journal</strong>记录步骤1、2的操作；</p>
+<p><strong>Step 4：</strong> 完成各Inode的Log Tail更新；</p>
+<p><strong>Step 5：</strong> 更新DRAM中的Radix Tree；</p>
+</li>
+</ul>
+<h5 id="3-3-4-文件操作"><a href="#3-3-4-文件操作" class="headerlink" title="3.3.4 文件操作"></a>3.3.4 文件操作</h5><p><img src="/images/blogs/csdn-120885453/3.png" alt="在这里插入图片描述"></p>
+<p>NOVA的<strong>普通文件结构</strong>如上，其结构与3.3.3节中的<strong>目录结构</strong>相似：DRAM中的Radix Tree用于索引Log中的数据，NVM上的Log记录着文件的组成。</p>
+<p>普通文件的Log同样由<strong>两种Log Entry</strong>构成：<strong>Inode update entry</strong>和<strong>file write entry</strong>。</p>
+<p><strong>Inode update entry</strong>。记录了一些列对<strong>文件Inode的操作</strong>，包括3.3.3节中提到的<strong>将整个Inode标记为Invalid</strong>。</p>
+<p><strong>File Write entry</strong>。该Entry包含<strong>时间戳</strong>和<strong>文件大小</strong>，于是<code>write</code>操作能够在写入数据的同时原子地更新文件Inode的属性。DRAM中的Radix Tree的将<strong>文件的偏移映射到各个file write entry</strong>上，如上图所示。其中<code>&lt;x,y&gt;</code>代表<code>&lt;file pgoff, num pages&gt;</code>，即该的从文件的<strong>内部逻辑偏移</strong><code>pgoff</code>开始连续<code>num pages</code>个数据页面。</p>
+<p>如果<code>write</code> 写入的数据过大，且NOVA<strong>不能找到连续的页面来表示</strong>，即不能用单一一个<strong>file write entry</strong>来表示此次写入，那么NOVA就将该次写入拆分为多次写入，并且通过将所有Entry都写入后再更新<strong>tail</strong>来保证此次写入的原子性。</p>
+<p>对于<code>read</code>操作，NOVA直接通过Radix Tree定位到所需的Page，然后将数据从NVM上拷贝到用户Buffer中。（这里使用<code>copy_to_user</code>，这会不会带来性能瓶颈？）</p>
+<p>上图表明，已经在<strong>文件第0位置写入了1个数据页面</strong>且在<strong>文件第1位置写入了2个数据页面</strong>，相当于该文件此时有12KB的数据（1个页面4KB、2个页面8KB）。最后，上图正在进行第三次写入——<strong>希望在文件第2位置写入2个数据页面，也就是8KB数据</strong>。整个流程如下：</p>
+<p><strong>Step 1：</strong> NOVA分配Data Page并且将数据填充进去；</p>
+<p><strong>Step 2：</strong> 在文件Log中添加<code>&lt;2,2&gt;</code> <strong>file write entry</strong>；</p>
+<p><strong>Step 3：</strong> 更新<strong>tail</strong>以提交写入；</p>
+<p><strong>Step 4：</strong> 更新内存中的Radix Tree指针；</p>
+<p><strong>Step 5：</strong> NOVA立即回收原来的Data 2；（<strong>直接将Data 2所在页面加入当前CPU的Free List即可</strong>）</p>
+<h5 id="3-3-5-原子mmap"><a href="#3-3-5-原子mmap" class="headerlink" title="3.3.5 原子mmap"></a>3.3.5 原子mmap</h5><p>mmap为上层应用提供了直接访问NVM的能力，但是程序员难以通过简单的原子操作在NVN上维护健壮的结构。因此，NOVA提出atomic-mmap，其主要思想为拷贝，<strong>把拷贝后的数据映射到用户空间供用户使用</strong>。</p>
+<p>一旦用户调用<code>msync</code>（即将mmap的内容刷回文件），那么就通过<strong>3.3.4节</strong>介绍的方法把数据写回文件，保证原子性。</p>
+<p>这样的mmap机制会带来<strong>更大的性能开销</strong>，不过带来了<strong>强一致性</strong>保证。</p>
+<hr>
+<blockquote>
+<p><strong>Tips：</strong></p>
+<p>那么，其实很容易想到这种方式存在的问题：</p>
+<ul>
+<li><p><strong>要mmap的空间过大</strong>。没有足够的空间供atomic-mmap复制拷贝；</p>
+</li>
+<li><p><strong>性能开销大</strong>。</p>
+</li>
+</ul>
+<p>NOVA-Fortis一文中讲到单用mmap是不可能完成原子性保证的，为此，作者给出两个办法：</p>
+<ul>
+<li><strong>caveat DAXor（let the DAXer beware）</strong>。使用mmap的人要自己维护数据一致性；</li>
+<li><strong>snapshot</strong>。通过为文件系统建立快照来回滚到上一个状态；</li>
+</ul>
+</blockquote>
+<h5 id="3-3-6-垃圾回收"><a href="#3-3-6-垃圾回收" class="headerlink" title="3.3.6 垃圾回收"></a>3.3.6 垃圾回收</h5><p>NOVA回收<strong>Data page是立即回收</strong>，另外的垃圾回收工作主要是<strong>回收Inode Log中的Log Entry</strong>。满足如下条件的Log Entry即被认为是过期的：</p>
+<ul>
+<li><strong>File Write Entry不指向任一有效的Data page</strong>；</li>
+<li><strong>Dentry被标记为Invalid</strong>；</li>
+<li><strong>Inode Update Entry修改的元数据后来被另一个Inode Update Entry修改</strong>；</li>
+</ul>
+<p>有两种垃圾回收机制来回收过期的Log Entry：</p>
+<p><img src="/images/blogs/csdn-120885453/4.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p><strong>Fast GC</strong></p>
+<p>Fast GC强调回收速度，因此在Fast GC阶段不需要任何拷贝工作。<strong>Fast GC在NOVA即将拓展Log的时候被触发</strong>。</p>
+<p>Fast GC主要工作为：如果一个Log Page的所有Entry都是Invalid的，那么Fast GC就将这个Log Page移除Log。</p>
+<p>如上图（a）所示。发现Log Page 2<strong>全是Invalid Log Entry</strong>，Fast GC就立即回收该页面。</p>
+</li>
+<li><p><strong>Thorough GC</strong></p>
+<p>在做Fast GC的时候，NOVA会计算<strong>有效Log Entry占用的空间</strong>。如果有效Log Entry占用的空间**少于整个Log占用空间的50%**，那么NOVA在Fast GC后机会做Thorough GC。</p>
+<p>Thorough GC将有效Entry拷贝合并起来，写到全新的Log Page中，将新的Log Page<strong>原子地加入到Log中，最后回收原来的Page</strong>。</p>
+<p><strong>Thorough GC</strong>的模式如上图（b）所示。首先分配一个新的页面Log Page 5，然后将Page 1、3的有效Entry拷贝到Page 5中，更新Page 5的尾指针，使之连接到Page 4，最后原子地更新<strong>Log head</strong>指针，释放Page 1、Page 3（<strong>将他俩放到Free List里</strong>），从而保证整个过程的原子性。</p>
+</li>
+</ul>
+<h5 id="3-3-7-卸载与恢复"><a href="#3-3-7-卸载与恢复" class="headerlink" title="3.3.7 卸载与恢复"></a>3.3.7 卸载与恢复</h5><p>正如我们在<strong>3.3.1节Inode Table</strong>部分讲到的一样，在<strong>挂载</strong>的时候，NOVA并不会将每一个Inode的Radix Tree结构都建立起来，而是采用<strong>Lazy</strong>的方式去建立，这样大大加速了<strong>挂载</strong>速率。</p>
+<p>因此，挂载NOVA<strong>只需要重构内存中的Free List（还记得吗？这个结构被用于管理NVM上的空闲页面）结构即可</strong>。</p>
+<p>为此，NOVA在<strong>卸载</strong>的时候，会将Free List的状态放到<strong>Recovery Inode</strong>中，从而加速挂载速率。效果是显著的，NOVA挂载50GB的文件系统只需要1.2ms。</p>
+<p>如果系统没有<strong>正常卸载</strong>，即系统提前崩溃（NOVA大概率可以从<strong>Recovery Inode</strong>中<strong>检查</strong>到这个事实）。此时，NOVA必须扫描每个Inode的Log，然后重建所有<strong>Free List</strong>。这时，得益于Log的设计理念，NOVA只需要扫描<strong>整个NVM的少部分就能够完成恢复</strong>（因为每个Log只保存Entry，比较短小）。</p>
+<p><strong>NOVA的恢复流程具体如下：</strong></p>
+<ul>
+<li><p>NOVA检查Journal，并且回滚每一个没有提交（<code>Enqueue != Dequeue</code>）的Journal，以此恢复文件系统的一致性；</p>
+</li>
+<li><p>NOVA并行地扫描每个Inode Table，并且通过扫描Valid Inode的Log来重建Free List。对于不同的Inode恢复策略不同：</p>
+<p><strong>对于目录Inode。</strong> NOVA仅需要记录其Log Page数量；</p>
+<p><strong>对于文件Inode。</strong> NOVA不仅记录Log Page的数量，还得扫描每个<strong>File Write Entry</strong>，来获取Data Page的数量；</p>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p>Tips:</p>
+<p>这里是否存在BUG？目前论文里并没有提及被回收的Data Page是否有另外的标记来表明其被回收，因此，如果在恢复过程中，不能发现这一点，那么Free List中就会少一些空闲页面，可以参考3.3.4节，即讨论Page 2所在的页面是否应该被纳入考虑。</p>
+<p>事实上，NOVA采用<strong>位图机制来记录NVM每一页</strong>的情况。因此计算的页数不可能多余NVM的总页数。但是这种做法可能会导致一些本来是空闲的页面在上层来看是非空闲页面。当访问该页面所在的文件时，该BUG才可能被修复。</p>
+<p>上面是个人理解，还是要Show me code才行。</p>
+</blockquote>
+<h5 id="3-3-8-NVM保护"><a href="#3-3-8-NVM保护" class="headerlink" title="3.3.8 NVM保护"></a>3.3.8 NVM保护</h5><p>内核会将NVM的地址空间映射到内核自身的地址空间中，因此，NVM可能受<strong>scribble</strong>的影响（即一些错误的向NVM的写入，这可能会将NOVA的布局毁坏）。为了避免这种情况发生，NOVA采用了CR0.WP写保护机制。</p>
+<p>一开始，NVM被映射为<strong>只读模式</strong>。当NOVA要写入的时候，NOVA<strong>禁用</strong>CR0.WP，执行写入完成后开启CR0.WP，并且在这个过程中<strong>保持中断关闭</strong>状态。从而保护NVM。</p>
+<hr>
+<blockquote>
+<p><strong>Tips：</strong></p>
+<p>事实上，NOVA-Fortis一文中，作者提到misdirected writes，这种错误来自于硬件故障，这会导致NOVA自身写入到错误的地址。因此CR0.WP并不能完美避免<strong>scribble</strong>。</p>
+<p>NOVA-Fortis通过replica备份的方法来降低scribble带来的风险，并通过BAR（Bytes At Risk）指标来评估各种scribble带来的风险。</p>
+</blockquote>
+<h3 id="4-评估（Evaluation）"><a href="#4-评估（Evaluation）" class="headerlink" title="4. 评估（Evaluation）"></a>4. 评估（Evaluation）</h3><p>NOVA的评估分为<strong>Microbenchmarks</strong>和<strong>Macrobenchmarks</strong>，这也是FAST会议上比较常见的评估方式。另外，NOVA还对<strong>垃圾回收</strong>、<strong>挂载与恢复速度</strong>做了评估，评估结果一致说明NOVA的各方面性能表现对比当时的<strong>NVM文件系统</strong>都是<strong>NO.1</strong>。</p>
+<h4 id="4-1-Microbenchmarks"><a href="#4-1-Microbenchmarks" class="headerlink" title="4.1 Microbenchmarks"></a>4.1 Microbenchmarks</h4><p><img src="/images/blogs/csdn-120885453/5.png" alt="在这里插入图片描述"></p>
+<p>该<strong>Microbenchmarks</strong>的测试方法为：创建10000个文件，然后为每个文件追加写16个4KB数据，最后调用<code>fsync</code>来持久化文件，最终<strong>删除</strong>它们。</p>
+<p>可以看到，作者这里评估的是文件系统的<strong>文件创建（Create）</strong>、<strong>追加写（Append）</strong>以及<strong>删除（Delete）</strong> 操作。NOVA在STT-RAM、PCM上的性能都远超其他文件系统。</p>
+<p>这里Delete延迟明显大于<strong>Create</strong>和<strong>Append</strong>，这是因为Delete需要一次性回收文件里的所有数据页面，需要<strong>遍历整个文件Log</strong>。</p>
+<p>这里没有进行目录操作对比。</p>
+<hr>
+<blockquote>
+<p><strong>Questions:</strong></p>
+<p>为什么PMFS的Create这么慢？</p>
+</blockquote>
+<h4 id="4-2-Macrobenchmarks"><a href="#4-2-Macrobenchmarks" class="headerlink" title="4.2 Macrobenchmarks"></a>4.2 Macrobenchmarks</h4><p><strong>Macrobenchmarks</strong>采用下面的工作负载进行测设：</p>
+<p><img src="/images/blogs/csdn-120885453/6.png" alt="在这里插入图片描述"></p>
+<p>包括<strong>Fileserver</strong>、<strong>Webproxy</strong>、<strong>Webserver</strong>以及<strong>Varmail</strong>。测试结果如下所示：<br><img src="/images/blogs/csdn-120885453/7.png" alt="在这里插入图片描述"></p>
+<p>这里评测环境是基于STT-RAM和PCM。其中STT-RAM的<strong>读速率</strong>比PCM快很多。</p>
+<p>其中，可以看到在<strong>Webserver</strong>途中，在PCM-small中，NOVA性能不及<strong>非DAX文件系统</strong>，这是因为非DAX文件系统会利用DRAM中的页面缓存，而Webserver是以<strong>读主导</strong>的工作环境，PCM的<strong>读速度不及</strong>DRAM，因此对于小数据的读取（PCM-small，small代表小文件），<strong>非DAX文件系统</strong>更具优势。</p>
+<hr>
+<blockquote>
+<p><strong>Tips：</strong></p>
+<p>这里再次讲一讲DAX文件系统与非DAX文件系统。DAX代表Direct Access，表明绕过DRAM page cache，直接操作设备。传统SSD、磁盘文件系统都是非DAX的，这是因为SSD、磁盘的速度远低于DRAM，将数据缓存在DRAM中，比直接访问设备的性能要快很多。而由于NVM设备的特性（性能远超SSD，接近于DRAM），利用DAX方式对其访问的效果要更加理想。</p>
+</blockquote>
+<h4 id="4-3-垃圾回收"><a href="#4-3-垃圾回收" class="headerlink" title="4.3 垃圾回收"></a>4.3 垃圾回收</h4><p><img src="/images/blogs/csdn-120885453/8.png" alt="在这里插入图片描述"></p>
+<p>垃圾回收测试是这样设计的：在<strong>95%<strong>占用率的NVM上（</strong>60.8GB？</strong>），运行<strong>30GB的fileserver工作负载</strong>，记录<strong>不同运行时间下的IOPS数</strong>。</p>
+<p>上图是垃圾回收结果。其中，表的<strong>底部# GC pages代表NOVA文件系统Fast GC和Thorough GC回收的页面数</strong>。</p>
+<hr>
+<blockquote>
+<p><strong>Tips：</strong></p>
+<p>这里fileserver的配置应该和4.2节一致。平均文件大小为128KB，也就是每个文件平均只有128KB &#x2F; 4KB &#x3D; 32个数据页面，每个Entry最大为64B，那么只需要2048B，<strong>一个Log Page（4KB &#x3D; 4096B）可能都占不满</strong>。</p>
+</blockquote>
+<h4 id="4-4-挂载与恢复对比"><a href="#4-4-挂载与恢复对比" class="headerlink" title="4.4 挂载与恢复对比"></a>4.4 挂载与恢复对比</h4><p><img src="/images/blogs/csdn-120885453/9.png" alt="在这里插入图片描述"><br>测试工作负载如上所示。测试结果如下，其中<strong>normal</strong>代表正常卸载与正常挂载，<strong>failure</strong>代表异常卸载 + 重新挂载。</p>
+<p><img src="/images/blogs/csdn-120885453/10.png" alt="在这里插入图片描述"></p>
+<p>STT-RAM的读性能比PCM高很多，因此<strong>STT-RAM的挂载与恢复性能都高于PCM</strong>。另外，从上图可以看出，NOVA在116ms内恢复了50GB的负载，恢复带宽<strong>高于400GB&#x2F;s</strong>。</p>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><p>NVM带来的挑战主要是<strong>性能保证</strong>与<strong>强一致性保证</strong>。</p>
+<p>NOVA采用Per-inode Log、CoW、Lightweight Journal等机制来保证<strong>强一致性</strong>。</p>
+<p>针对<strong>NVM的特点</strong>，NOVA做了如下设计：</p>
+<ul>
+<li><strong>随机访问快</strong>。针对这一点，设计了Linked Log，而不是为Log分配一大段连续空间；</li>
+<li><strong>与DRAM速度接近</strong>。针对这一点，NOVA采用<strong>DAX访问</strong>模式；</li>
+<li><strong>8B原子更新</strong>。Lightweight Journal和Log的commit机制，GC的更新机制都是<strong>借助8B原子更新</strong>。</li>
+<li><strong>并行访问。</strong>Per-Inode Log结构，Per-CPU Free List、Inode Table、Journal结构，都是利用了NVM的<strong>并行访问特性</strong>来最大化NOVA的系统性能；</li>
+</ul>
+<p>那么，NOVA到底优于PMFS在何处？为什么NOVA在保证了Data的原子性的同时（利用COW），却还能在写入性能上比PMFS的性能更好？<strong>也许是因为测试工作负载的线程数为50</strong>，而NOVA的设计很好地利用了并发性，因此在写入负载较大的环境下，NOVA性能远高于<strong>PMFS</strong>。</p>
+<p><strong>这或许在告诉我们一个事实</strong>：现如今，由于各种硬件性能的上升，使得文件系统的部分结构、策略设计对其性能影响已经不是那么显著，而去设计一个支持高并发的文件系统，这或许是突破瓶颈的关键。FAST 21有一篇KucoFS，这个文件系统暴打NOVA和其他文件系统，因为它进一步<strong>开拓了文件系统并行化的能力</strong>。KucoFS我们将在后面去讲到。</p>
+<h3 id="Features"><a href="#Features" class="headerlink" title="Features"></a>Features</h3><ul>
+<li>Per-Inode Log.</li>
+<li>Small log. Log one-inode metadata changes.</li>
+<li>Linked log. The log pages are linked by link list.</li>
+<li>Lightweight Journal. Journal for multiple inode changes.</li>
+<li>Atomic commit by update log tail.</li>
+<li>Per-CPU free-list, maximum concurrency.</li>
+<li>Fast GC and Thorough GC.</li>
+<li>Use Radix Tree to Manage file and dentries.</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/nova-upper/" rel="tag">NOVA</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/NVDIMM/" rel="tag">NVDIMM</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/" rel="tag">文件系统</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/10/25/csdn-120961340/">← 关于container_of的理解</a>
+        <a rel="next" href="/2021/10/18/csdn-120821061/">计算机系统-论文悦读之旅（开篇） →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

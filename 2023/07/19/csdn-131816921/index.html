@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>CentOS 8 GLIBC升级失败系统崩溃抢修实战 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/07/19/csdn-131816921/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="CentOS 8 GLIBC升级失败系统崩溃抢修实战 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/07/19/csdn-131816921/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>CentOS 8 GLIBC升级失败系统崩溃抢修实战</h1>
+      <div class="post-meta">
+        <time datetime="2023-07-19T21:19:27.000Z">2023-07-19</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-131816921" data-base="6844">6,844</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>服务器为CentOS 8，支持glibc版本为2.28，但编译一个工具的glibc需求版本为2.34，于是非常脑残地参考<a target="_blank" rel="noopener" href="https://tutorials.tinkink.net/en/linux/how-to-update-glibc.html">这篇</a>Tutorial开始升级之旅：下载glibc-2.34，并<code>configure</code>到了系统目录，然后将源码<code>make &amp;&amp; make install</code>，然后……</p>
+</blockquote>
+<h3 id="1-恐怖的问题"><a href="#1-恐怖的问题" class="headerlink" title="1. 恐怖的问题"></a>1. 恐怖的问题</h3><p>几乎所有命令都执行不了了，报类似下面的错误：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">symbol lookup error: /usr/lib64/libdl.so.2: undefined symbol: dl_vsym, version GLIBC_PRIVATE</span><br></pre></td></tr></table></figure>
+
+<p>结论是：CentOS 8与高版本glibc不兼容，glibc-2.28有的符号（例如：<code>dl_vsym</code>），但glibc-2.34可能没有。但CentOS 8的大多数程序都依赖这些符号，于是炸裂。</p>
+<p>这篇<a target="_blank" rel="noopener" href="https://www.cnblogs.com/wuhengood/p/11275697.html">文章</a>指明还有机会在ssh连接时恢复系统环境。可惜的是，博主脑子一热退出了ssh，此后再也无法访问服务器。</p>
+<h3 id="2-参考解决方案"><a href="#2-参考解决方案" class="headerlink" title="2. 参考解决方案"></a>2. 参考解决方案</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/ASPOBUTME/article/details/117293193">centos6.9中glibc升级失败救援+救援模式挂载硬盘</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/yybk426/article/details/88638440">Centos7手动升级glibc导致系统异常（无法开机）</a></li>
+</ul>
+<p>总的来说基本思路如下：</p>
+<ol>
+<li>拿一个U盘制作原系统（比如我的系统是CentOS 8，就下载CentOS 8 iso）启动盘</li>
+<li>U盘内进入<code>Rescue</code>模式</li>
+<li>在<code>Rescue</code>模式下重装兼容的glibc包</li>
+</ol>
+<p>这里最大的问题在于CentOS镜像太大，下载太费时间。而Debian提供的Live OS小巧易用，并且可以安装rpm包管理器。于是我们采用如下思路抢修：</p>
+<ol>
+<li>制作Debian Live OS</li>
+<li>将原系统挂载到Live OS中</li>
+<li>在Live OS中下载并安装glibc RPM包</li>
+<li>chroot检查是否成功恢复</li>
+</ol>
+<p>接下来具体介绍抢修过程</p>
+<h3 id="3-抢修实战"><a href="#3-抢修实战" class="headerlink" title="3. 抢修实战"></a>3. 抢修实战</h3><h4 id="3-1-准备工作"><a href="#3-1-准备工作" class="headerlink" title="3.1 准备工作"></a>3.1 准备工作</h4><ul>
+<li>制作启动盘（以下为个人制作方法）<ul>
+<li>准备一个空U盘</li>
+<li>下载<a target="_blank" rel="noopener" href="https://github.com/ventoy/Ventoy/releases">ventoy</a></li>
+<li>运行<code>ventoy.exe</code>安装至U盘</li>
+<li>下载<a target="_blank" rel="noopener" href="https://mirrors.tuna.tsinghua.edu.cn/debian-cd/12.0.0-live/amd64/iso-hybrid/">Debian Live OS</a>镜像，下载debian-live-12.0.0-amd64-standard.iso即可，这个镜像最小</li>
+<li>将下载的iso复制到U盘中即可</li>
+</ul>
+</li>
+<li>手机数据线（用于为Live OS联网）</li>
+<li>前往机房</li>
+</ul>
+<h4 id="3-2-抢修流程"><a href="#3-2-抢修流程" class="headerlink" title="3.2 抢修流程"></a>3.2 抢修流程</h4><ol>
+<li><p>服务器强制关机</p>
+</li>
+<li><p>将U盘插入USB口</p>
+</li>
+<li><p>开机，选择从U盘启动。不同机器处理方式不同。例如，Dell R740服务器需要开机时按F11，手动选择从U盘启动。但博主抢修的这台机器是惠普的，似乎自己就识别到了U盘</p>
+</li>
+<li><p>选择Debian Live OS进入</p>
+</li>
+<li><p>进入Live OS后，没有网络。此时手机打开热点，将数据线连接到服务器的USB口上，并从高级选项中选择通过USB共享网络。<br><img src="/images/blogs/csdn-131816921/1.jpg" alt="在这里插入图片描述"></p>
+</li>
+<li><p>此时，服务器上通过ip addr应该能够看到一个多出来的网卡，例如，博主的是enx12c483f98c5a。可以看到该网卡还没有被分配ip地址。<br><img src="/images/blogs/csdn-131816921/2.jpg" alt="在这里插入图片描述"></p>
+</li>
+<li><p>输入<code>sudo dhclient</code>为网卡动态获取ip，<code>ping www.baidu.com</code>测试网络是否连接成功。</p>
+</li>
+<li><p>下载<code>rpm</code>包。直接上清华源找对应的rpm包。这里博主升级前就是glibc-2.28。</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">cd ~</span><br><span class="line">wget https://mirrors.tuna.tsinghua.edu.cn/centos/8-stream/BaseOS/x86_64/os/Packages/glibc-2.28-228.el8.x86_64.rpm</span><br><span class="line">wget https://mirrors.tuna.tsinghua.edu.cn/centos/8-stream/BaseOS/x86_64/os/Packages/glibc-common-2.28-228.el8.x86_64.rpm</span><br><span class="line">wget https://mirrors.tuna.tsinghua.edu.cn/centos/8-stream/BaseOS/x86_64/os/Packages/glibc-langpack-en-2.28-228.el8.x86_64.rpm</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>挂载原系统并安装rpm包：</p>
+<ul>
+<li><p>输入sudo lsblk查看原系统在哪个设备上，CentOS一般来说root为<code>/dev/mapper/cl-root</code>，挂载这个分区即可</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo mount /dev/mapper/cl-root /mnt</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>安装rpm包</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">sudo apt install rpm</span><br><span class="line">sudo rpm -ivh --nodeps --force --root=/mnt glibc-*.rpm</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p><code>sudo chroot /mnt</code>成功即说明glibc抢修成功</p>
+</li>
+<li><p>接下来<code>sudo umount /mnt &amp;&amp; sudo shutdown</code>，等待关机后，拔出U盘。</p>
+</li>
+<li><p>静待重启……………………难过的事情再次发生了，系统卡在了无休止的<code>Permission Denied</code>中（在加载界面按下<code>esc</code>可查看）<br><img src="/images/blogs/csdn-131816921/3.jpg" alt="在这里插入图片描述"></p>
+</li>
+</ol>
+<h4 id="3-3-解决启动后Permission-Denied"><a href="#3-3-解决启动后Permission-Denied" class="headerlink" title="3.3 解决启动后Permission Denied"></a>3.3 解决启动后Permission Denied</h4><h5 id="3-3-1-参考方案"><a href="#3-3-1-参考方案" class="headerlink" title="3.3.1 参考方案"></a>3.3.1 参考方案</h5><ul>
+<li><a target="_blank" rel="noopener" href="https://www.reddit.com/r/linuxquestions/comments/nxhr6n/centos_8_stuck_in_boot_loop_multiple_permission/">Centos 8 stuck in boot loop, multiple permission denieds. Any solution to this?</a></li>
+</ul>
+<h5 id="3-3-2-解决"><a href="#3-3-2-解决" class="headerlink" title="3.3.2 解决"></a>3.3.2 解决</h5><p>根据上述参考，猜测与<code>selinux</code>有关，于是尝试禁用<code>selinux</code>。具体做法是在grub菜单处，按下<code>e</code>修改command line：将<code>enforcing=0</code>加入到command line最后，然后<code>ctrl + x</code>启动系统。终于成功了！猜测是因为安装rpm的时候破坏了<code>selinux</code>的某些配置，例如发现<code>/.autorelabel</code>文件消失了。至于如何恢复<code>selinux</code>就不在本文的讨论范围之内了。博主非常极端地把<code>selinux</code>关掉了😄。</p>
+<h4 id="3-4-解决undefined-reference-to-libc-csu-fini’"><a href="#3-4-解决undefined-reference-to-libc-csu-fini’" class="headerlink" title="3.4 解决undefined reference to `__libc_csu_fini’"></a>3.4 解决undefined reference to `__libc_csu_fini’</h4><blockquote>
+<p>更新于2023&#x2F;8&#x2F;11。恢复后的服务器无法编译，报类似下述错误：<br>&#x2F;usr&#x2F;lib&#x2F;gcc&#x2F;x86_64-redhat-linux&#x2F;8&#x2F;…&#x2F;…&#x2F;…&#x2F;…&#x2F;lib64&#x2F;crt1.o：在函数‘_start’中：<br>(.text+0x16)：对‘__libc_csu_fini’未定义的引用</p>
+</blockquote>
+<p>恢复过程中可能由于<code>--nodeps --force</code> 原因有些依赖包没装好，因此系统起来后需要重装一下：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">sudo yum reinstall glibc</span><br><span class="line">sudo yum reinstall glibc-devel</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-总结"><a href="#4-总结" class="headerlink" title="4. 总结"></a>4. 总结</h3><p>这次抢修经历是非常惊心动魄的，前前后后加起来差不多5、6个小时。多亏了<a target="_blank" rel="noopener" href="https://seekstar.github.io/about">seekstar</a>的帮忙。回过头来，这次抢修最大的教训就是再也不会在服务器环境乱动glibc了。OK，现在可以起飞了🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/centos/" rel="tag">centos</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BF%90%E7%BB%B4/" rel="tag">运维</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2023/08/04/csdn-132110396/">← 编译安装Linux内核实践与踩坑</a>
+        <a rel="next" href="/2023/06/24/csdn-131359786/">论文悦读（5）——NVM文件系统之CtFS（FAST‘22）文件系统 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

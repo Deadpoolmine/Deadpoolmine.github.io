@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>编译静态文件系统测试工具【FIO】并在QEMU中运行 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/02/21/csdn-123042962/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="编译静态文件系统测试工具【FIO】并在QEMU中运行 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/02/21/csdn-123042962/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>编译静态文件系统测试工具【FIO】并在QEMU中运行</h1>
+      <div class="post-meta">
+        <time datetime="2022-02-21T14:37:50.000Z">2022-02-21</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-123042962" data-base="9723">9,723</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>编译静态的文件系统测试工具就可以在QEMU环境中测试自己的文件系统而不必担心机器崩溃啦🤭，关于如何搭建内核开发环境可参考博主的前置文章：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/121194613?spm=1001.2014.3001.5501">用VSCode + QEMU跑起来能够可视化Debug的NOVA文件系统</a>。</p>
+<p>今天介绍的是FIO文件系统测试法宝的静态编译</p>
+</blockquote>
+<h2 id="1-FIO静态编译"><a href="#1-FIO静态编译" class="headerlink" title="1. FIO静态编译"></a>1. FIO静态编译</h2><p>将下面命令中的<code>path</code>替换为你想要的安装路径，用于找寻编译出来的二进制文件。例如，我将其设为我的<code>home/fio-static</code>目录：<code>/home/fio-static</code></p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">git clone https://github.com/axboe/fio.git &amp;&amp; cd fio</span><br><span class="line"></span><br><span class="line">./configure --build-static --prefix=path</span><br><span class="line"></span><br><span class="line">make &amp;&amp; make install</span><br></pre></td></tr></table></figure>
+
+<p>运行完上述命令，安装就成功了。生成的二进制文件位于<code>path/bin</code>，对博主来说就是：<code>/home/fio-static/bin</code>，运行下述命令，验证是否安装成功</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">path/bin/fio -verison</span><br></pre></td></tr></table></figure>
+
+<p>如果安装成功，则显示FIO的版本号。<br>最后，验证其为静态二进制文件：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ldd path/bin/fio</span><br></pre></td></tr></table></figure>
+
+<p>输出应该是类似<strong>该文件为非动态可执行文件</strong>之类的东西，OK，现在把FIO二进制文件移植到<code>initramfs</code>中去即可。</p>
+<h2 id="2-在QEMU中运行可能存在的问题"><a href="#2-在QEMU中运行可能存在的问题" class="headerlink" title="2. 在QEMU中运行可能存在的问题"></a>2. 在QEMU中运行可能存在的问题</h2><p>博主在完成移植后，启动QEMU，运行FIO，报错如下：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[   11.340497] traps: fio[1107] trap invalid opcode ip:401520 sp:7ffd92667930 error:0 in fio[400000+1ff000]</span><br></pre></td></tr></table></figure>
+
+<p>遇到这个问题后，重新配置FIO，加入取消优化的选项。</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">git clone https://github.com/axboe/fio.git &amp;&amp; cd fio</span><br><span class="line"></span><br><span class="line">./configure --build-static --disable-optimizations --prefix=path</span><br><span class="line"></span><br><span class="line">make &amp;&amp; make install</span><br></pre></td></tr></table></figure>
+
+<p>重新拷贝启动QEMU，运行FIO，即可。</p>
+<h2 id="3-问题的排查"><a href="#3-问题的排查" class="headerlink" title="3*. 问题的排查"></a>3*. 问题的排查</h2><p>参考<a target="_blank" rel="noopener" href="https://cloud.tencent.com/developer/article/1356935">[x86][linux]AVX512指令引起的进程crash</a>。</p>
+<p>首先将编译出来的二进制FIO给Dump出来，看看在哪条指令处崩溃了：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">objdump -D /home/fio-static/bin/fio</span><br></pre></td></tr></table></figure>
+
+<p>观察<code>opcode ip:401520</code>，即在<code>401520</code>指令处崩溃，定位：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">0000000000401510 &lt;prio_tree_init&gt;:</span><br><span class="line">  401510:	b8 01 00 00 00       	mov    $0x1,%eax</span><br><span class="line">  401515:	b9 01 00 00 00       	mov    $0x1,%ecx</span><br><span class="line">  40151a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)</span><br><span class="line">  401520:	c4 e2 f9 f7 d1       	shlx   %rax,%rcx,%rdx</span><br><span class="line">  401525:	48 ff ca             	dec    %rdx</span><br><span class="line">  401528:	48 89 14 c5 38 25 8e 	mov    %rdx,0x8e2538(,%rax,8)</span><br><span class="line">  40152f:	00 </span><br><span class="line">  401530:	48 ff c0             	inc    %rax</span><br><span class="line">  401533:	48 83 f8 40          	cmp    $0x40,%rax</span><br><span class="line">  401537:	75 e7                	jne    401520 &lt;prio_tree_init+0x10&gt;</span><br><span class="line">  401539:	48 c7 05 f4 11 4e 00 	movq   $0xffffffffffffffff,0x4e11f4(%rip)        # 8e2738 &lt;index_bits_to_maxindex+0x1f8&gt;</span><br><span class="line">  401540:	ff ff ff ff </span><br><span class="line">  401544:	c3                   	retq   </span><br><span class="line">  401545:	66 2e 0f 1f 84 00 00 	nopw   %cs:0x0(%rax,%rax,1)</span><br><span class="line">  40154c:	00 00 00 </span><br><span class="line">  40154f:	90                   	nop</span><br></pre></td></tr></table></figure>
+
+<p><code>401520</code>处是<code>shlx</code>指令，那么意味着执行指令<code>shlx</code>崩溃了。这段代码应该对应什么呢？打开FIO源码仓库，利用VSCode全局搜索<code>prio_tree_init</code>，找到如下代码：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">static</span> <span class="type">void</span> fio_init <span class="title function_">prio_tree_init</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">	<span class="type">unsigned</span> <span class="type">int</span> i;</span><br><span class="line">	<span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; FIO_ARRAY_SIZE(index_bits_to_maxindex) - <span class="number">1</span>; i++) &#123;</span><br><span class="line">		index_bits_to_maxindex[i] = (<span class="number">1UL</span> &lt;&lt; (i + <span class="number">1</span>)) - <span class="number">1</span>;</span><br><span class="line">	&#125;</span><br><span class="line">	index_bits_to_maxindex[FIO_ARRAY_SIZE(index_bits_to_maxindex) - <span class="number">1</span>] = ~<span class="number">0UL</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>我这一看啊，就个汇编对应的肯定是<strong>移位操作</strong>。QEMU也是用的x86架构，不至于移位操作不支持吧，那肯定是GCC编译时一些优化选项在作怪，于是想到利用<code>--disable-optimizations</code>移除FIO编译时的优化选项，再次观察<code>objdump</code>的<code>prio_tree_init</code>编译结果：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line">000000000040f4e1 &lt;prio_tree_init&gt;:</span><br><span class="line">  40f4e1:	55                   	push   %rbp</span><br><span class="line">  40f4e2:	48 89 e5             	mov    %rsp,%rbp</span><br><span class="line">  40f4e5:	48 83 ec 10          	sub    $0x10,%rsp</span><br><span class="line">  40f4e9:	be 40 00 00 00       	mov    $0x40,%esi</span><br><span class="line">  40f4ee:	bf 08 ba 56 00       	mov    $0x56ba08,%edi</span><br><span class="line">  40f4f3:	b8 00 00 00 00       	mov    $0x0,%eax</span><br><span class="line">  40f4f8:	e8 43 d8 0a 00       	callq  4bcd40 &lt;_IO_printf&gt;</span><br><span class="line">  40f4fd:	c7 45 fc 00 00 00 00 	movl   $0x0,-0x4(%rbp)</span><br><span class="line">  40f504:	eb 3a                	jmp    40f540 &lt;prio_tree_init+0x5f&gt;</span><br><span class="line">  40f506:	8b 45 fc             	mov    -0x4(%rbp),%eax</span><br><span class="line">  40f509:	89 c6                	mov    %eax,%esi</span><br><span class="line">  40f50b:	bf 2b ba 56 00       	mov    $0x56ba2b,%edi</span><br><span class="line">  40f510:	b8 00 00 00 00       	mov    $0x0,%eax</span><br><span class="line">  40f515:	e8 26 d8 0a 00       	callq  4bcd40 &lt;_IO_printf&gt;</span><br><span class="line">  40f51a:	8b 45 fc             	mov    -0x4(%rbp),%eax</span><br><span class="line">  40f51d:	83 c0 01             	add    $0x1,%eax</span><br><span class="line">  40f520:	ba 01 00 00 00       	mov    $0x1,%edx</span><br><span class="line">  40f525:	89 c1                	mov    %eax,%ecx</span><br><span class="line">  40f527:	48 d3 e2             	shl    %cl,%rdx</span><br><span class="line">  40f52a:	48 89 d0             	mov    %rdx,%rax</span><br><span class="line">  40f52d:	48 8d 50 ff          	lea    -0x1(%rax),%rdx</span><br><span class="line">  40f531:	8b 45 fc             	mov    -0x4(%rbp),%eax</span><br><span class="line">  40f534:	48 89 14 c5 c0 09 8e 	mov    %rdx,0x8e09c0(,%rax,8)</span><br><span class="line">  40f53b:	00 </span><br><span class="line">  40f53c:	83 45 fc 01          	addl   $0x1,-0x4(%rbp)</span><br><span class="line">  40f540:	83 7d fc 3e          	cmpl   $0x3e,-0x4(%rbp)</span><br><span class="line">  40f544:	76 c0                	jbe    40f506 &lt;prio_tree_init+0x25&gt;</span><br></pre></td></tr></table></figure>
+
+<p>可以看到，<code>shlx</code>已经不存在了，果然是编译器优化的问题。立马启动QEMU运行FIO，成功了。那么，从现在开始就可以在模拟环境中进行文件系统的FIO测试了。</p>
+<p>OK，起飞🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/debug-upper/" rel="tag">DEBUG</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/file-system/" rel="tag">file system</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/qemu/" rel="tag">qemu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7/" rel="tag">测试工具</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/02/21/csdn-123053811/">← 编译静态文件系统测试工具【Filebench】并在QEMU中运行</a>
+        <a rel="next" href="/2022/02/15/csdn-122949716/">浅谈VAST DATA公司 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

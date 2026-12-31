@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>解决远程SSH连接无法使用code命令快速打开文件夹 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/04/08/csdn-130035032/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="解决远程SSH连接无法使用code命令快速打开文件夹 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/04/08/csdn-130035032/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>解决远程SSH连接无法使用code命令快速打开文件夹</h1>
+      <div class="post-meta">
+        <time datetime="2023-04-08T21:39:38.000Z">2023-04-08</time>
+         · <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-130035032" data-base="3412">3,412</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>服务器不知道除了什么幺蛾子，每次VS-Code更新后都无法使用code命令快速打开文件夹，今天这里详细记录一下解决方法</p>
+</blockquote>
+<h3 id="1-参考"><a href="#1-参考" class="headerlink" title="1. 参考"></a>1. 参考</h3><p>首先奉上参考链接：</p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_42881768/article/details/119635248#:~:text=%E9%97%AE%E9%A2%98%EF%BC%9A%E6%9C%89%E6%97%B6%E5%80%99%E6%88%91%E4%BB%AC%E4%BC%9A%E9%81%87%E5%88%B0%E5%9C%A8Mac%E7%BB%88%E7%AB%AF%E4%BD%BF%E7%94%A8code.%E5%91%BD%E4%BB%A4%E6%89%93%E4%B8%8D%E5%BC%80vs%20code%E7%9A%84%E7%8E%B0%E8%B1%A1%2C%E5%A6%82%E4%B8%8B%EF%BC%9A%20%E8%A7%A3%E5%86%B3%EF%BC%9A%20%E6%89%93%E5%BC%80VSCode%20%E4%BD%BF%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AEcommand%2Bshift%2Bp%20%E8%BE%93%E5%85%A5shell,command%EF%BC%8C%E9%80%89%E6%8B%A9%E5%AE%89%E8%A3%85%20%E2%80%9C%E4%BB%A3%E7%A0%81%E5%B0%86%E9%80%9A%E8%BF%87%20%E2%80%9Cosascript%E2%80%9D%20%E6%8F%90%E7%A4%BA%E9%9C%80%E8%A6%81%E7%AE%A1%E7%90%86%E5%91%98%E6%9D%83%E9%99%90%E6%89%8D%E5%8F%AF%E5%AE%89%E8%A3%85%20shell%20%E5%91%BD%E4%BB%A4%E3%80%82">【解决】Mac终端无法用code .命令打开vscode</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/youyzq/article/details/119423610">VsCode的 code . 失效了？如何解决</a></li>
+</ol>
+<p>很遗憾，这些解决方案都不是在远程SSH环境上的，下面介绍解决方案</p>
+<h3 id="2-解决方案"><a href="#2-解决方案" class="headerlink" title="2. 解决方案"></a>2. 解决方案</h3><ol>
+<li><p>首先查看Vscode版本：左上角Help → About. 重点关注<strong>Commits</strong>，这里是：b7886d7461186a5eac768481578c1d7ca80e2d21<br><img src="/images/blogs/csdn-130035032/1.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>定位远程code位置：<code>~/.vscode-server/bin/b7886d7461186a5eac768481578c1d7ca80e2d21/bin/remote-cli/code</code>，这就是核心；</p>
+</li>
+<li><p>将code位置加入环境变量，可参考<a target="_blank" rel="noopener" href="https://www.cnblogs.com/yaoqingzhuan/p/10889718.html">linux添加环境变量</a>：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">vim ~/.bashrc </span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">文本末尾添加</span></span><br><span class="line">export PATH=&quot;~/.vscode-server/bin/b7886d7461186a5eac768481578c1d7ca80e2d21/bin/remote-cli/code:$PATH&quot;</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">关闭文件后输入下述命令</span></span><br><span class="line">source ~/.bashrc</span><br></pre></td></tr></table></figure></li>
+</ol>
+<p>OK，现在我们就可以起飞了🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/ssh/" rel="tag">ssh</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BF%90%E7%BB%B4/" rel="tag">运维</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2023/05/04/csdn-130494389/">← Review of Digital Image Processing (HITSZ)</a>
+        <a rel="next" href="/2023/02/25/csdn-129220088/">内核调试：一次多线程调试与KASAN检测实例 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

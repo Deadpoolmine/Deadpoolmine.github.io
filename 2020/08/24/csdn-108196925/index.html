@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>计算机组成原理复习（1） · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/08/24/csdn-108196925/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="计算机组成原理复习（1） · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/08/24/csdn-108196925/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>计算机组成原理复习（1）</h1>
+      <div class="post-meta">
+        <time datetime="2020-08-24T14:20:16.000Z">2020-08-24</time>
+         · <a class="category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-108196925" data-base="542">542</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>算法复习完了，博客还没写，来不及了，先搞计组原理吧</p>
+</blockquote>
+<h2 id="1-计算机系统概论"><a href="#1-计算机系统概论" class="headerlink" title="1. 计算机系统概论"></a>1. 计算机系统概论</h2><p>先过一下基本概念吧</p>
+<ul>
+<li>存储元件（存储元、存储基元）：用于存放<strong>一位</strong>二进制信息；</li>
+<li>存储单元：用于存放<strong>多位</strong>二进制信息；</li>
+<li>存储体：<strong>多个存储单元</strong>构成存储体；</li>
+<li>存储字：存储单元中存储的信息；</li>
+<li>存储字长：存储单元中<strong>二进制的位数</strong>；</li>
+<li>机器字长：<strong>CPU一次</strong>能够处理的二进制数据位数；</li>
+<li>指令字长：一条<strong>指令</strong>的长度（例如Mips为8位）；</li>
+</ul>
+<p>再来讲讲重难点：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">*计算机是如何区分存储器里是指令还是数据的？*</span><br><span class="line"></span><br><span class="line">通常来说，完成一条指令会有两个阶段</span><br><span class="line">1. 取值阶段</span><br><span class="line">2. 执行阶段</span><br><span class="line">在取指阶段时，取出的是指令；在执行阶段时，取出的是数据。</span><br><span class="line">计算机就是根据这个阶段不同，从而区分指令与数据的。</span><br><span class="line">当然，准确来讲是控制单元（CU）区分出来的。</span><br></pre></td></tr></table></figure>
+
+<p>最后是易错点（博主错的那种）：</p>
+<ul>
+<li><strong>总线宽度不是</strong>计算机<strong>硬件指标</strong></li>
+<li>运算器的结构及其功能（ACC、MQ、ALU、X）<br><img src="/images/blogs/csdn-108196925/1.png" alt="在这里插入图片描述"><br><strong>该如何记忆各部分的功能呢？</strong><br>首先，明确MQ为<strong>乘商寄存器</strong>。展开来讲<strong>乘数和商寄存器</strong>，因此：<br>1). <strong>加&#x2F;减法</strong>：不可能有MQ，因为不涉及乘法和商，记住ACC作为<strong>被x数</strong>，X作为<strong>x数</strong>即可；<br>2).<strong>乘法</strong>：MQ里放乘数，被乘数放在X里，ACC&#x2F;&#x2F;MQ组成最后的乘积，因此ACC放乘积高位；<br>3). <strong>除法</strong>：MQ里放商，被除数为ACC，除数为X；</li>
+</ul>
+<h2 id="2-系统总线"><a href="#2-系统总线" class="headerlink" title="2. 系统总线"></a>2. 系统总线</h2><p>一样的，复习总线肯定得知道什么是总线，线来看看基本概念：</p>
+<ul>
+<li>系统总线：是<strong>连接</strong>系统内部各个部件的信息传输线，是各个部件共享的传输介质<ul>
+<li>数据总线：<strong>双向</strong>，与机器字长、存储字长有关；</li>
+<li>地址总线：<strong>单项</strong>，与存储地址、I&#x2F;O设备地址有关；</li>
+<li>控制总线：<strong>有出、有入</strong></li>
+</ul>
+</li>
+<li>比特率和波特率：单位都是<strong>bps</strong>，意思为比特每秒（bit per second），波特率是指每秒钟传输数据总位数；比特率是指每秒钟传输有效数据位数；</li>
+<li>总线宽度：通常是指数据总线的根数，用<strong>bit</strong>表示；</li>
+<li>总线带宽：可理解为总线数据<strong>传输速度</strong>；</li>
+</ul>
+<p>重难点1：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">总线判优控制：</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><p>链式查询<br><img src="/images/blogs/csdn-108196925/2.png" alt="在这里插入图片描述"><br>1). <strong>描述</strong>：接口<strong>i</strong>发出BR信号请求控制总线，BG链式查询请求接口，当查询到接口<strong>i</strong>时，BG信号截断，接口<strong>i</strong>发出BS信号以表明总线正忙；<br>2). <strong>优点</strong>：电路简单，易于设备的拓展；<br>3). <strong>缺点</strong>：对电路敏感，优先级低的设备不易获取请求；</p>
+</li>
+<li><p>计数器定时查询<br><img src="/images/blogs/csdn-108196925/3.png" alt="在这里插入图片描述"><br>1). <strong>描述</strong>：计数器循环查找接口，若查询到某接口<strong>i</strong>发起请求，则该接口<strong>i</strong>发起BS信号表明总线正在被占用；<br>2). <strong>优点</strong>：对电路不如链式查询敏感；<br>3). <strong>缺点</strong>：增加了设备地址线，计数部件较为复杂；</p>
+</li>
+<li><p>独立请求<br><img src="/images/blogs/csdn-108196925/4.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+<p>1). <strong>描述</strong>：一对一响应，依靠排队器控制先后；<br>2). <strong>优点</strong>：响应速度快，先后次序控制灵活；<br>3). <strong>缺点</strong>：控制线变多，控制变复杂；</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">总结：</span><br><span class="line">1. 电路敏感程度：</span><br><span class="line">链式查询 &gt; 计数器定时查询</span><br><span class="line">链式查询 &gt; 独立请求</span><br><span class="line"></span><br><span class="line">2. 响应速度：</span><br><span class="line">独立请求 &gt; 计数器定时查询</span><br><span class="line">独立请求 &gt; 链式查询</span><br><span class="line"></span><br><span class="line">3. 电路复杂程度：</span><br><span class="line">独立请求 &gt; 计数器定时查询 &gt; 链式查询</span><br><span class="line"></span><br><span class="line">4. 控制线数量：</span><br><span class="line">1). 链式查询：2根（BR与BG）</span><br><span class="line">2). 计数器定时查询：log n根（2 ^(log n ) = n）</span><br><span class="line">3). 独立请求：2n根（BRi与BGi，共n个）</span><br></pre></td></tr></table></figure>
+
+<hr>
+<p>重难点2：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">总线通信控制：</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><p>同步通信（采用公共时钟，读指令为例）<br><img src="/images/blogs/csdn-108196925/5.png" alt="在这里插入图片描述"><br>在时钟节拍顺序进行：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">T_1</annotation></semantics></math></span>发出指令地址，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">T_2</annotation></semantics></math></span>发出读指令命令，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">T_3</annotation></semantics></math></span>提供数据，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">T_4</annotation></semantics></math></span>复原</p>
+</li>
+<li><p>异步通信（紫色代表主设备，黑色代表从设备）</p>
+<ul>
+<li>不互锁<br><img src="/images/blogs/csdn-108196925/6.png" alt="在这里插入图片描述"><br>主设备发起请求，<strong>不管从设备是否应答请求</strong>，一段时间后，主设备撤销请求；<br><strong>例子</strong>：单机内部通信；</li>
+<li>半互锁<br><img src="/images/blogs/csdn-108196925/7.png" alt="在这里插入图片描述"><br>主设备发起请求，<strong>当且仅当从设备应答请求时</strong>，主设备撤销请求；<br><strong>例子</strong>：多机通信；</li>
+<li>全互锁<br><img src="/images/blogs/csdn-108196925/8.png" alt="在这里插入图片描述"><br>主设备发起请求，<strong>当且仅当从设备应答请求时</strong>，主设备撤销请求，<strong>当且仅当主设备撤销请求时</strong>，从设备撤销请求；<br><strong>例子</strong>：网络通信；</li>
+</ul>
+</li>
+<li><p>半同步通信<br><img src="/images/blogs/csdn-108196925/9.png" alt="在这里插入图片描述"><br>同步与异步控制的结合。说是<strong>同步</strong>，因为按照统一节拍顺序依次执行；说是<strong>异步</strong>，因为插入了等待周期，协调通信双方配合问题；</p>
+</li>
+<li><p>分离式通信<br><strong>每个模块都是主模块</strong>，都采用同步方式进行数据传输；模块间的通信需要向总线发起传输请求；在数据准备阶段，不占用总线；总线利用率提高。</p>
+</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%8D%E4%B9%A0/" rel="tag">复习</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/08/24/csdn-108200563/">← 计算机组成原理复习（2）</a>
+        <a rel="next" href="/2020/08/19/csdn-108110503/">算法设计复习：排序 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

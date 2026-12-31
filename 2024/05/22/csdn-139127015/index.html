@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>DEBUG大典 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2024/05/22/csdn-139127015/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="DEBUG大典 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2024/05/22/csdn-139127015/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>DEBUG大典</h1>
+      <div class="post-meta">
+        <time datetime="2024-05-22T18:53:24.000Z">2024-05-22</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-139127015" data-base="366">366</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>这里受小星星的邀请，更一下目前遇到的所有极为Hard的BUG（Debug 1-2天，最后改一两行代码）以及解决方案，日后遇到类似的可以有所参考。这里面大多是一些非常不合理的结果，遇到这种结果一般来说就是踩内存了。</p>
+</blockquote>
+<ul>
+<li><p>2024-5-22： DEBUG RCU锁的时候，reclaimer (<code>call_rcu</code>)可能在退出Read Critical Section的任何地方<code>call back</code>，这导致一些持有的访问读着读着被<code>free</code>了（KASAN检查不出来），造成的结果是到处各种BUG：soft lockup，access null entry，各种reference count不一致等。结果就是把<code>rcu_read_lock</code>拉大一点，避免访问的内部内存被free。当然，由于代码中有一些可能sleep的地方，将保护的<code>rcu_read_lock</code>换成<code>srcu_read_lock</code>，并将<code>call_rcu</code>换为<code>call_srcu</code>，从而保证在<code>srcu_read_lock</code>的保护域内不会访问到已经被<code>free</code>的内存</p>
+</li>
+<li><p>2023-02-25：基于Spinlock的多线程BUG，也是没有保护好内存，造成非常匪夷所思的结果，不过由于Spinlock是同步的，KASAN成功检测了出来。见<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/129220088?spm=1001.2014.3001.5502">内核调试：一次多线程调试与KASAN检测实例</a>。</p>
+</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/c%E8%AF%AD%E8%A8%80/" rel="tag">c语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2024/05/22/csdn-139131972/">← 论文悦读（8）——Disk文件系统之OptFS（SOSP‘13）文件系统</a>
+        <a rel="next" href="/2024/03/14/csdn-136701468/">VSCode关闭C_Cpp IntelliSeseEngine打开clangd的最佳姿势 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

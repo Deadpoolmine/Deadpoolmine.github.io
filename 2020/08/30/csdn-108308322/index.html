@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>数值分析（5）——求解常微分方程 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/08/30/csdn-108308322/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="数值分析（5）——求解常微分方程 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/08/30/csdn-108308322/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>数值分析（5）——求解常微分方程</h1>
+      <div class="post-meta">
+        <time datetime="2020-08-30T17:11:09.000Z">2020-08-30</time>
+         · <a class="category-link" href="/categories/%E6%95%B0%E5%AD%A6%E8%A7%A3%E6%9E%90/">数学解析</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-108308322" data-base="2053">2,053</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>承接自<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/108306332">数值分析（4）——数值积分</a></p>
+</blockquote>
+<h2 id="问题的定义"><a href="#问题的定义" class="headerlink" title="问题的定义"></a>问题的定义</h2><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">f(x,y)&#x3D;\frac&amp;#123;dy&amp;#125;&amp;#123;dx&amp;#125;,y(a)&#x3D;\eta</annotation></semantics></math></span></p>
+<h2 id="Euler折线法"><a href="#Euler折线法" class="headerlink" title="Euler折线法"></a>Euler折线法</h2><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mi>n</mi><mo>&#x3D;</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>2…</mn></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;&#x3D;y_n+hf(x_n,y_n),n&#x3D;0,1,2…</annotation></semantics></math></span><br><strong>1阶方法</strong></p>
+<h2 id="梯形法"><a href="#梯形法" class="headerlink" title="梯形法"></a>梯形法</h2><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;&#x3D;y_n+\frac&amp;#123;h&amp;#125;&amp;#123;2&amp;#125;[f(x_n,y_n)+f(x_&amp;#123;n+1&amp;#125;,y_&amp;#123;n+1&amp;#125;)]</annotation></semantics></math></span><br><strong>若不能通过化简来改变<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;</annotation></semantics></math></span>的位置，那么一般用如下方法来做：</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msubsup><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;^&amp;#123;(0)&amp;#125;&#x3D;y_n+hf(x_n,y_n)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msubsup><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;^&amp;#123;(k+1)&amp;#125;&#x3D;y_n+\frac&amp;#123;h&amp;#125;&amp;#123;2&amp;#125;[f(x_n,y_n)+f(x_&amp;#123;n+1&amp;#125;,y_&amp;#123;n+1&amp;#125;^&amp;#123;(k)&amp;#125;)]</annotation></semantics></math></span><br><strong>2阶方法</strong></p>
+<h2 id="改进Euler法"><a href="#改进Euler法" class="headerlink" title="改进Euler法"></a>改进Euler法</h2><p>梯形法只<strong>迭代一次</strong>化为Euler法：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msubsup><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;^&amp;#123;(0)&amp;#125;&#x3D;y_n+hf(x_n,y_n)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msubsup><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;&#x3D;y_n+\frac&amp;#123;h&amp;#125;&amp;#123;2&amp;#125;[f(x_n,y_n)+f(x_&amp;#123;n+1&amp;#125;,y_&amp;#123;n+1&amp;#125;^&amp;#123;(0)&amp;#125;)]</annotation></semantics></math></span></p>
+<p><strong>可写为：</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>h</mi><msub><mi>K</mi><mn>1</mn></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>h</mi><msub><mi>K</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;&#x3D;y_n+\frac&amp;#123;1&amp;#125;&amp;#123;2&amp;#125;hK_1+\frac&amp;#123;1&amp;#125;&amp;#123;2&amp;#125;hK_2</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>&#x3D;</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K_1&#x3D;f(x_n,y_n)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mn>2</mn></msub><mo>&#x3D;</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><msub><mi>K</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K_2&#x3D;f(x_n+h,y_n+hK_1)</annotation></semantics></math></span></p>
+<p><strong>2阶方法</strong></p>
+<h2 id="4阶R-K方法"><a href="#4阶R-K方法" class="headerlink" title="4阶R-K方法"></a>4阶R-K方法</h2><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&#x3D;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mo stretchy="false">(</mo><msub><mi>K</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>K</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>K</mi><mn>3</mn></msub><mo>+</mo><msub><mi>K</mi><mn>4</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y_&amp;#123;n+1&amp;#125;&#x3D;y_n+\frac&amp;#123;h&amp;#125;&amp;#123;6&amp;#125;(K_1+2K_2+2K_3+K_4)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>&#x3D;</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K_1&#x3D;f(x_n,y_n)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mn>2</mn></msub><mo>&#x3D;</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi><msub><mi>K</mi><mn>1</mn></msub></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K_2&#x3D;f(x_n+\frac&amp;#123;h&amp;#125;&amp;#123;2&amp;#125;,y_n+\frac&amp;#123;hK_1&amp;#125;&amp;#123;2&amp;#125;)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mn>3</mn></msub><mo>&#x3D;</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi><msub><mi>K</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K_3&#x3D;f(x_n+\frac&amp;#123;h&amp;#125;&amp;#123;2&amp;#125;,y_n+\frac&amp;#123;hK_2&amp;#125;&amp;#123;2&amp;#125;)</annotation></semantics></math></span><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mn>4</mn></msub><mo>&#x3D;</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><msub><mi>K</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K_4&#x3D;f(x_n+h,y_n+hK_3)</annotation></semantics></math></span></p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%8D%E4%B9%A0/" rel="tag">复习</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E5%80%BC%E5%88%86%E6%9E%90/" rel="tag">数值分析</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/09/16/csdn-108619111/">← Android开发——MVVM框架配置</a>
+        <a rel="next" href="/2020/08/30/csdn-108306332/">数值分析（4）——数值积分 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

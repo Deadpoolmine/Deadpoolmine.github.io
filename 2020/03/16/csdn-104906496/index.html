@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>计算机组成原理——汉明码记忆 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/03/16/csdn-104906496/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="计算机组成原理——汉明码记忆 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/03/16/csdn-104906496/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>计算机组成原理——汉明码记忆</h1>
+      <div class="post-meta">
+        <time datetime="2020-03-16T19:57:11.000Z">2020-03-16</time>
+         · <a class="category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-104906496" data-base="2223">2,223</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>做题时候感觉汉明码的检测小组很难记，而本人最不喜欢的就是死记硬背，无意中发现了汉明码的检测位的检测小组与卡诺图似乎是一样的（注意C3，4、5、6、7、12、13、14、15），故在此记录</p>
+</blockquote>
+<h2 id="普遍认知"><a href="#普遍认知" class="headerlink" title="普遍认知"></a>普遍认知</h2><ul>
+<li>C1 检测小组包含1、3、5、7、9……位</li>
+<li>C2 检测小组包含2、3、6、7、10……位</li>
+<li>C3 检测小组包含4、5、6、7、11……位</li>
+<li>C4 检测小组包含8、9、10、11、12……位</li>
+</ul>
+<h2 id="用例子看结论"><a href="#用例子看结论" class="headerlink" title="用例子看结论"></a>用例子看结论</h2><h3 id="求解需要的检测位k"><a href="#求解需要的检测位k" class="headerlink" title="求解需要的检测位k"></a>求解需要的检测位k</h3><p>利用公式2k &gt;&#x3D; n + k + 1求解k即可</p>
+<h3 id="利用卡诺图求解检测小组"><a href="#利用卡诺图求解检测小组" class="headerlink" title="利用卡诺图求解检测小组"></a>利用卡诺图求解检测小组</h3><h4 id="k-x3D-3"><a href="#k-x3D-3" class="headerlink" title="k &#x3D; 3"></a>k &#x3D; 3</h4><table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>01</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>11</td>
+<td>3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>读卡诺图知<br>C1：xx1，检测小组为1、3、5、7<br>C2：x1x，检测小组为2、3、6、7<br>C4：1xx，检测小组为4、5、6、7</p>
+<h4 id="k-x3D-4"><a href="#k-x3D-4" class="headerlink" title="k &#x3D; 4"></a>k &#x3D; 4</h4><table>
+<thead>
+<tr>
+<th></th>
+<th>00</th>
+<th>01</th>
+<th>11</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>0</td>
+<td>4</td>
+<td>12</td>
+<td>8</td>
+</tr>
+<tr>
+<td>01</td>
+<td>1</td>
+<td>5</td>
+<td>13</td>
+<td>9</td>
+</tr>
+<tr>
+<td>11</td>
+<td>3</td>
+<td>7</td>
+<td>15</td>
+<td>11</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2</td>
+<td>6</td>
+<td>14</td>
+<td>10</td>
+</tr>
+</tbody></table>
+<p>读卡诺图知<br>C1：xxx1，检测小组为1、3、5、7、9、11、13、15<br>C2：xx1x，检测小组为2、3、6、7、10、11、14、15<br>C4：x1xx，检测小组为4、5、6、7、12、13、14、15<br>C8：1xxx，检测小组为8、9、10、11</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B1%89%E6%98%8E%E7%A0%81c1c2c4c8%E6%80%8E%E4%B9%88%E8%AE%B0/" rel="tag">汉明码c1c2c4c8怎么记</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/03/17/csdn-104926655/">← 算法导论实践——大数乘法（二进制）</a>
+        <a rel="next" href="/2020/03/16/csdn-104898468/">算法导论实践——归并排序 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>算法导论实践——最长公共子序列 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/03/26/csdn-105117038/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="算法导论实践——最长公共子序列 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/03/26/csdn-105117038/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>算法导论实践——最长公共子序列</h1>
+      <div class="post-meta">
+        <time datetime="2020-03-26T13:54:26.000Z">2020-03-26</time>
+         · <a class="category-link" href="/categories/%E7%AE%97%E6%B3%95%E5%AD%A6%E4%B9%A0/">算法学习</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-105117038" data-base="313">313</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>感觉很Level很高，竟然可用于DNA相似度对比，记录下来，并作为动态规划的学习案例。</p>
+</blockquote>
+<h2 id="理论"><a href="#理论" class="headerlink" title="理论"></a>理论</h2><hr>
+<p>动态规划的范例。</p>
+<ul>
+<li><p>优化子结构<br>设X[i]代表数组X的前i个元素，LCS[i][j]代表X数组的前i个元素和Y数组的前j个元素的最大公共子序列。那么有优化子结构：<br><strong>LCS[i][j] &#x3D; LCS[i-1][j-1] + (X[i] or Y[j]) if X[i] &#x3D;&#x3D; Y[j]</strong><br><strong>LCS[i][j] &#x3D; MAX{LCS[i][j-1], LCS[i-1][j]} if X[i] !&#x3D; Y[j]</strong></p>
+</li>
+<li><p>重叠子问题<br><img src="/images/blogs/csdn-105117038/1.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>代价方程组<br>设C[i,j]代表A的前i个和B的前j个元素的最长公共子序列的长度</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">C[i,j] = 0,if(i==0 or j==0)</span><br><span class="line">C[i,j] = C[i-1,j-1] + 1,if(A[i]==B[j])</span><br><span class="line">C[i,j] = Max(C[i-1,j],C[i,j-1]), if(A[i] != B[j])</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>构造最优解<br>用数组B记录C[i,j]的子结构来自哪一个。最后从后往前查询递归打印即可。值得注意的是，这里当前仅当C[i,j]的子结构来自C[i-1,j-1]时才打印X[i]，因为当且仅当C[i,j]的子结构来自C[i-1,j-1]时，才有X[i] &#x3D;&#x3D; Y[j]，这时X[i]才属于LCS。</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-105117038/2.png" alt="在这里插入图片描述"></p>
+<ul>
+<li>时间复杂度<ul>
+<li><p>代价方程<br>O(m*n)(m为X的长度，n为Y的长度)</p>
+</li>
+<li><p>构造最优解<br>O(m+n)</p>
+</li>
+<li><p>总时间<br>O(m*n)</p>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="实践"><a href="#实践" class="headerlink" title="实践"></a>实践</h2><h3 id="LCS-cs"><a href="#LCS-cs" class="headerlink" title="LCS.cs"></a>LCS.cs</h3><figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> System.Collections.Generic;</span><br><span class="line"><span class="keyword">using</span> System.Text;</span><br><span class="line"></span><br><span class="line"><span class="keyword">namespace</span> <span class="title">DynamicProgramming</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">LongestCommonSequence</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">/* 演算：</span></span><br><span class="line"><span class="comment">         * 设C[i,j]代表A的前i个和B的前j个元素的最长公共子序列的长度</span></span><br><span class="line"><span class="comment">         * </span></span><br><span class="line"><span class="comment">         * C[i,j] = 0,if(i==0 or j==0)</span></span><br><span class="line"><span class="comment">         * C[i,j] = C[i-1,j-1] + 1,if(A[i]==B[j])</span></span><br><span class="line"><span class="comment">         * C[i,j] = Max(C[i-1,j],C[i,j-1]), if(A[i] != B[j])</span></span><br><span class="line"><span class="comment">         * </span></span><br><span class="line"><span class="comment">         */</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span>[,] B; <span class="comment">//用于记录序列,0表示↖，-1表示←，1表示↑</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span>[,] C; <span class="comment">//用于记录A的前i个和B的前j个元素的最长公共子序列的长度</span></span><br><span class="line">        <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">LCS</span>(<span class="params"><span class="built_in">string</span> X, <span class="built_in">string</span> Y</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            B = <span class="keyword">new</span> <span class="built_in">int</span>[X.Length, Y.Length];</span><br><span class="line">            C = <span class="keyword">new</span> <span class="built_in">int</span>[X.Length, Y.Length];</span><br><span class="line">            </span><br><span class="line">            <span class="comment">//行清零</span></span><br><span class="line">            <span class="keyword">for</span>(<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; X.Length; i++)</span><br><span class="line">            &#123;</span><br><span class="line">                C[i, <span class="number">0</span>] = <span class="number">0</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="comment">//列清零</span></span><br><span class="line">            <span class="keyword">for</span> (<span class="built_in">int</span> j = <span class="number">0</span>; j &lt; Y.Length; j++)</span><br><span class="line">            &#123;</span><br><span class="line">                C[<span class="number">0</span>, j] = <span class="number">0</span>;</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">for</span>(<span class="built_in">int</span> i = <span class="number">1</span>; i &lt; X.Length; i++)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">for</span>(<span class="built_in">int</span> j = <span class="number">1</span>; j &lt; Y.Length; j++)</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="keyword">if</span>(X[i] == Y[j])</span><br><span class="line">                    &#123;</span><br><span class="line">                        C[i, j] = C[i - <span class="number">1</span>, j - <span class="number">1</span>] + <span class="number">1</span>;</span><br><span class="line">                        <span class="comment">//子问题的最大长度的子序列来自↖</span></span><br><span class="line">                        B[i, j] = <span class="number">0</span>;</span><br><span class="line">                    &#125;</span><br><span class="line">                    <span class="keyword">else</span></span><br><span class="line">                    &#123;</span><br><span class="line">                        <span class="keyword">if</span> (C[i - <span class="number">1</span>, j] &gt;= C[i, j - <span class="number">1</span>])</span><br><span class="line">                        &#123;</span><br><span class="line">                            C[i, j] = C[i - <span class="number">1</span>, j];</span><br><span class="line">                            <span class="comment">//子问题的最大长度的子序列来自←</span></span><br><span class="line">                            B[i, j] = <span class="number">-1</span>;</span><br><span class="line">                        &#125;</span><br><span class="line">                        <span class="keyword">else</span></span><br><span class="line">                        &#123;</span><br><span class="line">                            C[i, j] = C[i, j - <span class="number">1</span>];</span><br><span class="line">                            <span class="comment">//子问题的最大长度的子序列来自↑</span></span><br><span class="line">                            B[i, j] = <span class="number">1</span>;</span><br><span class="line">                        &#125;</span><br><span class="line">                    &#125;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">PrintLCS</span>(<span class="params"><span class="built_in">string</span> X, <span class="built_in">int</span> i, <span class="built_in">int</span> j</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">if</span>(i == <span class="number">-1</span> || j == <span class="number">-1</span>)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">return</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span></span><br><span class="line">            &#123;</span><br><span class="line">                <span class="comment">//↖</span></span><br><span class="line">                <span class="keyword">if</span>(B[i,j] == <span class="number">0</span>)</span><br><span class="line">                &#123;</span><br><span class="line">                    PrintLCS(X, i - <span class="number">1</span>, j - <span class="number">1</span>);</span><br><span class="line">                    Console.Write(X[i] + <span class="string">&quot; &quot;</span>);</span><br><span class="line">                &#125;</span><br><span class="line">                <span class="keyword">else</span></span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="comment">//←</span></span><br><span class="line">                    <span class="keyword">if</span> (B[i, j] == <span class="number">-1</span>)</span><br><span class="line">                    &#123;</span><br><span class="line">                        PrintLCS(X, i - <span class="number">1</span>, j);</span><br><span class="line">                    &#125;</span><br><span class="line">                    <span class="keyword">else</span></span><br><span class="line">                    &#123;</span><br><span class="line">                        PrintLCS(X, i, j - <span class="number">1</span>);</span><br><span class="line">                    &#125;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Program-cs"><a href="#Program-cs" class="headerlink" title="Program.cs"></a>Program.cs</h3><figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"></span><br><span class="line"><span class="keyword">namespace</span> <span class="title">DynamicProgramming</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>(<span class="params"><span class="built_in">string</span>[] args</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="built_in">string</span> X = <span class="string">&quot;ABCDEFGHIJKLMN&quot;</span>;</span><br><span class="line">            <span class="built_in">string</span> Y = <span class="string">&quot;ABCDEFGHIJKLMNO&quot;</span>;</span><br><span class="line">            LongestCommonSequence.LCS(X, Y);      </span><br><span class="line">            LongestCommonSequence.PrintLCS(X, X.Length - <span class="number">1</span>, Y.Length - <span class="number">1</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" rel="tag">动态规划</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AE%97%E6%B3%95/" rel="tag">算法</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/03/26/csdn-105118524/">← 算法导论实践——矩阵链乘</a>
+        <a rel="next" href="/2020/03/24/csdn-105075719/">Xamarin.Forms学习之路——AudioVisualizer踩坑 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

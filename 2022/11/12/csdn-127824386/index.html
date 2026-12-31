@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Review of AI (HITSZ) 含22年真题回顾 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/11/12/csdn-127824386/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Review of AI (HITSZ) 含22年真题回顾 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/11/12/csdn-127824386/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Review of AI (HITSZ) 含22年真题回顾</h1>
+      <div class="post-meta">
+        <time datetime="2022-11-12T19:45:58.000Z">2022-11-12</time>
+         · <a class="category-link" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-127824386" data-base="2877">2,877</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h3 id="1-Introduction"><a href="#1-Introduction" class="headerlink" title="1. Introduction"></a>1. Introduction</h3><ul>
+<li><p><strong>What is AI</strong></p>
+<p>AI is categorized into four types</p>
+<ul>
+<li>Systems that think like humans</li>
+<li>Systems that think rationally</li>
+<li>Systems that act like humans</li>
+<li>System that act rationally</li>
+</ul>
+<p>The textbook advocates <strong>“acting rationally”</strong>.</p>
+</li>
+<li><p><strong>What is Turing test approach</strong></p>
+<p>A test based on indistinguishability from undeniably intelligent entities and human beings. The computer passes the test if a human interrogator, after posing some written questions, cannot tell whether the written responses come from a person or not.</p>
+</li>
+</ul>
+<h3 id="2-Intelligent-Agents"><a href="#2-Intelligent-Agents" class="headerlink" title="2. Intelligent Agents"></a>2. Intelligent Agents</h3><ul>
+<li><p><strong>What is agent</strong></p>
+<p>Anything that can be viewed as <strong>perceiving</strong> its <strong>environment</strong> through <strong>sensors</strong> and acting upon that environment through its actuators to maximize progress towards its <strong>goals</strong>.</p>
+<p><strong>PAGE</strong>: perceiving, environment, sensors, goals</p>
+</li>
+<li><p><strong>What is rational agent</strong></p>
+<p>A rational agent chooses whichever action <strong>maximizes</strong> the expected value of the performance measure given the percept sequence to date and prior environment knowledge.</p>
+</li>
+<li><p><strong>What is four elements of rational agents</strong></p>
+<p><strong>PEAS</strong></p>
+<ul>
+<li>Performance measure</li>
+<li>Prior environment knowledge</li>
+<li>Actions</li>
+<li>Sensors</li>
+</ul>
+</li>
+<li><p><strong>Examples of rational agent and its elements</strong></p>
+<p>Medical diagnosis system</p>
+<ul>
+<li><strong>Performance measure</strong>: Healthy patient, minimize costs, lawsuits.</li>
+<li><strong>Environment</strong>: Patient, hospital, staffs</li>
+<li><strong>Actuators</strong>: Screen display (questions, tests, diagnoses, treatments)</li>
+<li><strong>Sensors</strong>: Keyboard (entry of symptoms, patient’s answer)</li>
+</ul>
+<p>Part-picking robot</p>
+<ul>
+<li><strong>Performance measure</strong>: Percentage of parts in correct bins (工具抽屉)</li>
+<li><strong>Environment</strong>: Conveyor belt with parts, bins</li>
+<li><strong>Actuators</strong>: Jointed arm and hand</li>
+<li><strong>Sensors</strong>: Camera, joint angle sensors</li>
+</ul>
+<p>Interactive English tutor</p>
+<ul>
+<li><strong>Performance measure</strong>: Maximize student’s score on test</li>
+<li><strong>Environment</strong>: Set of students</li>
+<li><strong>Actuators</strong>: Screen display (exercises, suggestions, corrections)</li>
+<li><strong>Sensors</strong>: Keyboard</li>
+</ul>
+</li>
+<li><p><strong>Agent structure</strong></p>
+<p>agent &#x3D; architecture + program</p>
+</li>
+<li><p><strong>Agent program components</strong></p>
+<p>Atomic, Factored and Structured.</p>
+<p>Explanation:</p>
+<ul>
+<li><p>Atomic: An atomic representation is one in which each state is treated as a black box.</p>
+<blockquote>
+<p>Example:</p>
+<p>atomicState &#x3D;&#x3D; goal: Y&#x2F;N</p>
+<p>Explanation:</p>
+<p>Y&#x2F;N is the only question we can ask to a black box</p>
+</blockquote>
+</li>
+<li><p>Factored: A factored representation is one in which the states are defined by set of features.</p>
+<blockquote>
+<p>Example:</p>
+<p>factoredState{18} &#x3D;&#x3D; goal{42}: N &#x2F;&#x2F; Is goal reached?<br>diff( goal{42}, factoredState{18}) &#x3D; 24 &#x2F;&#x2F; How much is difference?<br>&#x2F;&#x2F; some other questions.</p>
+<p>Explanation:</p>
+<p>The simplest factored state must have at least one feature (of some type), that gives us ability to ask more questions. Normally it defines quantitative difference between states. The example has one feature of integer type.</p>
+</blockquote>
+</li>
+<li><p>Structured: A structured representation is one in which the states are expressed in form of objects and relations between them. Such knowledge about relations called facts.</p>
+<blockquote>
+<p>Example:</p>
+<p>11grade@schoolA{John(Math&#x3D;A-), Marry(Music&#x3D;A+), Job1(doMath)…} &#x3D;&#x3D; goal{50% ready for jobs}</p>
+<p>Explanation:</p>
+<p>The key here - structured representation, allows higher level of formal logical reasoning at the search.</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><p><strong>Agent types</strong></p>
+<ul>
+<li><strong>Rationality</strong>: A property of agents that choose actions that <strong>maximize their expected utility, given the percepts to date</strong>.</li>
+<li><strong>Autonomy</strong>: A property of agents whose behavior is determined <strong>by their own experience</strong> rather than solely by their initial programming.</li>
+<li><strong>Reflex agent</strong>: an agent whose action depends only <strong>on the current percept</strong>.</li>
+<li><strong>Model-based agent</strong>: an agent whose action is derived directly from <strong>an internal model</strong> of the current world state that is updated over time.</li>
+<li><strong>Goal-based agent</strong>: an agent that selects actions that it believes will <strong>achieve explicitly represented goals</strong>.</li>
+<li><strong>Utility-based agent</strong>: an agent that selects actions that it believes will <strong>maximize the expected utility of the outcome state</strong>.</li>
+<li><strong>Learning agent</strong>: an agent whose behavior <strong>improves over time</strong> based on its experience.</li>
+</ul>
+</li>
+</ul>
+<h3 id="3-Problem-Define-and-Uniformed-Searching"><a href="#3-Problem-Define-and-Uniformed-Searching" class="headerlink" title="3. Problem Define and Uniformed Searching"></a>3. Problem Define and Uniformed Searching</h3><h4 id="3-1-Problem-Define"><a href="#3-1-Problem-Define" class="headerlink" title="3.1 Problem Define"></a>3.1 Problem Define</h4><ul>
+<li><p><strong>How to define a problem (5 items)</strong></p>
+<ul>
+<li><strong>State description</strong>: define the state of the given problem</li>
+<li><strong>Initial State</strong>: the agent starts in.</li>
+<li><strong>Actions&#x2F;Successor functions</strong>: a description of the possible actions available to the agent.</li>
+<li><strong>Goal test</strong>: determines if a given state is a goal state.</li>
+<li><strong>Path cost</strong>: assigns a numeric cost to each paths (solutions).</li>
+</ul>
+</li>
+<li><p><strong>Evaluation of search strategies</strong></p>
+<blockquote>
+<p>Note that:</p>
+<ol>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span>: maximum branching factor of the search tree</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span>: depth of the least-cost solution</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span>: maximum depth of the state space</li>
+</ol>
+</blockquote>
+<ul>
+<li><strong>Completeness</strong>: does it always find a solution if one exists?</li>
+<li><strong>Time complexity</strong>: how many number of nodes are generated?</li>
+<li><strong>Space complexity</strong>: the maximum number of nodes in memory?</li>
+<li><strong>Optimally</strong>: does it always find a least-cost solution?</li>
+</ul>
+</li>
+</ul>
+<h4 id="3-2-Uniformed-Searching-无信息搜索"><a href="#3-2-Uniformed-Searching-无信息搜索" class="headerlink" title="3.2 Uniformed Searching (无信息搜索)"></a>3.2 Uniformed Searching (无信息搜索)</h4><h5 id="3-2-1-Search-Algorithms"><a href="#3-2-1-Search-Algorithms" class="headerlink" title="3.2.1 Search Algorithms"></a>3.2.1 Search Algorithms</h5><p>The basic framework of uniformed searching is (if it is a graph, then maintain a closed set):</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">search</span>(<span class="params">problem, fringe</span>): -&gt; a solution <span class="keyword">or</span> falure</span><br><span class="line">	fringe.insert(make-node(problem.initial-state))</span><br><span class="line">    <span class="keyword">while</span>:</span><br><span class="line">        <span class="keyword">if</span> fringe <span class="keyword">is</span> empty:</span><br><span class="line">            <span class="keyword">return</span> fauilre</span><br><span class="line">        node = fringe.pop()</span><br><span class="line">        <span class="keyword">if</span> problem.goal-test(node.state):</span><br><span class="line">            <span class="keyword">return</span> node</span><br><span class="line">        fringe.insertall(expand(node,problem))</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">expand</span>(<span class="params">node, problem</span>):</span><br><span class="line">	succesors = []</span><br><span class="line">    <span class="keyword">for</span> action, state <span class="keyword">in</span> Successor-fn(problem, node.state):</span><br><span class="line">        s = make-node(state)</span><br><span class="line">        s.parent = node</span><br><span class="line">        s.action = action</span><br><span class="line">        s.path-cost = node.path-cost + step-cost(node, action, s)</span><br><span class="line">        s.depth = node.depth + <span class="number">1</span></span><br><span class="line">        succesors.append(s)</span><br><span class="line">    <span class="keyword">return</span> successors</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><p><strong>Breadth-first search</strong></p>
+<p>Fringe is a FIFO queue. Nodes are appended at the end of the fringe.</p>
+</li>
+<li><p><strong>Uniform-cost search</strong></p>
+<p>Fringe is a Priority queue.</p>
+</li>
+<li><p><strong>Depth-first search</strong></p>
+<p>Fringe is a FILO stack. Nodes are inserted at the head of the fringe.</p>
+</li>
+<li><p><strong>Depth-limited search</strong></p>
+<p>DFS with depth limit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span>. That is to say, nodes at depth <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span> have no successors.</p>
+</li>
+<li><p><strong>Iterative deepening search</strong></p>
+<p>Run depth-limited search iteratively unless find a solution. Otherwise, dead loop.</p>
+</li>
+</ul>
+<h5 id="3-2-2-Measurements"><a href="#3-2-2-Measurements" class="headerlink" title="3.2.2 Measurements"></a>3.2.2 Measurements</h5><table>
+<thead>
+<tr>
+<th></th>
+<th>BFS</th>
+<th>UCS</th>
+<th>DFS</th>
+<th>DLS</th>
+<th>IDS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Completion</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">Yes^a</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow></msup></mrow><annotation encoding="application/x-tex">Yes^&amp;#123;a,b&amp;#125;</annotation></semantics></math></span></td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Time</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^&amp;#123;d+1&amp;#125;)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mrow><mo stretchy="false">⌈</mo><mn>1</mn><mo>+</mo><msup><mi>C</mi><mo>∗</mo></msup><mi mathvariant="normal">&#x2F;</mi><mi>ϵ</mi><mo stretchy="false">⌉</mo></mrow></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^&amp;#123;\lceil 1+C^*&#x2F;\epsilon \rceil&amp;#125;)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mi>m</mi></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^m)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mi>l</mi></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^l)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^d)</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td>Space</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^&amp;#123;d+1&amp;#125;)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mrow><mo stretchy="false">⌈</mo><mn>1</mn><mo>+</mo><msup><mi>C</mi><mo>∗</mo></msup><mi mathvariant="normal">&#x2F;</mi><mi>ϵ</mi><mo stretchy="false">⌉</mo></mrow></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^&amp;#123;\lceil 1+C^*&#x2F;\epsilon \rceil&amp;#125;)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>b</mi><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(bm)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>b</mi><mi>l</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(bl)</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>b</mi><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(bd)</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td>Optimal</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mi>c</mi></msup></mrow><annotation encoding="application/x-tex">Yes^c</annotation></semantics></math></span></td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mi>c</mi></msup></mrow><annotation encoding="application/x-tex">Yes^c</annotation></semantics></math></span></td>
+</tr>
+</tbody></table>
+<p>NOTE:</p>
+<ul>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">Yes^a</annotation></semantics></math></span>: Completion if branch is finite.</p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">Yes^b</annotation></semantics></math></span>: Completion if step costs are non-negative (i.e., no-circle).</p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>e</mi><msup><mi>s</mi><mi>c</mi></msup></mrow><annotation encoding="application/x-tex">Yes^c</annotation></semantics></math></span>: Optimal if step costs are the identical.</p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span>: maximum branching factor of the search tree</p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span>: depth of the least-cost solution</p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span>: maximum depth of the state space</p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span>: depth limit</p>
+</li>
+</ul>
+<h3 id="4-Informed-Search"><a href="#4-Informed-Search" class="headerlink" title="4. Informed Search"></a>4. Informed Search</h3><h4 id="4-1-Basic-concepts"><a href="#4-1-Basic-concepts" class="headerlink" title="4.1 Basic concepts"></a>4.1 Basic concepts</h4><ul>
+<li><p><strong>Heuristic function</strong>: denoted as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></span>, which means the estimated cost of the cheapest path from node <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> to a goal node.</p>
+</li>
+<li><p><strong>Greedy best-first</strong>: Greedy best-first search tries to <strong>expand the node that is closest to the goal</strong>, on the grounds that this is likely to lead to a solution quickly. Thus, it evaluates nodes by using <strong>just the heuristic function</strong>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n)&#x3D;h(n)</annotation></semantics></math></span></p>
+<ul>
+<li><strong>Complete</strong>: No. But can be complete in finite state space with repeated-state checking.</li>
+<li><strong>Time</strong>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mi>m</mi></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^m)</annotation></semantics></math></span></li>
+<li><strong>Space</strong>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>b</mi><mi>m</mi></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(b^m)</annotation></semantics></math></span></li>
+<li><strong>Optimal</strong>: No</li>
+</ul>
+</li>
+<li><p><strong>Evaluation function</strong>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n) &#x3D; g(n) +h(n)</annotation></semantics></math></span>. Where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">g(n)</annotation></semantics></math></span> is the so-far cost to reach <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></span> is the estimated cost from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> to the goal.</p>
+</li>
+<li><p><strong>Admissible</strong>: A heuristic <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></span> is admissible if for every node <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≤</mo><msup><mi>h</mi><mo>∗</mo></msup><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)\le h^*(n)</annotation></semantics></math></span>, where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mo>∗</mo></msup><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h^*(n)</annotation></semantics></math></span> is the <strong>true cost</strong> to reach the goal state from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span>.</p>
+</li>
+<li><p><strong>Consistency</strong>: A heuristic is consistent if for every node <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, every successor <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">n&amp;#x27;</annotation></semantics></math></span>, generated by any action <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span>, we have<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>c</mi><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mi>a</mi><mo separator="true">,</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)\le c(n,a,n&amp;#x27;) + h(n&amp;#x27;)</annotation></semantics></math></span><br>Thus,<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>g</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>+</mo><mi>c</mi><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mi>a</mi><mo separator="true">,</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>≥</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≥</mo><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n&amp;#x27;)&#x3D;g(n&amp;#x27;)+h(n&amp;#x27;)&#x3D;g(n)+c(n,a,n&amp;#x27;)+h(n&amp;#x27;)\ge g(n)+h(n)\ge f(n)</annotation></semantics></math></span></p>
+</li>
+<li><p><strong>If a heuristic function is consistency then it is admissible</strong></p>
+<p>Proof by induction.</p>
+</li>
+<li><p><strong>Dominance (占优问题)</strong>: If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≥</mo><msub><mi>h</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_2(n)\ge h_1(n)</annotation></semantics></math></span> for all <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> (Assume <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_2(x)</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_1(x)</annotation></semantics></math></span> are both admissible). Then <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">h_2</annotation></semantics></math></span> dominates <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">h_1</annotation></semantics></math></span>, and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">h_2</annotation></semantics></math></span> is better for search.</p>
+</li>
+</ul>
+<h4 id="4-2-A-search"><a href="#4-2-A-search" class="headerlink" title="4.2 A* search"></a>4.2 A* search</h4><ul>
+<li>A* used in <strong>tree search</strong> is optimal if <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></span> is <strong>admissible</strong>.</li>
+<li>A* used in <strong>graph search</strong> is optimal if <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></span> is <strong>consistent</strong>.</li>
+<li>Complete: Yes (unless there are infinitely many nodes with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>≤</mo><mi>f</mi><mo stretchy="false">(</mo><mi>G</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f\le f(G)</annotation></semantics></math></span>)</li>
+<li>Time: Exponential</li>
+<li>Space: Keeps all nodes in memory<ul>
+<li>A* expands all nodes with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&lt;</mo><msup><mi>C</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">f(n)&lt;C^*</annotation></semantics></math></span></li>
+<li>A* expands some nodes with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><msup><mi>C</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">f(n)&#x3D;C^*</annotation></semantics></math></span></li>
+<li>A* expands no nodes with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&gt;</mo><msup><mi>C</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">f(n) &gt; C^*</annotation></semantics></math></span></li>
+</ul>
+</li>
+</ul>
+<h4 id="4-3-Local-Search-Algorithms"><a href="#4-3-Local-Search-Algorithms" class="headerlink" title="4.3 Local Search Algorithms"></a>4.3 Local Search Algorithms</h4><ul>
+<li><p><strong>Hill-climbing Search</strong></p>
+<ul>
+<li>Steepest-ascent (最陡峭上升法)</li>
+<li>Random-restart</li>
+<li>First-choice</li>
+</ul>
+</li>
+<li><p><strong>Simulated annealing</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">simulated_annealing</span>(<span class="params">problem, schedule</span>)</span><br><span class="line">	current = make-node(problem.initial-state)</span><br><span class="line">    <span class="keyword">for</span> t <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, MAX):</span><br><span class="line">        Temperature = schedule[t]</span><br><span class="line">        <span class="keyword">if</span> T = <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">return</span> current</span><br><span class="line">        successor = randomly choose successor of current</span><br><span class="line">        E = successor.value - current.value</span><br><span class="line">        <span class="keyword">if</span> E &gt; <span class="number">0</span>:</span><br><span class="line">            current = successor</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="keyword">with</span> probablity e ** (E/T), current = successor</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>Local beam search</strong></p>
+<p>Keep <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> states instead of 1; choose top <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> of all their successors. These successors are not the same, as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> searches run in parallel. In a random-restart search, each search process runs independently of the others. <strong>In a local beam search, useful information is passed among the k parallel search threads.</strong></p>
+</li>
+<li><p><strong>Genetic algorithms</strong></p>
+<ul>
+<li>Start with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> randomly generated states.</li>
+<li>Produce the next generation of states by selection, crossover, and mutation.</li>
+</ul>
+</li>
+</ul>
+<h3 id="5-Constrained-Satisfaction-Problem"><a href="#5-Constrained-Satisfaction-Problem" class="headerlink" title="5. Constrained Satisfaction Problem"></a>5. Constrained Satisfaction Problem</h3><h4 id="5-1-Basic-Concepts"><a href="#5-1-Basic-Concepts" class="headerlink" title="5.1 Basic Concepts"></a>5.1 Basic Concepts</h4><ul>
+<li>Definition of CSP<ul>
+<li>State is defined by variables <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i</annotation></semantics></math></span> with values from domain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">D_i</annotation></semantics></math></span>.</li>
+<li>Goal tests is a set of constraints specifying allowable combinations of values for subsets of variables.</li>
+<li>A constraint satisfaction problem (or CSP) is defined by a set of variables, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>X</mi><mn>2</mn></msub><mo separator="true">,</mo><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mo separator="true">,</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">X_1, X_2,. . .,X_n</annotation></semantics></math></span>, and a set of constraints, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>C</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">C_1,…, C_m</annotation></semantics></math></span>,. Each variable <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">Xi</annotation></semantics></math></span> has a domain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">Di</annotation></semantics></math></span> of possible values. Each constraint <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">Ci</annotation></semantics></math></span> involves some subset of the variables and specifies the allowable combinations of values for that subset.</li>
+</ul>
+</li>
+</ul>
+<h4 id="5-2-Four-search-methods-of-CSP"><a href="#5-2-Four-search-methods-of-CSP" class="headerlink" title="5.2 Four search methods of CSP"></a>5.2 Four search methods of CSP</h4><ul>
+<li><strong>Backtracking</strong>: DFS with backtracks.</li>
+<li><strong>MRV</strong>: Choosing the variable with the fewest “legal” values is called the <strong>minimum</strong> <strong>remaining values (MRV)</strong> heuristic.</li>
+<li><strong>Forward Checking&#x2F;Least Constrain</strong><ul>
+<li><strong>Forward Check</strong>: Whenever a variable <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> is assigned, the forward checking process looks at each unassigned variable <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi></mrow><annotation encoding="application/x-tex">Y</annotation></semantics></math></span> that is connected to <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> by a constraint and deletes from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi></mrow><annotation encoding="application/x-tex">Y</annotation></semantics></math></span>’s domain any value that is inconsistent with the value chosen for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span>.</li>
+<li><strong>Least Constraining Value</strong>: The one that rules out the fewest values in the remaining variables.</li>
+</ul>
+</li>
+<li><strong>Arc Consistency Algorithm (AC-3)</strong>: AC-3 puts back on the queue every arc <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(X_k, X_i)</annotation></semantics></math></span> whenever any value is <strong>deleted from</strong> the domain of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i</annotation></semantics></math></span>, even if each value of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">X_k</annotation></semantics></math></span> is consistent with several remaining values of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i</annotation></semantics></math></span>.<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X\rightarrow Y</annotation></semantics></math></span> is consistent iff for every value <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span> of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span>, there is some allowed <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span>.</li>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> loses a value, neighbors of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span>, say, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Y_i</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>→</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">Y_i\rightarrow X</annotation></semantics></math></span>, should be rechecked.</li>
+</ul>
+</li>
+</ul>
+<h3 id="6-Game"><a href="#6-Game" class="headerlink" title="6. Game"></a>6. Game</h3><h4 id="6-1-Game-Types"><a href="#6-1-Game-Types" class="headerlink" title="6.1 Game Types"></a>6.1 Game Types</h4><table>
+<thead>
+<tr>
+<th>Single-player</th>
+<th>Multi-player</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zero-sum</td>
+<td>Non-zero-sum</td>
+</tr>
+<tr>
+<td>Deterministic</td>
+<td>Non-deterministic</td>
+</tr>
+<tr>
+<td>Perfect information</td>
+<td>Imperfect information</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Deterministic</strong></th>
+<th><strong>Chance</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Perfect information</strong></td>
+<td>Chess, checkers(西洋跳棋), go, Othello</td>
+<td>Backgammon西洋双陆棋, monopoly</td>
+</tr>
+<tr>
+<td><strong>Imperfect information</strong></td>
+<td>Stratego, JunQi</td>
+<td>Bridge, poker, scrabble拼字游戏, nuclear war</td>
+</tr>
+</tbody></table>
+<h4 id="6-2-Mini-max-Decision-Algorithm"><a href="#6-2-Mini-max-Decision-Algorithm" class="headerlink" title="6.2 Mini-max Decision Algorithm"></a>6.2 Mini-max Decision Algorithm</h4><h5 id="6-2-1-Strategy"><a href="#6-2-1-Strategy" class="headerlink" title="6.2.1 Strategy"></a>6.2.1 Strategy</h5><ul>
+<li>Optimal strategy for MAX.</li>
+<li>Generate the whole game tree.</li>
+<li>Calculate the value of each terminal state based on the utility function.</li>
+<li>Calculate the utilities of the higher-level nodes starting from the leaf nodes up to the root.</li>
+<li>MAX selects the value with the highest node.</li>
+<li>MAX assumes that MIN in its move will select the node that minimizes the value.</li>
+</ul>
+<p><img src="/images/blogs/csdn-127824386/1.png" alt="在这里插入图片描述"></p>
+<h5 id="6-2-2-Mini-max-algorithm"><a href="#6-2-2-Mini-max-algorithm" class="headerlink" title="6.2.2 Mini-max algorithm"></a>6.2.2 Mini-max algorithm</h5><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">minimax</span>-decision(state):</span><br><span class="line">    v = <span class="built_in">max</span>-value(state)</span><br><span class="line">    <span class="keyword">return</span> the action <span class="keyword">in</span> successors(state) <span class="keyword">with</span> value v</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">max</span>-value(state):</span><br><span class="line">    <span class="keyword">if</span> terminal-test(state):</span><br><span class="line">        <span class="keyword">return</span> utility(state)</span><br><span class="line">    v = MIN</span><br><span class="line">    <span class="comment"># select the maximam value</span></span><br><span class="line">    <span class="keyword">for</span> action, successor <span class="keyword">in</span> successors(state):</span><br><span class="line">        v = <span class="built_in">max</span>(v, <span class="built_in">min</span>-value(successor))</span><br><span class="line">    <span class="keyword">return</span> v</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">min</span>-value(state):</span><br><span class="line">    <span class="keyword">if</span> terminal-test(state):</span><br><span class="line">        <span class="keyword">return</span> utility(state)</span><br><span class="line">    v = MAX</span><br><span class="line">    <span class="keyword">for</span> action, successor <span class="keyword">in</span> successors(state):</span><br><span class="line">        v = <span class="built_in">min</span>(v, <span class="built_in">max</span>-value(successor))</span><br><span class="line">    <span class="keyword">return</span> v</span><br></pre></td></tr></table></figure>
+
+<h4 id="6-3-Alpha-Beta-Pruning"><a href="#6-3-Alpha-Beta-Pruning" class="headerlink" title="6.3 Alpha-Beta Pruning"></a>6.3 Alpha-Beta Pruning</h4><p>Check <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1Bf4y11758/?uid=425631426634793131373538&vd_source=dfbbbb7ee13040276b639022c1b6ea78">Alpha-Beta剪枝算法（人工智能）_哔哩哔哩_bilibili</a></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">alpha</span>-beta-search(state):</span><br><span class="line">    v = <span class="built_in">max</span>-value(state, MIN, MAX)</span><br><span class="line">    <span class="keyword">return</span> the action <span class="keyword">in</span> successors(state) <span class="keyword">with</span> value v</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">max</span>-value(state, alpha, beta):</span><br><span class="line">    <span class="keyword">if</span> terminal-test(state):</span><br><span class="line">        <span class="keyword">return</span> utility(state)</span><br><span class="line">    v = MIN</span><br><span class="line">    <span class="comment"># select the maximam value</span></span><br><span class="line">    <span class="keyword">for</span> action, successor <span class="keyword">in</span> successors(state):</span><br><span class="line">        v = <span class="built_in">max</span>(v, <span class="built_in">min</span>-value(successor, alpha, beta))</span><br><span class="line">        <span class="keyword">if</span> v &gt;= beta:</span><br><span class="line">            <span class="keyword">return</span> v</span><br><span class="line">        alpha = <span class="built_in">max</span>(alpha, v)</span><br><span class="line">    <span class="keyword">return</span> v</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">min</span>-value(state, alpha, beta):</span><br><span class="line">    <span class="keyword">if</span> terminal-test(state):</span><br><span class="line">        <span class="keyword">return</span> utility(state)</span><br><span class="line">    v = MAX</span><br><span class="line">    <span class="keyword">for</span> action, successor <span class="keyword">in</span> successors(state):</span><br><span class="line">        v = <span class="built_in">min</span>(v, <span class="built_in">max</span>-value(successor, alpha, beta))</span><br><span class="line">        <span class="keyword">if</span> v &lt;= alpha:</span><br><span class="line">            <span class="keyword">return</span> v</span><br><span class="line">        beta = <span class="built_in">min</span>(beta, v)</span><br><span class="line">    <span class="keyword">return</span> v</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-Logic-Agents"><a href="#7-Logic-Agents" class="headerlink" title="7. Logic Agents"></a>7. Logic Agents</h3><h4 id="7-1-Basic-Concepts"><a href="#7-1-Basic-Concepts" class="headerlink" title="7.1 Basic Concepts"></a>7.1 Basic Concepts</h4><ul>
+<li><p><strong>Entailment&#x2F;Inference</strong></p>
+<ul>
+<li>Entailment means that one thing follows from another: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>⊨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB \vDash α</annotation></semantics></math></span></li>
+<li>Knowledge base <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">KB</annotation></semantics></math></span> entails sentence <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">α</annotation></semantics></math></span> if and only if <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">α</annotation></semantics></math></span> is true in all worlds where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">KB</annotation></semantics></math></span> is true<ul>
+<li>E.g., the KB containing “the Giants won” and “the Reds won” entails “Either the Giants won or the Reds won”</li>
+<li>E.g., x+y &#x3D; 4 entails 4 &#x3D; x+y</li>
+<li>Entailment is a relationship between sentences (i.e., syntax) that is based on semantics</li>
+</ul>
+</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>K</mi><mi>B</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>M</mi><mo stretchy="false">(</mo><mi>α</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(KB)\subseteq M(\alpha)</annotation></semantics></math></span>, where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>K</mi><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(KB)</annotation></semantics></math></span> denotes the set of models that make <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">KB</annotation></semantics></math></span> true.</li>
+</ul>
+</li>
+<li><p><strong>Completeness&#x2F;Soundness</strong></p>
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><msub><mo>⊢</mo><mi>i</mi></msub><mi>α</mi></mrow><annotation encoding="application/x-tex">KB\vdash_i\alpha</annotation></semantics></math></span> means: sentence <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span> can be derived from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">KB</annotation></semantics></math></span> by procedure <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span>.</li>
+<li><strong>Soundness</strong>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> is sound if whenever <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><msub><mo>⊢</mo><mi>i</mi></msub><mi>α</mi></mrow><annotation encoding="application/x-tex">KB\vdash_i\alpha</annotation></semantics></math></span>, it is also true that <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>⊨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB\vDash\alpha</annotation></semantics></math></span></li>
+<li><strong>Completeness</strong>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> is complete if whenever <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>⊨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB\vDash\alpha</annotation></semantics></math></span>, it is also true that <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><msub><mo>⊢</mo><mi>i</mi></msub><mi>α</mi></mrow><annotation encoding="application/x-tex">KB\vdash_i\alpha</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li><p><strong>Syntax&#x2F;Semantics</strong></p>
+<p><strong>Syntax defines the sentences in the language</strong></p>
+<ul>
+<li>Propositional logic (命题逻辑) is the simplest logic – illustrates basic ideas</li>
+<li>The proposition symbols P1, P2, etc. are sentences<ul>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> is a sentence, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">\neg S</annotation></semantics></math></span> is a sentence (negation)</li>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">S_1</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_2</annotation></semantics></math></span> are sentences, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>∧</mo><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_1 \land S_2</annotation></semantics></math></span> is a sentence (conjunction)</li>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">S_1</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_2</annotation></semantics></math></span> are sentences, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>∨</mo><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_1 \lor S_2</annotation></semantics></math></span> is a sentence (disjunction)</li>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">S_1</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_2</annotation></semantics></math></span> are sentences, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>⇒</mo><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_1 \Rightarrow S_2</annotation></semantics></math></span> is a sentence (implication)</li>
+<li>If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">S_1</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S_2</annotation></semantics></math></span> are sentences, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mn>1</mn><mo>⇔</mo><mi>S</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">S1 \Leftrightarrow S2</annotation></semantics></math></span> is a sentence (biconditional)</li>
+</ul>
+</li>
+</ul>
+<p><strong>Semantics define the “meaning” of sentences: define truth of a sentence in a world</strong></p>
+</li>
+<li><p><strong>Logically equivalent</strong></p>
+<p>Two sentences are logically equivalent iff true in same models. That is to say: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≡</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">α ≡ \beta</annotation></semantics></math></span> iff <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>⊨</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">α\vDash β</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>⊨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">β\vDash α</annotation></semantics></math></span>.</p>
+<p>NOTE:</p>
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>⇒</mo><mi>β</mi><mo>≡</mo><mi mathvariant="normal">¬</mi><mi>α</mi><mo>∨</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha \Rightarrow \beta ≡ \neg\alpha\lor \beta</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li><p><strong>Validity&#x2F;Satisfiability</strong></p>
+<ul>
+<li><p><strong>A sentence is valid if it is true in all models,</strong></p>
+<blockquote>
+<p>e.g., True, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∨</mo><mi mathvariant="normal">¬</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">A\lor \neg A</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⇒</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">A \Rightarrow A</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>∧</mo><mo stretchy="false">(</mo><mi>A</mi><mo>⇒</mo><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>⇒</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">(A \land (A \Rightarrow B)) \Rightarrow B</annotation></semantics></math></span></p>
+</blockquote>
+<p>Validity is connected to inference via the Deduction Theorem:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>⊨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB \vDash \alpha</annotation></semantics></math></span> iff (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>⇒</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB \Rightarrow α</annotation></semantics></math></span>) is valid</p>
+</li>
+<li><p><strong>A sentence is satisfiable if it is true in some model</strong></p>
+<blockquote>
+<p>e.g., <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∨</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\lor B</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span></p>
+</blockquote>
+</li>
+<li><p><strong>A sentence is un-satisfiable if it is true in no models</strong></p>
+<blockquote>
+<p>e.g., <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">A\land \neg A</annotation></semantics></math></span></p>
+</blockquote>
+<p>Satisfiability is connected to inference via the following:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>⊨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB \vDash \alpha</annotation></semantics></math></span> iff (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>α</mi></mrow><annotation encoding="application/x-tex">KB \land \neg α</annotation></semantics></math></span>) is un-satisfiable (i.e., (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi><mo stretchy="false">(</mo><mi>K</mi><mi>B</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>α</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\neg (KB \land \neg α)</annotation></semantics></math></span>) is valid, i.e., (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi><mi>K</mi><mi>B</mi><mo>∨</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">\neg KB\lor \alpha</annotation></semantics></math></span>) is valid, )</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="7-2-Proof-Methods"><a href="#7-2-Proof-Methods" class="headerlink" title="7.2 Proof Methods"></a>7.2 Proof Methods</h4><ul>
+<li><p><strong>Inference rules</strong></p>
+<blockquote>
+<p>NOTE:</p>
+<p>Modus ponens (肯定前件)</p>
+</blockquote>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-127824386/2.png" alt="在这里插入图片描述"><br><img src="/images/blogs/csdn-127824386/3.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p><strong>Resolution</strong></p>
+<ul>
+<li><p><strong>Conjunctive Normal Form (CNF)</strong> (合取范式)</p>
+<blockquote>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>∨</mo><mi>B</mi><mo stretchy="false">)</mo><mo>∧</mo><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>B</mi><mo>∨</mo><mi>C</mi><mo>∨</mo><mi>D</mi><mo>∨</mo><mi mathvariant="normal">¬</mi><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(A\lor B) \land (\neg B\lor C \lor D\lor \neg E)</annotation></semantics></math></span></p>
+</blockquote>
+</li>
+<li><p><strong>Resolution</strong></p>
+<blockquote>
+<p>Before: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>∨</mo><mi>B</mi><mo stretchy="false">)</mo><mo>∧</mo><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>B</mi><mo>∨</mo><mi>C</mi><mo>∨</mo><mi>D</mi><mo>∨</mo><mi mathvariant="normal">¬</mi><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(A\lor B) \land (\neg B\lor C \lor D\lor \neg E)</annotation></semantics></math></span></p>
+<p>After: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∨</mo><mi>C</mi><mo>∨</mo><mi>D</mi><mo>∨</mo><mi mathvariant="normal">¬</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">A \lor C \lor D\lor \neg E</annotation></semantics></math></span></p>
+</blockquote>
+</li>
+<li><p><strong>Conversion to CNF</strong></p>
+</li>
+<li><p><strong>Resolution Algorithm</strong></p>
+<p>Show <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>∧</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">KB\land \alpha</annotation></semantics></math></span> is un-satisfiable.</p>
+</li>
+<li><p><strong>Horn Form</strong>: Conjunction of Horn clauses (clauses with ≤ 1 positive literal)</p>
+</li>
+<li><p><strong>Forward Chaining</strong></p>
+</li>
+<li><p><strong>Backward Chaining</strong></p>
+</li>
+<li><p><strong>Forward Chaining vs. Backward Chaining</strong></p>
+<ul>
+<li>FC is data-driven, automatic, unconscious process</li>
+<li>BC is goal-driven, appropriate for problem-solving</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="8-Inference-in-First-Order-Logic"><a href="#8-Inference-in-First-Order-Logic" class="headerlink" title="8. Inference in First-Order Logic"></a>8. Inference in First-Order Logic</h3><h4 id="8-1-Substitution-and-Unify"><a href="#8-1-Substitution-and-Unify" class="headerlink" title="8.1 Substitution and Unify"></a>8.1 Substitution and Unify</h4><ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>n</mi><mi>i</mi><mi>f</mi><mi>y</mi><mo stretchy="false">(</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo separator="true">,</mo><mi>J</mi><mi>a</mi><mi>n</mi><mi>e</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>&#x3D;</mo><mo stretchy="false">&amp;#123;</mo><mi>x</mi><mi mathvariant="normal">&#x2F;</mi><mi>J</mi><mi>a</mi><mi>n</mi><mi>e</mi><mo stretchy="false">&amp;#125;</mo></mrow><annotation encoding="application/x-tex">Unify(Knows(John,x),Knows(John,Jane))&#x3D;&amp;#123;x&#x2F;Jane&amp;#125;</annotation></semantics></math></span></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>n</mi><mi>i</mi><mi>f</mi><mi>y</mi><mo stretchy="false">(</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>y</mi><mo separator="true">,</mo><mi>B</mi><mi>i</mi><mi>l</mi><mi>l</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>&#x3D;</mo><mo stretchy="false">&amp;#123;</mo><mi>x</mi><mi mathvariant="normal">&#x2F;</mi><mi>B</mi><mi>i</mi><mi>l</mi><mi>l</mi><mo separator="true">,</mo><mi>y</mi><mi mathvariant="normal">&#x2F;</mi><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo stretchy="false">&amp;#125;</mo></mrow><annotation encoding="application/x-tex">Unify(Knows(John,x),Knows(y,Bill))&#x3D;&amp;#123;x&#x2F;Bill,y&#x2F;John&amp;#125;</annotation></semantics></math></span></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>n</mi><mi>i</mi><mi>f</mi><mi>y</mi><mo stretchy="false">(</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>y</mi><mo separator="true">,</mo><mi>M</mi><mi>o</mi><mi>t</mi><mi>h</mi><mi>e</mi><mi>r</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>&#x3D;</mo><mo stretchy="false">&amp;#123;</mo><mi>y</mi><mi mathvariant="normal">&#x2F;</mi><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo separator="true">,</mo><mi>x</mi><mi mathvariant="normal">&#x2F;</mi><mi>M</mi><mi>o</mi><mi>t</mi><mi>h</mi><mi>e</mi><mi>r</mi><mo stretchy="false">(</mo><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">&amp;#125;</mo></mrow><annotation encoding="application/x-tex">Unify(Knows(John,x),Knows(y,Mother(y)))&#x3D;&amp;#123;y&#x2F;John,x&#x2F;Mother(John)&amp;#125;</annotation></semantics></math></span></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>n</mi><mi>i</mi><mi>f</mi><mi>y</mi><mo stretchy="false">(</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>J</mi><mi>o</mi><mi>h</mi><mi>n</mi><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mi>K</mi><mi>n</mi><mi>o</mi><mi>w</mi><mi>s</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>E</mi><mi>l</mi><mi>i</mi><mi>z</mi><mi>a</mi><mi>b</mi><mi>e</mi><mi>t</mi><mi>h</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>&#x3D;</mo><mo stretchy="false">&amp;#123;</mo><mi>f</mi><mi>a</mi><mi>i</mi><mi>l</mi><mo stretchy="false">&amp;#125;</mo></mrow><annotation encoding="application/x-tex">Unify(Knows(John,x),Knows(x,Elizabeth))&#x3D;&amp;#123;fail&amp;#125;</annotation></semantics></math></span></li>
+</ul>
+<h4 id="8-2-Generalized-Modus-Ponens-GMP"><a href="#8-2-Generalized-Modus-Ponens-GMP" class="headerlink" title="8.2 Generalized Modus Ponens (GMP)"></a>8.2 Generalized Modus Ponens (GMP)</h4><ul>
+<li>Definite Clause: Disjunctions of literals of which <strong>exactly one is positive (肯定)</strong><ul>
+<li>A definite clause either is atomic or is an implication <strong>whose antecedent (前项) is a conjunction of positive literals and whose consequent (后项) is a single positive literal</strong>.</li>
+<li>Unlike propositional literals, FOL literals can include variables (<strong>universally quantified</strong>)</li>
+</ul>
+</li>
+<li>Forward Chaining</li>
+<li>Backward Chaining</li>
+</ul>
+<h4 id="8-3-Resolution"><a href="#8-3-Resolution" class="headerlink" title="8.3 Resolution"></a>8.3 Resolution</h4><ul>
+<li>消除蕴含</li>
+<li>将<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi></mrow><annotation encoding="application/x-tex">\neg</annotation></semantics></math></span>内移</li>
+<li>变量标准化（存在量词换名）</li>
+<li>去除存在量词（变量Skolem化）</li>
+<li>去除全称量词</li>
+<li>将<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∧</mo></mrow><annotation encoding="application/x-tex">\land</annotation></semantics></math></span>分配到<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∨</mo></mrow><annotation encoding="application/x-tex">\lor</annotation></semantics></math></span>中</li>
+</ul>
+<h3 id="9-Uncertainty"><a href="#9-Uncertainty" class="headerlink" title="9. Uncertainty"></a>9. Uncertainty</h3><ul>
+<li><strong>Prior (Unconditional) probability</strong> is the degree of belief in the absence of any other information.</li>
+<li><strong>Posterior (Conditional) probability</strong> is the degree of belief, given some evidence.</li>
+<li><strong>Joint probability distribution</strong> for a set of random variables gives the probability of every atomic event on those random variables</li>
+<li><strong>Likelihood probability</strong> is the likelihood of the data under each hypothesis.</li>
+<li><strong>Enumeration</strong></li>
+<li><strong>Independence</strong></li>
+<li><strong>Bayes Rule</strong></li>
+</ul>
+<h3 id="10-Bayesian-networks"><a href="#10-Bayesian-networks" class="headerlink" title="10. Bayesian networks"></a>10. Bayesian networks</h3><ul>
+<li><p><strong>Definition</strong></p>
+<p>A simple, graphical notation for <strong>conditional independence assertions</strong> and hence for compact specification of <strong>full joint distributions</strong></p>
+</li>
+<li><p><strong>Semantics</strong></p>
+<ul>
+<li><p><strong>Numeric semantic</strong>: full joint distribution of Bayesian networks<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo separator="true">,</mo><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mo separator="true">,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>&#x3D;</mo><msubsup><mi mathvariant="normal">Π</mi><mrow><mi>i</mi><mo>&#x3D;</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mi>P</mi><mi>a</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>s</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(x_1,…,x_n)&#x3D;\Pi_&amp;#123;i&#x3D;1&amp;#125;^nP(x_i|Parents(x_i))</annotation></semantics></math></span></p>
+</li>
+<li><p><strong>Topological semantic</strong>: each node is independent of all others given its Markov blanket</p>
+<p>Markov Blanket: Parents + Children + Children’s parents</p>
+</li>
+</ul>
+</li>
+<li><p><strong>Constructing Bayesian Networks</strong></p>
+<p>See if the new variable is independent of given variables.</p>
+</li>
+<li><p><strong>Noisy-OR</strong></p>
+<p>Add a leak node as other unknown causes.</p>
+</li>
+<li><p><strong>Inference tasks</strong></p>
+<ul>
+<li><p><strong>Simple queries</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mi>E</mi><mo>&#x3D;</mo><mi>e</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(X_i|E&#x3D;e)</annotation></semantics></math></span></p>
+</li>
+<li><p><strong>Conjunctive queries</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>X</mi><mi>j</mi></msub><mi mathvariant="normal">∣</mi><mi>E</mi><mo>&#x3D;</mo><mi>e</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi><mi>E</mi><mo>&#x3D;</mo><mi>e</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>j</mi></msub><mi mathvariant="normal">∣</mi><msub><mi>X</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>E</mi><mo>&#x3D;</mo><mi>e</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(X_i,X_j|E&#x3D;e)&#x3D;P(X_i|E&#x3D;e)P(X_j|X_i,E&#x3D;e)</annotation></semantics></math></span></p>
+</li>
+</ul>
+</li>
+<li><p><strong>Exact Inference</strong></p>
+<ul>
+<li><p><strong>Enumeration</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mi mathvariant="normal">∣</mi><mi>j</mi><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>&#x3D;</mo><mi>α</mi><munder><mo>∑</mo><mi>e</mi></munder><munder><mo>∑</mo><mi>a</mi></munder><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo separator="true">,</mo><mi>e</mi><mo separator="true">,</mo><mi>a</mi><mo separator="true">,</mo><mi>j</mi><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>&#x3D;</mo><mi>α</mi><munder><mo>∑</mo><mi>e</mi></munder><munder><mo>∑</mo><mi>a</mi></munder><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>a</mi><mi mathvariant="normal">∣</mi><mi>B</mi><mo separator="true">,</mo><mi>e</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>j</mi><mi mathvariant="normal">∣</mi><mi>a</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>m</mi><mi mathvariant="normal">∣</mi><mi>a</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>&#x3D;</mo><mi>α</mi><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>∗</mo><munder><mo>∑</mo><mi>e</mi></munder><mi>P</mi><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><munder><mo>∑</mo><mi>a</mi></munder><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>a</mi><mi mathvariant="normal">∣</mi><mi>B</mi><mo separator="true">,</mo><mi>e</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>j</mi><mi mathvariant="normal">∣</mi><mi>a</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>P</mi><mo stretchy="false">(</mo><mi>m</mi><mi mathvariant="normal">∣</mi><mi>a</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin&amp;#123;aligned&amp;#125; P(B|j,m) &amp;&#x3D;\alpha\sum_e\sum_aP(B,e,a,j,m)\ &amp;&#x3D;\alpha\sum_e\sum_aP(B)*P(e)*P(a|B,e)*P(j|a)*P(m|a)\ &amp;&#x3D;\alpha P(B)<em>\sum_eP(e)\sum_a</em>P(a|B,e)*P(j|a)*P(m|a) \end&amp;#123;aligned&amp;#125;</annotation></semantics></math></span></p>
+</li>
+<li><p><strong>Variable elimination</strong></p>
+<p><img src="/images/blogs/csdn-127824386/4.png" alt="在这里插入图片描述"><br><img src="/images/blogs/csdn-127824386/5.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+</li>
+<li><p><strong>Approximate Inference</strong></p>
+<ul>
+<li><p><strong>Stochastic simulation</strong></p>
+<ul>
+<li><p>Sampling from an empty network</p>
+</li>
+<li><p>Rejection sampling: Selecting the samples agreeing with given evidence.</p>
+</li>
+<li><p>Likelihood weighting: <strong>Fix evidence variables</strong>, sample only nonevidence variables, and weight each sample by the likelihood it accords the evidence. <strong>Sample from parents</strong>.</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-127824386/6.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p><strong>Markov chain Monte Carlo</strong></p>
+<p><strong>Sampling from Markov Blanket</strong>.</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-127824386/7.png" alt="在这里插入图片描述"></p>
+<h3 id="11-2022年真题回顾"><a href="#11-2022年真题回顾" class="headerlink" title="11. 2022年真题回顾"></a>11. 2022年真题回顾</h3><h4 id="11-1-概念题"><a href="#11-1-概念题" class="headerlink" title="11.1 概念题"></a>11.1 概念题</h4><ul>
+<li>Agent</li>
+<li>Rational Agent</li>
+<li>Goal-based Agent</li>
+<li>Utility-based Agent</li>
+<li>Model-based Agent</li>
+<li>Reflex Agent</li>
+</ul>
+<h4 id="11-2-大题"><a href="#11-2-大题" class="headerlink" title="11.2 大题"></a>11.2 大题</h4><ol>
+<li><p>给三句话，用FOL表述。最后一个是每个爱动物的人都有一个人爱他</p>
+</li>
+<li><p>Game问题，很tricky，P1、P2用的不同效度函数，我的理解是P2让P1的效度少，P1让P2的效度少</p>
+</li>
+<li><p>密码问题<br><img src="/images/blogs/csdn-127824386/8.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>A*，求最短路径</p>
+</li>
+<li><p>贝叶斯网络（性质、概念、没有计算）</p>
+</li>
+<li><p>贝叶斯网络中的拒绝采样与似然采样，看起来很复杂，做起来相对容易。需要熟悉似然采样的流程</p>
+</li>
+</ol>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%8D%E4%B9%A0/" rel="tag">复习</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/11/19/csdn-127939682/">← Review of Matrix Theory （HITSZ） 含22年真题</a>
+        <a rel="next" href="/2022/11/11/csdn-127800849/">Review of Algorithm (HITSZ) 含22年真题回忆 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

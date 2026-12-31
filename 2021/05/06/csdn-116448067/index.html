@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>数据库复习 - PART1 - 数据库基本运用 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/05/06/csdn-116448067/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="数据库复习 - PART1 - 数据库基本运用 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/05/06/csdn-116448067/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>数据库复习 - PART1 - 数据库基本运用</h1>
+      <div class="post-meta">
+        <time datetime="2021-05-06T10:16:13.000Z">2021-05-06</time>
+         · <a class="category-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B3%BB%E7%BB%9F/">数据库系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-116448067" data-base="1709">1,709</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h3 id="0-数据库概述"><a href="#0-数据库概述" class="headerlink" title="0. 数据库概述"></a>0. 数据库概述</h3><h4 id="0-1-数据库系统的组成"><a href="#0-1-数据库系统的组成" class="headerlink" title="0.1 数据库系统的组成"></a>0.1 数据库系统的组成</h4><p>由<strong>数据库（DB） + 数据库管理系统 （DBMS）+ 数据库管理员（DBA） + 数据库应用程序 （DBAP）+ 计算机系统&#x2F;网络基础</strong>构成</p>
+<h4 id="0-2-数据库管理系统"><a href="#0-2-数据库管理系统" class="headerlink" title="0.2 数据库管理系统"></a>0.2 数据库管理系统</h4><ul>
+<li><p>从用户角度</p>
+<p>DBMS就是通过数据库语言让<strong>用户</strong>操作进而提供数据库<strong>定义</strong>（DDL）、数据库<strong>操纵</strong>（DML）和数据库<strong>控制</strong>（DCL）功能的系统，同时提供了一系列程序能够实现对数据库的各种存储和维护（<strong>DBA也是用户的一种</strong>）；</p>
+</li>
+<li><p>从系统角度</p>
+<p>DBMS不仅仅包含了<strong>查询实现</strong>与<strong>查询优化</strong>、<strong>事务处理</strong>、<strong>数据存储</strong>与<strong>索引功能</strong>，还包括了<strong>其他众多功能</strong>；</p>
+</li>
+<li><p>DBMS的功能</p>
+<ul>
+<li>故障恢复</li>
+<li>并发控制</li>
+<li>通信控制</li>
+<li>访问控制</li>
+<li>完整性控制</li>
+<li>……</li>
+</ul>
+</li>
+</ul>
+<h3 id="1-关系模型与关系运算"><a href="#1-关系模型与关系运算" class="headerlink" title="1. 关系模型与关系运算"></a>1. 关系模型与关系运算</h3><h4 id="1-1-概述"><a href="#1-1-概述" class="headerlink" title="1.1 概述"></a>1.1 概述</h4><p>关系 &lt;&#x3D;&gt; Table（表）</p>
+<h4 id="1-2-关系与关系模型"><a href="#1-2-关系与关系模型" class="headerlink" title="1.2 关系与关系模型"></a>1.2 关系与关系模型</h4><ul>
+<li><p>关系的严格定义</p>
+<ol>
+<li>是一组域<strong>D1、D2……Dn</strong>的笛卡尔积的子集；</li>
+<li>或者：笛卡尔积（狭义笛卡尔积，<strong>同一关系域属性</strong>的笛卡尔积）中<strong>具有某一方面意义</strong>的那些元组被称为一个关系；</li>
+</ol>
+</li>
+<li><p>关系模式</p>
+<p>R(A1：D1, A2：D2, …, An：Dn)，其中Ai（Attribute）表示<strong>属性</strong>，Di（Domain）表示属性的<strong>域</strong>，n表示关系的<strong>度或目</strong>；</p>
+<p>其中，域的<strong>基数</strong>为<strong>域集合可取值个数</strong>；关系的<strong>基数</strong>为关系中元组的个数；</p>
+</li>
+<li><p><strong>关系与关系模式的联系</strong></p>
+<p>关系模式是关系的结构，关系是某一时刻的值，可<strong>随时间变化而变化</strong>；</p>
+</li>
+<li><p>重要概念：</p>
+<ul>
+<li><p>候选码（Candidate Key）</p>
+<p>关系中的一个属性组，能够唯一确定一个元组，且<strong>若去掉该属性组中的任一属性，它不再具有这个性质</strong>。在一个关系模式中，可能<strong>有多个候选键</strong>；</p>
+</li>
+<li><p>主键（Primary Key）</p>
+<p>当有多个候选码时，选定其中一个作为<strong>主键</strong>；</p>
+</li>
+<li><p><strong>主属性&#x2F;非主属性</strong>：</p>
+<p><strong>包含在任何一个候选码中的属性</strong>都被称为主属性，否则被称为非主属性；</p>
+</li>
+<li><p>外键（Foreign Key）</p>
+<p><strong>关系R</strong>的一个<strong>属性组</strong>，在关系R中<strong>为非候选码</strong>，但在关系S中为候选码，则该键为R的一个外键；</p>
+<blockquote>
+<p>可以简单理解为，我们有一个基础表User，其他所有表都必须建立在该User存在的基础上才行。例如：我的好友之类的表</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><p>关系完整性</p>
+<ul>
+<li><p><strong>实体完整性：</strong></p>
+<p>主键不应出现空值；</p>
+</li>
+<li><p><strong>参照完整性：</strong></p>
+<p>外键必须满足约束，或者为空；</p>
+</li>
+<li><p><strong>用户自定义完整性：</strong></p>
+<p>用户针对具体的应用环境定义的<strong>完整性约束条件</strong>，例如：年龄必须是[0,200]区间内的整数；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="1-3-关系代数运算"><a href="#1-3-关系代数运算" class="headerlink" title="1.3 关系代数运算"></a>1.3 关系代数运算</h4><ul>
+<li><p>概述</p>
+<p>并、交、差、选择σ、投影Π、笛卡尔积（广义笛卡尔积，<strong>不同关系元组间</strong>笛卡尔积）、连接、<strong>关系除</strong>；</p>
+</li>
+<li><p>并相容性：</p>
+<p>属性<strong>个数相同</strong>，每个<strong>属性对应的域相同</strong>；</p>
+</li>
+<li><p>关系代数运算，：</p>
+<ul>
+<li><p>并：</p>
+<p>并操作后<strong>去重</strong>；</p>
+</li>
+<li><p>差：</p>
+<p>R - S，R中存在，S中不存在的，即，R - R ∩ S，<strong>去重</strong>；</p>
+</li>
+<li><p>交：</p>
+<p>R ∩ S，<strong>去重</strong>；</p>
+</li>
+<li><p>广义笛卡尔积：</p>
+<p>R × S，即关系R的每一个元组和S中的每一个元组组合，若R的<strong>度为r</strong>，S的<strong>度为s</strong>，则</p>
+<p>R × S的<strong>度为r+s</strong>。<strong>注意，广义笛卡尔积的结果不会把关系R与关系S中相同属性列合并，例如R(A,B) × S(A,B)得到的结果是R×S(A,B,A,B)</strong></p>
+</li>
+<li><p>选择：</p>
+<p>σ cond（R），其中，cond可为逻辑运算符连接或者算术运算符连接；</p>
+<blockquote>
+<p>需要着重注意运算符优先级：</p>
+<p>()，算数运算符，单目逻辑运算符（非运算），<strong>逻辑与</strong>，<strong>逻辑或</strong></p>
+</blockquote>
+</li>
+<li><p>投影：</p>
+<p>ΠA（R），A &#x3D; {A1，A2……An}；</p>
+<blockquote>
+<p><strong>需要注意，投影后一定要去重！！！</strong></p>
+</blockquote>
+</li>
+<li><p>除：</p>
+<p>R ÷ S，用于回答**“查询… 全部的…”**问题；</p>
+</li>
+<li><p>θ-Join（θ-连接）：</p>
+<p>R（⋈ A θ B）S ，选取关系R中的属性A与关系S中的属性B之间满足θ条件的元组构成；其实质为：</p>
+<p><strong>σ（A θ B）R×S</strong></p>
+<blockquote>
+<p>注意，θ-连接是基于<strong>广义笛卡尔积</strong>的，因此<strong>不需要合并关系R与关系S中相同的属性列</strong></p>
+</blockquote>
+</li>
+<li><p>更多连接总结：</p>
+<ul>
+<li><p>等值连接（Equal Join）</p>
+<p>即<strong>θ-连接</strong>，其中θ &#x3D; “&#x3D;”；</p>
+</li>
+<li><p>自然连接（Natural Join）</p>
+<p>特殊的等值连接：<strong>σ（A &#x3D; A）R×S</strong>，<strong>A</strong>为关系R和关系S的共有<strong>属性组</strong>，当且仅当A1&#x3D;A1, A2&#x3D;A2, An &#x3D; An才能连接；</p>
+<blockquote>
+<p><strong>需要特别注意，自然连接后，需要在最终结果中去除重复的属性列</strong></p>
+</blockquote>
+</li>
+<li><p>外连接（Outer Join）</p>
+<p><strong>左</strong>外连接：自然连接 + <strong>左侧</strong>表中失配的元组；（保留左边的表）</p>
+<p><strong>右</strong>外连接：自然连接 + <strong>右侧</strong>表中失配的元组；（保留右边的表）</p>
+<p><strong>全</strong>外连接：自然连接 + <strong>两侧</strong>表中失配的元组；（两边表都保留）</p>
+<blockquote>
+<p><strong>其余都被称为内连接：即，θ-连接、等值连接以及自然连接</strong></p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-Sql语句"><a href="#2-Sql语句" class="headerlink" title="2. Sql语句"></a>2. Sql语句</h3><h4 id="2-1-概述"><a href="#2-1-概述" class="headerlink" title="2.1 概述"></a>2.1 概述</h4><ul>
+<li>DML（Database Manipulation Language）, DDL（Database Definition Language）, DCL（Database Control Language）</li>
+</ul>
+<h4 id="2-2-语言"><a href="#2-2-语言" class="headerlink" title="2.2 语言"></a>2.2 语言</h4><h5 id="2-2-1-DDL"><a href="#2-2-1-DDL" class="headerlink" title="2.2.1 DDL"></a>2.2.1 DDL</h5><blockquote>
+<p>修饰符：</p>
+<p><strong>NOT NULL</strong>，属性列值非空；</p>
+<p><strong>UNIQUE</strong>，属性为候选键；</p>
+<p><strong>PRIMARY KEY</strong>，属性为主键</p>
+</blockquote>
+<ul>
+<li><p><strong>Create：创建 Table 或者 创建 Schema</strong></p>
+<p><code>Create Table DEADPOOL(id parimary key, NAME char(12));</code></p>
+</li>
+<li><p><strong>Alter：修改 Table 或者 修改 Schema</strong></p>
+<p><code>Alter Table DEADPOOL DROP COLUMN id;</code></p>
+</li>
+<li><p><strong>Drop：删除 Table 或者 删除Schema</strong></p>
+<p><code>DROP DEADPOOL;</code></p>
+</li>
+<li><p><strong>Exp:在学生表Student(S#,Sname,Ssex,Sage,D#,Sclass)基础上增加 二列Saddr, PID</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">Alter</span> <span class="keyword">TABLE</span> STUDENT</span><br><span class="line"><span class="keyword">ADD</span> Saddr <span class="type">char</span>(<span class="number">40</span>), PID <span class="type">char</span>(<span class="number">18</span>);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>将上例表中PID列的数据类型增加两个字符</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">Alter</span> <span class="keyword">TABLE</span> STUDENT</span><br><span class="line">MODIFY PID <span class="type">char</span>(<span class="number">20</span>);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>删除学生姓名必须取唯一值的约束</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">Alter</span> <span class="keyword">TABLE</span> STUDENt</span><br><span class="line"><span class="keyword">Drop</span> <span class="keyword">Unique</span>(Sname)</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h5 id="2-2-2-DML"><a href="#2-2-2-DML" class="headerlink" title="2.2.2 DML"></a>2.2.2 DML</h5><h6 id="2-2-2-1-DML基本操作集合"><a href="#2-2-2-1-DML基本操作集合" class="headerlink" title="2.2.2.1 DML基本操作集合"></a>2.2.2.1 DML基本操作集合</h6><ul>
+<li><p>Insert</p>
+<p><code>Insert into DEADPOOL(id, name) values (1, &quot;Star&quot;);</code></p>
+</li>
+<li><p>Update</p>
+<p><code>Update DEADPOOL SET id = 2 where name = &quot;Star&quot;</code></p>
+</li>
+<li><p>Delete</p>
+<p><code>delete from DEADPOOL where id = 1</code></p>
+</li>
+<li><p>Select</p>
+<p><code>select * from DEADPOOL where name like %STAR%</code></p>
+</li>
+</ul>
+<h6 id="2-2-2-2-DML查询专题"><a href="#2-2-2-2-DML查询专题" class="headerlink" title="2.2.2.2 DML查询专题"></a>2.2.2.2 DML查询专题</h6><blockquote>
+<p>Select …… From …… Where，SFW语句；</p>
+<p><strong>注意，SELECT后的结果不能保证没有重复</strong></p>
+</blockquote>
+<ul>
+<li><p><strong>Exp:求既学过001号课程, 又学过002号课程的学生的学号？</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#</span><br><span class="line"><span class="keyword">FROM</span> SC <span class="keyword">as</span> SC1, SC <span class="keyword">as</span> SC2</span><br><span class="line"><span class="keyword">WHERE</span> SC1.S# <span class="operator">=</span> SC2.S# <span class="keyword">and</span> SC1.C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> SC2.C# <span class="operator">=</span> &quot;002&quot;;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>空值检查（is null）</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id <span class="keyword">FROM</span> DEADPOOL</span><br><span class="line"><span class="keyword">WHERE</span> name <span class="keyword">is</span> <span class="keyword">not</span> <span class="keyword">null</span>;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>去重操作（DISTINCT）</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#</span><br><span class="line"><span class="keyword">FROM</span> SC</span><br><span class="line"><span class="keyword">WHERE</span> SCORE <span class="operator">&gt;</span> <span class="number">60</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>排序操作（ORDER BY 升序 ASC， 降序DESC）</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> Sage <span class="keyword">ASC</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>模糊查询（LIKE）</strong></p>
+<p>匹配规则：</p>
+<ul>
+<li>**%**：0个或多个</li>
+<li>**_**：1个</li>
+<li><strong>\</strong>：转义字符</li>
+</ul>
+</li>
+<li><p><strong>多表联合查询</strong></p>
+</li>
+<li><p><strong>Exp:求年龄有差异的任意两位同学的姓名</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S1.SName <span class="keyword">as</span> Name1, S2.SName <span class="keyword">as</span> Name2</span><br><span class="line"><span class="keyword">FROM</span> S <span class="keyword">as</span> S1, S <span class="keyword">as</span> S2</span><br><span class="line"><span class="keyword">WHERE</span> S1.Sage <span class="operator">&gt;</span> S2.Sage;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>Exp:求“001”号课成绩比“002”号课成绩高的所有学生的学号</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#</span><br><span class="line"><span class="keyword">FROM</span> SC <span class="keyword">as</span> SC1, SC <span class="keyword">as</span> SC2</span><br><span class="line"><span class="keyword">WHERE</span> SC1.S# <span class="operator">=</span> SC2.S# <span class="keyword">and</span> SC1.C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> SC2.C# <span class="operator">=</span> &quot;002&quot; <span class="keyword">and</span> SC1.Score <span class="operator">&gt;</span> SC2.Score</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>Exp:列出没学过李明老师讲授课程的所有同学的姓名</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> Sname</span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">WHERE</span> S.S# <span class="keyword">not</span> <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> <span class="keyword">DISTINCT</span> S.S#</span><br><span class="line">    <span class="keyword">FROM</span> SC, T, C</span><br><span class="line">    <span class="keyword">WHERE</span> SC.C# <span class="operator">=</span> C.C# <span class="keyword">and</span> C.T# <span class="operator">=</span> T.T# <span class="keyword">and</span> T.Tname <span class="operator">=</span> &quot;李明&quot;</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>并、交、差</strong></p>
+<blockquote>
+<p>UNION, INTERSECT, EXCEPT；</p>
+<p><strong>关键字ALL说明是否保留重复元组</strong>；</p>
+</blockquote>
+<p><strong>Exp: 求学过002号课的同学或学过003号课的同学学号</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S# <span class="keyword">FROM</span> SC <span class="keyword">WHERE</span> C# <span class="operator">=</span> &quot;002&quot;</span><br><span class="line"><span class="keyword">UNION</span></span><br><span class="line"><span class="keyword">SELECT</span> S# <span class="keyword">FROM</span> SC <span class="keyword">WHERE</span> C# <span class="operator">=</span> &quot;003&quot;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>聚集专题</strong></p>
+<ul>
+<li><p>结果计算</p>
+<blockquote>
+<p>COUNT, SUM, AVG, MAX, MIN</p>
+</blockquote>
+<p><strong>Exp:求计算机系教师的工资总额</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="built_in">SUM</span>(Salary)</span><br><span class="line"><span class="keyword">FROM</span> T</span><br><span class="line"><span class="keyword">WHERE</span> T.D# <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> D#</span><br><span class="line">    <span class="keyword">FROM</span> D</span><br><span class="line">    <span class="keyword">WHERE</span> Dname <span class="operator">=</span> &quot;计算机&quot;</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>聚集函数（<strong>注意：聚集函数不可用于WHERE子句</strong>）</p>
+<blockquote>
+<p>分组 <code>GROUP BY</code></p>
+</blockquote>
+<p><strong>Exp:求每一个学生的平均成绩</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#, <span class="built_in">AVG</span>(Score)</span><br><span class="line"><span class="keyword">FROM</span> SC</span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> S#</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>分组过滤：HAVING子句</p>
+</blockquote>
+<p><strong>Exp:求不及格课程超过两门的同学的学号</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#</span><br><span class="line"><span class="keyword">FROM</span> SC</span><br><span class="line"><span class="keyword">WHERE</span> Score <span class="operator">&lt;</span> <span class="number">60</span></span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> S#</span><br><span class="line"><span class="keyword">HAVING</span> <span class="built_in">COUNT</span>(<span class="operator">*</span>) <span class="operator">&gt;</span> <span class="number">2</span>;</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p><strong>子查询专题</strong></p>
+<blockquote>
+<p>[not] IN</p>
+<p>θ - some</p>
+<p>θ - all</p>
+<p>[not] exist</p>
+</blockquote>
+<ul>
+<li><p>相关子查询：内外查询信息<strong>相关</strong>；</p>
+<p><strong>Exp:求学过001号课程的同学的姓名</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> Sname</span><br><span class="line"><span class="keyword">FROM</span> S, SC</span><br><span class="line"><span class="keyword">WHERE</span> SC.S# <span class="operator">=</span> S.S# <span class="keyword">and</span> SC.C# <span class="operator">=</span> &quot;001&quot;</span><br><span class="line"></span><br><span class="line"><span class="keyword">or</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">SELECT</span> Sname</span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">WHERE</span> S.S# <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> S#</span><br><span class="line">    <span class="keyword">FROM</span> SC</span><br><span class="line">    <span class="keyword">WHERE</span> SC.C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> SC.S# <span class="operator">=</span> S.S#</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>非相关查询：内外查询信息<strong>不相关</strong>；</p>
+</li>
+<li><p><strong>Exp:找出001号课成绩不是最高的所有学生的学号</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#</span><br><span class="line"><span class="keyword">FROM</span> SC</span><br><span class="line"><span class="keyword">WHERE</span> C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> Score <span class="operator">&lt;</span> <span class="keyword">some</span>(</span><br><span class="line">	<span class="keyword">SELECT</span> Score</span><br><span class="line">    <span class="keyword">FROM</span> SC</span><br><span class="line">    <span class="keyword">WHERE</span> C# <span class="operator">=</span> &quot;001&quot;</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>Exp:找出张三同学成绩最低的课程号</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> C#</span><br><span class="line"><span class="keyword">FROM</span> S, SC</span><br><span class="line"><span class="keyword">WHERE</span> S.S# <span class="operator">=</span> SC.S# <span class="keyword">and</span> S.SName <span class="operator">=</span> &quot;张三&quot; <span class="keyword">and</span> SC.Score <span class="operator">&lt;=</span> <span class="keyword">all</span>(</span><br><span class="line">	<span class="keyword">SELECT</span> SCORE</span><br><span class="line">	<span class="keyword">FROM</span> S, SC</span><br><span class="line">	<span class="keyword">WHERE</span> S.S# <span class="operator">=</span> SC.S# <span class="keyword">and</span> S.SName <span class="operator">=</span> &quot;张三&quot;</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>NOT exist</strong>例子</p>
+<p><strong>Exp:检索学过001号教师主讲的所有课程的所有同学的姓名</strong></p>
+<blockquote>
+<p><strong>不存在任何</strong>一门001号教师主讲的课<strong>该同学没学过</strong>；</p>
+</blockquote>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> Sname</span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">WHERE</span> <span class="keyword">not</span> <span class="keyword">exists</span> (							<span class="operator">/</span><span class="operator">/</span>不存在</span><br><span class="line">	<span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line">    <span class="keyword">FROM</span> C									<span class="operator">/</span><span class="operator">/</span>有一门<span class="number">001</span>号教师讲的课</span><br><span class="line">    <span class="keyword">WHERE</span> C.T# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> <span class="keyword">not</span> <span class="keyword">exists</span> (		<span class="operator">/</span><span class="operator">/</span>该同学没有学过</span><br><span class="line">    	<span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line">        <span class="keyword">FROM</span> SC</span><br><span class="line">        <span class="keyword">WHERE</span> SC.C# <span class="operator">=</span> C.C# <span class="keyword">and</span> SC.S# <span class="operator">=</span> S.S#</span><br><span class="line">    )</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p><strong>Exp:列出没学过李明老师讲授任何一门课程的所有同学的姓名</strong></p>
+<blockquote>
+<ol>
+<li>NOT 学过李明老师教授任何一门课程的所有同学姓名</li>
+<li>NOT （不存在任何一门李明老师教授的课该同学没学过）</li>
+</ol>
+</blockquote>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> Sname</span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">WHERE</span> S# <span class="keyword">not</span> <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> S#</span><br><span class="line">    <span class="keyword">FROM</span> S</span><br><span class="line">    <span class="keyword">WHERE</span> <span class="keyword">not</span> <span class="keyword">exists</span> (</span><br><span class="line">    	<span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line">        <span class="keyword">FROM</span> C, T</span><br><span class="line">        <span class="keyword">WHERE</span> C.T# <span class="operator">=</span> T.T# <span class="keyword">and</span> T.Tname <span class="operator">=</span> &quot;李明&quot; <span class="keyword">and</span> <span class="keyword">not</span> <span class="keyword">exists</span>(</span><br><span class="line">        	<span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line">            <span class="keyword">FROM</span> SC, T, C</span><br><span class="line">            <span class="keyword">WHERE</span> SC.S# <span class="operator">=</span> S.S# <span class="keyword">and</span> T.T# <span class="operator">=</span> C.C# <span class="keyword">and</span> SC.C# <span class="operator">=</span> C.C# </span><br><span class="line">            	  <span class="keyword">and</span> T.Tname <span class="operator">=</span> &quot;李明&quot;</span><br><span class="line">        )</span><br><span class="line">    )</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>or</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> Sname</span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">WHERE</span> <span class="keyword">not</span> <span class="keyword">exists</span>(					<span class="operator">/</span><span class="operator">/</span>不存在</span><br><span class="line">	<span class="keyword">SELECT</span> <span class="operator">*</span>						<span class="operator">/</span><span class="operator">/</span>学过一门李明教的课</span><br><span class="line">	<span class="keyword">FROM</span> SC, T, C</span><br><span class="line">	<span class="keyword">WHERE</span> SC.S# <span class="operator">=</span> S.S# <span class="keyword">and</span> T.T# <span class="operator">=</span> C.C# <span class="keyword">and</span> SC.C# <span class="operator">=</span> C.C# </span><br><span class="line">		  <span class="keyword">and</span> T.Tname <span class="operator">=</span> &quot;李明&quot;</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p><strong>Exp: 列出至少学过98030101号同学学过所有课程的同学的学号</strong></p>
+<blockquote>
+<p>不存在98030101号同学学过的一门课程，该同学没学过</p>
+</blockquote>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> S#</span><br><span class="line"><span class="keyword">FROM</span> S</span><br><span class="line"><span class="keyword">WHERE</span> <span class="keyword">not</span> <span class="keyword">exists</span>(</span><br><span class="line">	<span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line">    <span class="keyword">FROM</span> SC</span><br><span class="line">    <span class="keyword">WHERE</span> S# <span class="operator">=</span> &quot;98030101&quot; <span class="keyword">and</span> <span class="keyword">not</span> <span class="keyword">exists</span>(</span><br><span class="line">    	<span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line">        <span class="keyword">FROM</span> SC <span class="keyword">as</span> SC1</span><br><span class="line">        <span class="keyword">WHERE</span> SC1.C# <span class="operator">=</span> SC.C# <span class="keyword">and</span> SC.S# <span class="operator">=</span> S.S#</span><br><span class="line">    )</span><br><span class="line">)</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+</ul>
+<h6 id="2-2-2-3-DML更新专题"><a href="#2-2-2-3-DML更新专题" class="headerlink" title="2.2.2.3 DML更新专题"></a>2.2.2.3 DML更新专题</h6><ul>
+<li><p>插入（insert）</p>
+<ul>
+<li><p>插入硬编码</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">insert</span> <span class="keyword">into</span> DEADPOOL <span class="keyword">values</span>(<span class="number">1</span>, &quot;STAR&quot;)</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>插入子查询</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">insert</span> <span class="keyword">into</span> DEADPOOL </span><br><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> </span><br><span class="line"><span class="keyword">FROM</span> DEADPOOL</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p>删除（delete）</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> DEADPOOL <span class="keyword">WHERE</span> id <span class="operator">=</span> <span class="number">1</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p>更新（update）</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">UPDATE</span> DEADPOOL</span><br><span class="line"><span class="keyword">SET</span> name<span class="operator">=</span>&quot;DEADPOOL&quot;</span><br><span class="line"><span class="keyword">WHERE</span> id <span class="operator">&gt;</span> <span class="number">0</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>Exp:删除有四门不及格课程的所有同学</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> S </span><br><span class="line"><span class="keyword">WHERE</span> S.S# <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> S#</span><br><span class="line">    <span class="keyword">FROM</span> SC</span><br><span class="line">    <span class="keyword">WHERE</span> Score <span class="operator">&lt;</span> <span class="number">60</span></span><br><span class="line">    <span class="keyword">GROUP</span> <span class="keyword">BY</span> S#</span><br><span class="line">    <span class="keyword">HAVING</span> <span class="built_in">COUNT</span>(<span class="operator">*</span>) <span class="operator">&gt;=</span> <span class="number">4</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>Exp:将所有计算机系的教师工资上调10%</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">UPDATE</span> T</span><br><span class="line"><span class="keyword">SET</span> T.salary <span class="operator">=</span> T.salary <span class="operator">*</span> <span class="number">1.1</span></span><br><span class="line"><span class="keyword">WHERE</span> D# <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> D#</span><br><span class="line">    <span class="keyword">FROM</span> D</span><br><span class="line">    <span class="keyword">WHERE</span> Dname <span class="operator">=</span> &quot;计算机&quot;</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>当某同学001号课的成绩低于该课程平均成绩时，将该同学该门课成绩提高5%</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">UPDATE</span> SC</span><br><span class="line"><span class="keyword">SET</span> SC.Score <span class="operator">=</span> SC.Score <span class="operator">*</span> <span class="number">1.05</span></span><br><span class="line"><span class="keyword">WHERE</span> SC.C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> Score <span class="operator">&lt;</span> <span class="keyword">some</span>(</span><br><span class="line">	<span class="keyword">SELECT</span> <span class="built_in">Avg</span>(SC.Score)</span><br><span class="line">    <span class="keyword">FROM</span> SC</span><br><span class="line">    <span class="keyword">WHERE</span> SC.C# <span class="operator">=</span> &quot;001&quot; </span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">some</span>代表存在</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>将张三同学001号课的成绩置为其班级该门课的平均成绩</strong></p>
+<blockquote>
+<p>思路为：选课信息拼接，找班级，课程号对应等……</p>
+</blockquote>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">UPDATE</span> SC</span><br><span class="line"><span class="keyword">SET</span> Score <span class="operator">=</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> <span class="built_in">Avg</span>(SC2.Score)</span><br><span class="line">    <span class="keyword">FROM</span> S <span class="keyword">as</span> S1, S <span class="keyword">as</span> S2, SC <span class="keyword">as</span> SC1, SC <span class="keyword">as</span> SC2</span><br><span class="line">    <span class="keyword">WHERE</span> S1.Sclass <span class="operator">=</span> S2.Sclass <span class="keyword">and</span> </span><br><span class="line">    	  S1.S# <span class="operator">=</span> SC1.S# <span class="keyword">and</span> </span><br><span class="line">    	  S2.S# <span class="operator">=</span> SC2.S# <span class="keyword">and</span></span><br><span class="line">    	  SC1.C# <span class="operator">=</span> SC2.C# <span class="keyword">and</span></span><br><span class="line">    	  SC1.C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> S1.Sname <span class="operator">=</span> &quot;张三&quot;          </span><br><span class="line">)</span><br><span class="line"><span class="keyword">WHERE</span> C# <span class="operator">=</span> &quot;001&quot; <span class="keyword">and</span> S# <span class="keyword">in</span> (</span><br><span class="line">	<span class="keyword">SELECT</span> S#</span><br><span class="line">    <span class="keyword">FROM</span> S</span><br><span class="line">    <span class="keyword">WHERE</span> Sname <span class="operator">=</span> &quot;张三&quot;</span><br><span class="line">)</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h4 id="2-3-SQL视图"><a href="#2-3-SQL视图" class="headerlink" title="2.3 SQL视图"></a>2.3 SQL视图</h4><h5 id="2-3-1-基本语法"><a href="#2-3-1-基本语法" class="headerlink" title="2.3.1 基本语法"></a>2.3.1 基本语法</h5><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">create</span> <span class="keyword">view</span> View_PORN <span class="keyword">as</span>(</span><br><span class="line">  <span class="keyword">SELECT</span> <span class="operator">*</span> </span><br><span class="line">  <span class="keyword">FROM</span> PRON</span><br><span class="line">  <span class="keyword">WHERE</span> sexility <span class="operator">&gt;</span> <span class="number">10</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<h5 id="2-3-2-基本性质"><a href="#2-3-2-基本性质" class="headerlink" title="2.3.2 基本性质"></a>2.3.2 基本性质</h5><p>视图更新有时是<strong>不可逆的</strong>，例如：修改<strong>聚集函数产生的View</strong>，<strong>插入无主键视图</strong>等，所有情况如下：</p>
+<ul>
+<li>如果视图的select目标列包含聚集函数，则不能更新;</li>
+<li>如果视图的select子句使用了unique或distinct，则不能更新;</li>
+<li>如果视图中包括了group by子句，则不能更新;</li>
+<li>如果视图中包括经算术表达式计算出来的列，则不能更新;</li>
+<li>如果视图是由单个表的列构成，但并没有包括主键，则不能更新;</li>
+</ul>
+<p>很容易理解 <strong>!</strong></p>
+<p><strong>但并非所有视图都不能更新</strong></p>
+<h3 id="3-数据库完整性与安全性控制"><a href="#3-数据库完整性与安全性控制" class="headerlink" title="3. 数据库完整性与安全性控制"></a>3. 数据库完整性与安全性控制</h3><h4 id="3-1-基本概念"><a href="#3-1-基本概念" class="headerlink" title="3.1 基本概念"></a>3.1 基本概念</h4><ul>
+<li><p>完整性概念</p>
+<ul>
+<li><p>广义完整性：语义完整性、并发控制、安全控制、故障恢复等；</p>
+</li>
+<li><p>狭义完整性：语义完整性；</p>
+</li>
+<li><p>SQL支持约束：</p>
+<ul>
+<li><p>静态约束：</p>
+<p><strong>列完整性：域完整性约束；</strong>（仅针对某列，例如：not null，check等）</p>
+<p><strong>表完整性：关系完整性的约束；</strong>（不同列之间的约束，例如：Primary Key，Foreign Key等）</p>
+</li>
+<li><p>动态约束：</p>
+<p><strong>触发器</strong></p>
+<p><strong>Exp: 设计一个触发器当进行Teacher表更新元组时, 使其工资只能升不能降</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TRIGGER</span> teacher_chgsal </span><br><span class="line">before</span><br><span class="line"><span class="keyword">update</span> <span class="keyword">of</span> salary(Col Name)</span><br><span class="line"><span class="keyword">on</span> Teacher(<span class="keyword">Table</span> Name)</span><br><span class="line"><span class="keyword">Referencing</span> <span class="keyword">new</span> <span class="type">row</span> x, <span class="keyword">old</span> <span class="type">row</span> y		<span class="operator">/</span><span class="operator">/</span>要么是元组，要么是表	</span><br><span class="line"><span class="keyword">for</span> <span class="keyword">each</span> <span class="type">row</span> </span><br><span class="line">	<span class="keyword">when</span>(x.salary <span class="operator">&lt;</span> y.salary)</span><br><span class="line">		<span class="keyword">begin</span></span><br><span class="line">			raise_error();</span><br><span class="line">		<span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>Exp: 假设student(S#, Sname, SumCourse), SumCourse为该同学已学习课程的门数，初始值为0，以后每选修一门都要对其增1 。设计一个触发器完成上述功能</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TRIGGER</span> <span class="keyword">trigger</span></span><br><span class="line">after</span><br><span class="line"><span class="keyword">insert</span> </span><br><span class="line"><span class="keyword">on</span> SC</span><br><span class="line"><span class="keyword">referencing</span> <span class="keyword">new</span> <span class="type">row</span> x</span><br><span class="line"><span class="keyword">for</span> <span class="keyword">each</span> <span class="type">row</span></span><br><span class="line"><span class="keyword">begin</span></span><br><span class="line">	<span class="keyword">UPDATE</span> S</span><br><span class="line">	<span class="keyword">SET</span> SumCourse <span class="operator">=</span> SumCourse <span class="operator">+</span> <span class="number">1</span></span><br><span class="line">	<span class="keyword">WHERE</span> S.S# <span class="operator">=</span>: x.S#;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>Exp: 假设student(S#, Sname, Sage, Ssex, Sclass)中某一学生要变更其主码S# 的值，如使其原来的98030101变更为99030131, 此时sc表中该同学已选课记录的S#也需自动随其改变。设计一个触发器完成上述功能</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TRIGGER</span> <span class="keyword">trigger</span></span><br><span class="line">after</span><br><span class="line"><span class="keyword">UPDATE</span> <span class="keyword">of</span> S#</span><br><span class="line"><span class="keyword">on</span> student</span><br><span class="line"><span class="keyword">referencing</span> <span class="keyword">new</span> <span class="type">row</span> newS, <span class="keyword">old</span> <span class="type">row</span> oldS</span><br><span class="line"><span class="keyword">for</span> <span class="keyword">each</span> <span class="type">row</span></span><br><span class="line"><span class="keyword">begin</span></span><br><span class="line">	<span class="keyword">UPDATE</span> SC</span><br><span class="line">	<span class="keyword">SET</span> SC.S# <span class="operator">=</span>: newS.S#</span><br><span class="line">    <span class="keyword">WHERE</span> SC.S# <span class="operator">=</span>: oldS.S#</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>Exp:假设student(S#, Sname, SumCourse), 当删除某一同学S#时，该同学的所 有选课也都要删除。设计一个触发器完成上述功能</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TRIGGER</span> <span class="keyword">trigger</span></span><br><span class="line">after</span><br><span class="line"><span class="keyword">DELETE</span></span><br><span class="line"><span class="keyword">on</span> student</span><br><span class="line"><span class="keyword">referencing</span> <span class="keyword">old</span> <span class="type">row</span> oldS</span><br><span class="line"><span class="keyword">for</span> <span class="keyword">each</span> <span class="type">row</span></span><br><span class="line"><span class="keyword">begin</span></span><br><span class="line">	<span class="keyword">DELETE</span> SC</span><br><span class="line">    <span class="keyword">WHERE</span> SC.S# <span class="operator">=</span>: oldS.S#</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>Exp:假设Dept(D#, Dname, Dean), 而Dean一定是该系教师Teacher(T#, Tname, D#, Salary)中工资最高的教师。设计一个触发器完成上述功能</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TRIGGER</span> <span class="keyword">trigger</span></span><br><span class="line">before</span><br><span class="line"><span class="keyword">UPDATE</span> <span class="keyword">of</span> Dean</span><br><span class="line"><span class="keyword">on</span> Dept</span><br><span class="line"><span class="keyword">referencing</span> <span class="keyword">new</span> <span class="type">row</span> newD</span><br><span class="line"><span class="keyword">for</span> <span class="keyword">each</span> <span class="type">row</span> <span class="keyword">when</span> (</span><br><span class="line">	newD.Dean <span class="keyword">not</span> <span class="keyword">in</span> (</span><br><span class="line">    	<span class="keyword">SELECT</span> Tname</span><br><span class="line">        <span class="keyword">FROM</span> T</span><br><span class="line">        <span class="keyword">WHERE</span> T.D# <span class="operator">=</span>: newD.D# <span class="keyword">and</span> Salary <span class="operator">&gt;=</span> <span class="keyword">all</span>(</span><br><span class="line">        	<span class="keyword">SELECT</span> Salary</span><br><span class="line">            <span class="keyword">FROM</span> T</span><br><span class="line">            <span class="keyword">WHERE</span> T.D# <span class="operator">=</span>: newD.D#</span><br><span class="line">        )</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line"><span class="keyword">begin</span></span><br><span class="line">	raise_error();</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>安全性控制</p>
+<ul>
+<li><p>数据安全级别</p>
+<p>绝密（Top Secret，<strong>TS</strong>）、机密（Secret，<strong>S</strong>）、可信（Confidential，<strong>C</strong>）以及无分类（Unclassified，<strong>U</strong>）</p>
+</li>
+<li><p>DBMS安全机制</p>
+<ol>
+<li><strong>存取控制</strong>，通过<strong>权限在用户</strong>之间传递，使用户自行管理数据库安全性；</li>
+<li><strong>强制安全机制</strong>，通过<strong>对数据和用户强制分类</strong>，使得不同类别用户能够访问不同类别数据；</li>
+</ol>
+</li>
+<li><p>规则表定义</p>
+<p>AccessRule（<strong>AR</strong>） ::&#x3D; （S，O，t，P）</p>
+<p><strong>S：主体；</strong></p>
+<p><strong>O：访问对象；</strong></p>
+<p><strong>t：访问权利；</strong></p>
+<p><strong>P：谓词；</strong></p>
+</li>
+<li><p>访问权利</p>
+<ol>
+<li>读（SELECT）</li>
+<li>更新（INSERT、UPDATE、DELETE）</li>
+<li>创建（CREATE、ALTER、DROP）</li>
+</ol>
+</li>
+<li><p><strong>两种方式</strong></p>
+<ol>
+<li>存取控制矩阵（<strong>主体、数据对象访问权限矩阵</strong>）</li>
+<li>视图</li>
+</ol>
+</li>
+<li><p><strong>存取控制 - DCL专题</strong></p>
+<ul>
+<li><p><strong>基本语法</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">GRANT</span> <span class="keyword">SELECT</span> <span class="operator">|</span> <span class="keyword">UPDATE</span> ... <span class="keyword">ON</span> DEADPOOL(<span class="keyword">TABLE</span>) <span class="keyword">TO</span> USER1</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>授权传播</strong></p>
+<p><strong>水平方向：树的分支</strong></p>
+<p><strong>垂直方向：树的深度</strong></p>
+</li>
+<li><p><strong>授权收回</strong></p>
+<p>当一个用户的权利被撤回时，<strong>通过其传播给其他用户的权利也将一并回收</strong>；</p>
+</li>
+</ul>
+</li>
+<li><p><strong>强制安全性机制</strong></p>
+<ul>
+<li><p>访问规则：</p>
+<p>用户S，不能读取对象O，除非LEVEL（O）&lt;&#x3D; LEVEL（S）；</p>
+<p>用户S，不能写对象O，除非LEVEL（O）&gt;&#x3D; LEVEL（S）；</p>
+<blockquote>
+<p>如何理解？</p>
+<p>事实上，如果权限比O高的人写了O，于是所有 LEVEL（O）&lt;&#x3D; LEVEL（USER）&lt;&#x3D; LEVEL（S）的人都能够读取到数据O，然而，LEVEL（USER）按道理来说不应该看到LEVEL（S）的改动。</p>
+</blockquote>
+</li>
+<li><p><strong>拓展关系模式实现强制安全性机制</strong></p>
+<p>R(A1: D1, <strong>C1</strong>, A2: D2, <strong>C2</strong>…, An:Dn, <strong>Cn</strong>, <strong>TC</strong>)</p>
+<p>其中，C1，C2……Cn分别为属性D1，……Dn的安全分类特性；TC为元组的分类特性，如下图所示：<br><img src="/images/blogs/csdn-116448067/1.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/mysql/" rel="tag">mysql</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/sql/" rel="tag">sql</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/05/09/csdn-116568398/">← 数据库复习 - PART2 - 建模设计与范式</a>
+        <a rel="next" href="/2021/04/28/csdn-116245263/">Software Architecture Review →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

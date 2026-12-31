@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>关于VSCode用SSH连接OpenEuler · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/06/29/csdn-118340664/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="关于VSCode用SSH连接OpenEuler · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/06/29/csdn-118340664/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>关于VSCode用SSH连接OpenEuler</h1>
+      <div class="post-meta">
+        <time datetime="2021-06-29T18:24:38.000Z">2021-06-29</time>
+         · <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-118340664" data-base="6298">6,298</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>最近有一个OpenEuler上的小项目，我的主要任务是尝试构建本地RPM包……由于没有为OpenEuler安装图形化界面，因此最好就用SSH来连接它</p>
+</blockquote>
+<h2 id="1-在VMWare中安装OpenEuler"><a href="#1-在VMWare中安装OpenEuler" class="headerlink" title="1. 在VMWare中安装OpenEuler"></a>1. 在VMWare中安装OpenEuler</h2><p>可以参考<a target="_blank" rel="noopener" href="https://www.pianshen.com/article/15981091184/">这篇文章</a></p>
+<p>也可以按照我的方法来做（更为简单）</p>
+<p><strong>注：以下步骤测试在VMWare WorkStation 16上</strong></p>
+<h3 id="下载iso文件"><a href="#下载iso文件" class="headerlink" title="下载iso文件"></a>下载iso文件</h3><p><a target="_blank" rel="noopener" href="https://repo.openeuler.org/openEuler-20.03-LTS/ISO/x86_64/openEuler-20.03-LTS-x86_64-dvd.iso">openEuler-20.03-LTS-x86_64-dvd.iso下载链接</a></p>
+<h3 id="傻瓜式安装"><a href="#傻瓜式安装" class="headerlink" title="傻瓜式安装"></a>傻瓜式安装</h3><p><img src="/images/blogs/csdn-118340664/1.png" alt="在这里插入图片描述"><br><strong>直接点击下一步</strong></p>
+<hr>
+<p><img src="/images/blogs/csdn-118340664/2.png" alt="在这里插入图片描述"><br><strong>选择iso文件</strong></p>
+<hr>
+<p><img src="/images/blogs/csdn-118340664/3.png" alt="在这里插入图片描述"><br><strong>选择OS版本</strong></p>
+<hr>
+<p><img src="/images/blogs/csdn-118340664/4.png" alt="在这里插入图片描述"><br><strong>命名 + 选择路径</strong></p>
+<hr>
+<p><img src="/images/blogs/csdn-118340664/5.png" alt="在这里插入图片描述"><strong>默认就好，可以选择存储为单个文件，这样方便一点</strong></p>
+<hr>
+<p><img src="/images/blogs/csdn-118340664/6.png" alt="在这里插入图片描述"><br><strong>完成后运行就行，OpenEuler的安装步骤与Ubuntu等安装步骤还是非常相似的</strong></p>
+<h2 id="2-为VSCode安装Remote-SSH拓展"><a href="#2-为VSCode安装Remote-SSH拓展" class="headerlink" title="2. 为VSCode安装Remote SSH拓展"></a>2. 为VSCode安装Remote SSH拓展</h2><p><img src="/images/blogs/csdn-118340664/7.png" alt="在这里插入图片描述"></p>
+<h2 id="3-修改-x2F-etc-x2F-ssh-x2F-sshd-config文件"><a href="#3-修改-x2F-etc-x2F-ssh-x2F-sshd-config文件" class="headerlink" title="3. 修改&#x2F;etc&#x2F;ssh&#x2F;sshd_config文件"></a>3. 修改&#x2F;etc&#x2F;ssh&#x2F;sshd_config文件</h2><p>为了防止向我一样不会<code>vim</code>，博主在这里详细讲一下如何用<code>vim</code>修改文件</p>
+<p>首先，运行如下命令</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vi /etc/ssh/sshd_config</span><br></pre></td></tr></table></figure>
+
+<p>界面如下<br><img src="/images/blogs/csdn-118340664/8.png" alt="在这里插入图片描述"><br>接着，我们要做如下修改</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">AllowAgentForwarding <span class="built_in">yes</span></span><br><span class="line">AllowTcpForwarding <span class="built_in">yes</span></span><br><span class="line">GatewayPorts <span class="built_in">yes</span></span><br></pre></td></tr></table></figure>
+
+<p>这些语句在哪里呢？回到OpenEuler虚拟机中，按下<code>shift + ;</code>就能进入有vim的命令行模式，接着输入</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/Allow</span><br></pre></td></tr></table></figure>
+
+<p>按下回车，就会发现定位到了这里，我们把前面的<code>#</code>删去即可<br><img src="/images/blogs/csdn-118340664/9.png" alt="在这里插入图片描述"><br>如何删除呢？此时按下<code>i</code>会进入插入模式，下面显示了一个<code>--INSERT--</code></p>
+<p><img src="/images/blogs/csdn-118340664/10.png" alt="在这里插入图片描述"></p>
+<p>然后正常删除即可</p>
+<p>OK，接下来如何保存呢？</p>
+<p>按下<code>esc</code>键，即可退出插入模式，再次按下<code>shift + ;</code>即可进入命令行模式，我们输入<code>wq</code>即可，<code>wq</code>的意思应该是保存并退出</p>
+<p><strong>保存后，我们刷新sshd服务状态</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">systemctl restart sshd.service</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-尝试连接"><a href="#4-尝试连接" class="headerlink" title="4. 尝试连接"></a>4. 尝试连接</h2><p>在OpenEuler命令行中，输入<code>ip addr</code>查看IP地址，如下<br><img src="/images/blogs/csdn-118340664/11.png" alt="在这里插入图片描述"><br>在VSCode中，我们建立连接，配置如下<br><img src="/images/blogs/csdn-118340664/12.png" alt="在这里插入图片描述"><br><strong>这是我的设置</strong><br><img src="/images/blogs/csdn-118340664/13.png" alt="在这里插入图片描述"><br>即将大功告成了，但是最后你会得到一个错误：<br><img src="/images/blogs/csdn-118340664/14.png" alt="在这里插入图片描述"><br>这说明OpenEuler中没有<code>tar</code>命令，我们得安装这个包，可以用如下命令实现</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dnf install tar</span><br></pre></td></tr></table></figure>
+
+<p>令人悲哀的是，仍然不行<br><img src="/images/blogs/csdn-118340664/15.png" alt="在这里插入图片描述"><br>原因在于没有<strong>enable repositories</strong>，也就是说，<strong>没有设置好包源仓库</strong>，GG，接下来就讲一下如何设置</p>
+<h2 id="5-设置OpenEuler源并安装tar"><a href="#5-设置OpenEuler源并安装tar" class="headerlink" title="5. 设置OpenEuler源并安装tar"></a>5. 设置OpenEuler源并安装tar</h2><p>需要修改<code>/etc/yum.repos.d/*.repo</code>文件</p>
+<p>修改为如下，修改方式仍然是前述修改sshd_config的方式</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#Copyright (c) [2019] Huawei Technologies Co., Ltd.</span></span><br><span class="line"><span class="comment">#generic-repos is licensed under the Mulan PSL v1.</span></span><br><span class="line"><span class="comment">#You can use this software according to the terms and conditions of the Mulan PSL v1.</span></span><br><span class="line"><span class="comment">#You may obtain a copy of Mulan PSL v1 at:</span></span><br><span class="line"><span class="comment">#    http://license.coscl.org.cn/MulanPSL</span></span><br><span class="line"><span class="comment">#THIS SOFTWARE IS PROVIDED ON AN &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR</span></span><br><span class="line"><span class="comment">#IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR</span></span><br><span class="line"><span class="comment">#PURPOSE.</span></span><br><span class="line"><span class="comment">#See the Mulan PSL v1 for more details.</span></span><br><span class="line">[osrepo]</span><br><span class="line">name=osrepo</span><br><span class="line">baseurl=http://repo.openeuler.org/openEuler-20.03-LTS-SP1/OS/x86_64/</span><br><span class="line">enabled=1</span><br><span class="line">gpgcheck=1</span><br><span class="line">gpgkey=http://repo.openeuler.org/openEuler-20.03-LTS-SP1/OS/x86_64/RPM-GPG-KEY-openEuler</span><br></pre></td></tr></table></figure>
+
+<p>此时，再用</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dnf install tar</span><br></pre></td></tr></table></figure>
+
+<p>即可完成tar安装，接着便可成功连接OpenEuler啦，我只能说可以起飞，再也不用看丑陋的命令行啦~🛫<br><img src="/images/blogs/csdn-118340664/16.png" alt="在这里插入图片描述"></p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/openEuler/" rel="tag">openEuler</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ssh/" rel="tag">ssh</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vim%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8/" rel="tag">vim基本使用</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vmware/" rel="tag">vmware</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/09/01/csdn-120047704/">← Linux根目录文件系统变为Read Only解决方案</a>
+        <a rel="next" href="/2021/06/22/csdn-118113269/">信息论复习 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

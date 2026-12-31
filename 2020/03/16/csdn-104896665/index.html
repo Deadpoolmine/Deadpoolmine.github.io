@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>算法导论实践——快速排序 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/03/16/csdn-104896665/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="算法导论实践——快速排序 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/03/16/csdn-104896665/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>算法导论实践——快速排序</h1>
+      <div class="post-meta">
+        <time datetime="2020-03-16T12:59:06.000Z">2020-03-16</time>
+         · <a class="category-link" href="/categories/%E7%AE%97%E6%B3%95%E5%AD%A6%E4%B9%A0/">算法学习</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-104896665" data-base="329">329</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>在学习算法导论之前，一直对快速排序有很大的畏惧感。还记得当时教我们数据结构的老师就硬给我们讲一堆算法，其中快速排序是真的叫我头疼。当时的感觉就是 我只看到了第一层，老师却在第五层</p>
+</blockquote>
+<h2 id="理论"><a href="#理论" class="headerlink" title="理论"></a>理论</h2><ul>
+<li>分解：依据一个关键值（Pivot），把原数组分解成为两个子数组。其中一个子数组全部元素小于等于Pivot（后文称小数组）在Pivot前面；另外一个全部大于等于Pivot（后文称大数组），在Pivot后面。</li>
+<li>解决：对两个子数组进行递归操作。</li>
+<li>合并：因为我们是对原本的数组进行排序，（所谓原址排序），所以并不需要合并操作。</li>
+</ul>
+<p>其中，分解操作很重要，算是算法的核心，算法导论给了我们一张图来诠释分解操作，我认为这幅图真的非常好。<br><img src="/images/blogs/csdn-104896665/1.png" alt="快速排序的分解步骤"><br>下面，来诠释一下变量，自然就很好理解了。</p>
+<ul>
+<li>p，r ：分别为数组的最小下标和最大下标</li>
+<li>选择Pivot为A[r]，也就是最后一个元素，图中为4</li>
+<li>i：小数组的最大下标，可以发现 i - p + 1 就是小数组的长度，因此，我把它称为一种小数组的相对长度</li>
+<li>j：大数组的最大下标，j - i - 1 就是大数组的长度，同理，我把它称为大数组的相对长度</li>
+</ul>
+<p>容易发现，浅色区域的值都小于Pivot，深色区域的值都大于Pivot，最后，将Pivot与A[i+1]换一个位置，就能够知道数组该从哪个位置划分为两个数组了。</p>
+<p>下面直接上代码。</p>
+<h2 id="C-实现"><a href="#C-实现" class="headerlink" title="C# 实现"></a>C# 实现</h2><h3 id="FastSortUtil"><a href="#FastSortUtil" class="headerlink" title="FastSortUtil"></a>FastSortUtil</h3><figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> System.Collections.Generic;</span><br><span class="line"><span class="keyword">using</span> System.Text;</span><br><span class="line"></span><br><span class="line"><span class="keyword">namespace</span> <span class="title">Sort</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">FastSortUtil</span></span><br><span class="line">    &#123;</span><br><span class="line">    	<span class="comment">//快排函数</span></span><br><span class="line">        <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">FastSort</span>(<span class="params"><span class="built_in">int</span> [] A, <span class="built_in">int</span> p, <span class="built_in">int</span> r</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">if</span> (p &lt; r)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="built_in">int</span> q = Partition(A, p, r); <span class="comment">//得到Pivot所在位置下标</span></span><br><span class="line">                FastSort(A, p, q - <span class="number">1</span>);<span class="comment">//对小数组递归快排</span></span><br><span class="line">                FastSort(A, q + <span class="number">1</span>, r);<span class="comment">//对大数组递归快排</span></span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">		<span class="comment">//分解步骤</span></span><br><span class="line">        <span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="built_in">int</span> <span class="title">Partition</span>(<span class="params"><span class="built_in">int</span>[] A, <span class="built_in">int</span> p, <span class="built_in">int</span> r</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="built_in">int</span> pivot = A[r];<span class="comment">//将数组最后一个元素作为Pivot</span></span><br><span class="line">            <span class="built_in">int</span> i = p - <span class="number">1</span>;<span class="comment">//i作为小数组最大下标</span></span><br><span class="line">            <span class="keyword">for</span>(<span class="built_in">int</span> j = p; j &lt;= r - <span class="number">1</span>; j++)<span class="comment">//j作为大数组最大下标</span></span><br><span class="line">            &#123;</span><br><span class="line">            	<span class="comment">//发现A[j]不满足大数组条件，说明A[j]应该属于小数组</span></span><br><span class="line">                <span class="keyword">if</span> (A[j] &lt;= pivot)</span><br><span class="line">                &#123;</span><br><span class="line">                    i++;<span class="comment">//小数组最大下标（相对长度）+1，用于承载A[j]。</span></span><br><span class="line">                    Swap(A, i, j);<span class="comment">//交换A[i]和A[j]</span></span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">            Swap(A, i + <span class="number">1</span>, r);<span class="comment">//最后交换Pivot和A[i+1]</span></span><br><span class="line">            <span class="keyword">return</span> i + <span class="number">1</span>;<span class="comment">//返回Pivot当前的位置下标</span></span><br><span class="line">        &#125;</span><br><span class="line">		</span><br><span class="line">		<span class="comment">//交换元素</span></span><br><span class="line">        <span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Swap</span>(<span class="params"><span class="built_in">int</span>[]A,<span class="built_in">int</span> p, <span class="built_in">int</span> q</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">var</span> mid = A[p];</span><br><span class="line">            A[p] = A[q];</span><br><span class="line">            A[q] = mid;</span><br><span class="line">        &#125;</span><br><span class="line">		</span><br><span class="line">		<span class="comment">//输出结果</span></span><br><span class="line">        <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">GetResult</span>(<span class="params"><span class="built_in">int</span>[] A</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">for</span>(<span class="built_in">int</span> i = <span class="number">0</span>; i &lt; A.Length; i++)</span><br><span class="line">            &#123;</span><br><span class="line">                Console.Write(A[i]);</span><br><span class="line">                Console.Write(<span class="string">&quot;  &quot;</span>);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Program"><a href="#Program" class="headerlink" title="Program"></a>Program</h3><figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> Sort;</span><br><span class="line"></span><br><span class="line"><span class="keyword">namespace</span> <span class="title">Sort</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>(<span class="params"><span class="built_in">string</span>[] args</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">        <span class="comment">//在主函数调用即可</span></span><br><span class="line">            <span class="built_in">int</span>[] A = &#123; <span class="number">1</span>, <span class="number">5</span>, <span class="number">6</span>, <span class="number">7</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span> &#125;;</span><br><span class="line">            FastSortUtil.FastSort(A, <span class="number">0</span>, A.Length - <span class="number">1</span>);</span><br><span class="line">            FastSortUtil.GetResult(A);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95/" rel="tag">排序算法</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AE%97%E6%B3%95/" rel="tag">算法</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/03/16/csdn-104898468/">← 算法导论实践——归并排序</a>
+        <a rel="next" href="/2020/02/25/csdn-104502796/">Xamarin.Forms学习之路——基于Shell.Flyout的渐变色的使用 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>软件工程学习心得及体会（1） · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/11/05/csdn-109522936/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="软件工程学习心得及体会（1） · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/11/05/csdn-109522936/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>软件工程学习心得及体会（1）</h1>
+      <div class="post-meta">
+        <time datetime="2020-11-05T23:30:27.000Z">2020-11-05</time>
+         · <a class="category-link" href="/categories/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/">软件工程</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-109522936" data-base="1956">1,956</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="软工复习及心得体会"><a href="#软工复习及心得体会" class="headerlink" title="软工复习及心得体会"></a>软工复习及心得体会</h2><blockquote>
+<p>更详细请戳<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/109711958">软件工程心得体会</a></p>
+</blockquote>
+<hr>
+<h3 id="1-软件工程的产生和发展"><a href="#1-软件工程的产生和发展" class="headerlink" title="1. 软件工程的产生和发展"></a>1. 软件工程的产生和发展</h3><h4 id="1-1-软件工程的产生与发展"><a href="#1-1-软件工程的产生与发展" class="headerlink" title="1.1. 软件工程的产生与发展"></a>1.1. 软件工程的产生与发展</h4><ul>
+<li><p>程序：指令集合</p>
+</li>
+<li><p>软件：程序（program）+文档（documents）+数据（data）</p>
+</li>
+<li><p>软件的本质特性：<strong>复杂性、一致性、可变性、不可见性</strong></p>
+</li>
+<li><p>软件开发面临的挑战：</p>
+<ul>
+<li><p>客户不满意：调研、用户画像不到位</p>
+</li>
+<li><p>项目过程失控：需求多变、用户画像不到位</p>
+</li>
+<li><p>风险成本：没有评估好项目的风险及成本</p>
+</li>
+<li><p>无力管理团队：领导层不作为、架构搭建不行</p>
+<p>Why：<br>客观上：软件越来越复杂；<br>主观上：开发者没有系统的知识就直接上手开发，写出屎山；</p>
+</li>
+</ul>
+</li>
+<li><p>需要理解的工程化思想</p>
+<ul>
+<li><p>分而治之：<strong>划分</strong>模块，最后拼接</p>
+</li>
+<li><p>折中：<strong>不同需求</strong>的折中，例如时间和任务上的分配</p>
+</li>
+<li><p>复用：不要重复造轮子</p>
+</li>
+<li><p>良好的架构：<strong>可修改性、可维护性、可拓展性</strong></p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="1-2-软件工程的基本概念"><a href="#1-2-软件工程的基本概念" class="headerlink" title="1.2. 软件工程的基本概念"></a>1.2. 软件工程的基本概念</h4><ul>
+<li><p>软件工程基本要素</p>
+<ul>
+<li><p>方法：设计方法：OOD、UML等</p>
+</li>
+<li><p>工具：例如测试工具、开发工具等</p>
+</li>
+<li><p>过程：一般为<strong>问题定义、需求开发、软件设计、软件实现、软件测试</strong></p>
+</li>
+<li><p>范型：开发范式，可以理解为架构，例如MVVM</p>
+</li>
+</ul>
+</li>
+<li><p>软件工程关注的目标</p>
+<ul>
+<li>功能性需求（FR Functional-Requirement）：即完成基本功能，要求健壮性等；</li>
+<li>非功能性需求（NFR Non-Functional-Requirement）：追求性能、可拓展性等；</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-软件项目开发过程与项目管理"><a href="#2-软件项目开发过程与项目管理" class="headerlink" title="2. 软件项目开发过程与项目管理"></a>2. 软件项目开发过程与项目管理</h3><h4 id="2-1-软件项目开发过程"><a href="#2-1-软件项目开发过程" class="headerlink" title="2.1. 软件项目开发过程"></a>2.1. 软件项目开发过程</h4><ul>
+<li><p>生命周期：<strong>孕育、诞生、成长、成熟、衰亡</strong></p>
+</li>
+<li><p>软件过程模型：为软件提供了一份特定的路线图</p>
+</li>
+<li><p>瀑布模型：</p>
+<ul>
+<li>线性模型：需求分析-&gt;软件设计-&gt;软件实现-&gt;软件验证-&gt;软件维护</li>
+</ul>
+<hr>
+<ul>
+<li><p>特点：每一阶段都需要确认和验证，产生大量文档和提交物；简单、移动；项目易管理</p>
+</li>
+<li><p>缺点：文档过多，效率相对较低；难以响应需求；可能会造成重大损失</p>
+</li>
+<li><p>适合：项目小、需求变化小、外部不可控因素少、需求在开发前就已被<strong>良定义</strong></p>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="增量过程模型（需求不带变化的）"><a href="#增量过程模型（需求不带变化的）" class="headerlink" title="增量过程模型（需求不带变化的）"></a>增量过程模型（需求不带变化的）</h5><ul>
+<li><p>增量模型</p>
+<ul>
+<li>本质：<strong>迭代</strong>运用<strong>瀑布模型</strong>，每一个增量都能给用户使用，避免了造成重大损失</li>
+</ul>
+<hr>
+<ul>
+<li><p>缺点：附加的增量应该保证不破坏已有的结构；增加增量应该简便</p>
+</li>
+<li><p>适合：需求明确，用户期望尽快看到成效，项目可拆分为独立的可交付软件</p>
+</li>
+</ul>
+</li>
+<li><p>RAD</p>
+<ul>
+<li>本质：<strong>并行</strong>运用<strong>瀑布模型</strong>，一般有多个Team同时开发</li>
+</ul>
+<hr>
+<ul>
+<li><p>优点：开发迅速、充分利用资源</p>
+</li>
+<li><p>缺点：系统需要被合理地模块化；需要大量人力；PM能力要强；不适合技术风险高的项目；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="演化过程模型（需求要变化呀）"><a href="#演化过程模型（需求要变化呀）" class="headerlink" title="演化过程模型（需求要变化呀）"></a>演化过程模型（需求要变化呀）</h5><ul>
+<li><p>快速原型开发模型</p>
+<ul>
+<li><p>原型分析：分析者和用户快速确定基本要求</p>
+</li>
+<li><p>原型构造：忽略细节，快速构造一个可运行系统</p>
+</li>
+<li><p>原型运行与评价：开发者和用户频繁通信，发现问题，消除误解</p>
+</li>
+<li><p>原型修正：根据修改意见修改系统</p>
+</li>
+<li><p>结束：得到参与者一致认可</p>
+</li>
+</ul>
+<hr>
+<ul>
+<li><p>优点：开发迅速、逐步明确用户需求</p>
+</li>
+<li><p>缺点：软件质量、系统结构、用户会混淆最终结果与原型系统</p>
+</li>
+</ul>
+</li>
+<li><p>螺旋模型</p>
+<ul>
+<li>描述：规划阶段、风险评估、开发阶段、评估验证阶段形成螺旋结构，不断迭代</li>
+</ul>
+<hr>
+<ul>
+<li><p>优点：结合了原型迭代以及瀑布模型的系统性及可控性</p>
+</li>
+<li><p>缺点：周期长、成本高、项目难以管理等</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="2-2-软件项目开发管理"><a href="#2-2-软件项目开发管理" class="headerlink" title="2.2. 软件项目开发管理"></a>2.2. 软件项目开发管理</h4><ul>
+<li><p>项目管理概念</p>
+<ul>
+<li><p>4P：Project、People、Process、Product</p>
+</li>
+<li><p>People-软件开发团队组织方式：主程序员式（一个主程序员，其他都来给他打下手）、矩阵式（技术管技术、管理管管理）</p>
+</li>
+<li><p>Product-软件产品：需求分析、软件设计、软件实现、软件测试、软件维护+文档</p>
+</li>
+<li><p>Process-软件过程：过程模型、项目计划等，过程分解是难点！！！</p>
+</li>
+<li><p>Project-项目：W5HH原则</p>
+<ul>
+<li>Why：为什么做这个项目？</li>
+<li>What：这个项目是什么？</li>
+<li>Where：在哪里做这个项目？</li>
+<li>Who：由谁来做这个项目？</li>
+<li>When：什么时候开始做？</li>
+<li>How：怎么做？</li>
+<li>How much：需要多少成本？</li>
+<li>基本要素：<strong>工作、进度表、资源（成本）、结果</strong></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>软件项目估算</p>
+<ul>
+<li><p>基本内容：规模估算、成本估算、进度估算、工作量估算</p>
+</li>
+<li><p>基本估算方法</p>
+<ul>
+<li><p>分段估算：先给一个<strong>宏观</strong>估算，再对<strong>每一个阶段</strong>进行<strong>分段</strong>估算</p>
+</li>
+<li><p>专家判断</p>
+</li>
+<li><p>参数估算：根据项目历史数据建立模型，从而估算参数</p>
+</li>
+<li><p>LOC（Lines of Code）估算：</p>
+<p>L &#x3D; (a + 4m + b)&#x2F;6<br>C &#x3D; u * L<br>PM &#x3D; L &#x2F; v<br>其中，L为代码总行数，a为乐观代码量，b为悲观代码量，m为可能代码量；<br>C为总成本，u为每行代码的单位成本；<br>PM(pm)为总工作量，v(LOC&#x2F;pm)为平均生产率；</p>
+</li>
+<li><p>COCOMO估算<br>PM &#x3D; A * (Size)^B<br>其中，PM为总工作量，A为工作量调整因子，B为规模调整因子，Size代表规模，单位是千行代码或功能点数</p>
+</li>
+<li><p>功能点FP：评估包括：</p>
+<ul>
+<li>外部输入</li>
+<li>外部输出</li>
+<li>外部查询</li>
+<li>内部逻辑文件</li>
+<li>外部接口文件<br>FP &#x3D; UFC <em>(0.65 + 0.01</em> sum(fi))<br>其中，UFC为未调整功能点，由信息域加权因子计算得到，fi为不同需求的复杂度值，位于0~1之间</li>
+</ul>
+</li>
+<li><p>用例点估算<br>标准用例 &#x3D; (基本流+扩展流+2_业务规则)&#x2F;10<br>生产率 &#x3D; 6 &#x2F; 单位用例<br>工作量 &#x3D; 6_ 标准用例之和</p>
+</li>
+<li><p>故事点估算</p>
+<ul>
+<li>给定用户故事及其故事点数即可</li>
+</ul>
+</li>
+<li><p>机器学习方法</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>项目进度安排</p>
+<ul>
+<li>工作量分配：40-20-40法则，40前期工作，20给编码开发，40给测试</li>
+<li>定义任务</li>
+<li>时间分配<ul>
+<li>标出任务最早开始时间与结束时间</li>
+<li>标出任务最晚开始时间与结束时间</li>
+<li>计算关键路径</li>
+<li>确定任务开始&#x2F;结束时间</li>
+<li>甘特图</li>
+</ul>
+</li>
+<li>确认任务资源（确认每个任务资源需求）</li>
+<li>确定责任（确定角色）</li>
+<li>明确结果（每个任务输出结果）</li>
+<li>确定里程碑（milestone）</li>
+</ul>
+</li>
+<li><p>项目风险管理</p>
+<ul>
+<li>风险识别：商业风险、环境、技术、规模风险等，钱够不够？</li>
+<li>风险评估：建立风险表，对每个风险出现的概率进行评估</li>
+<li>应对计划：风险已经发生，需要对症下药</li>
+<li>风险控制：确定风险来源，制定风险环节方案，监督、检查风险措施的落实情况，确保风险措施有效</li>
+</ul>
+</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%A8%8B%E5%BA%8F%E4%BA%BA%E7%94%9F/" rel="tag">程序人生</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB/" rel="tag">经验分享</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BF%90%E7%BB%B4/" rel="tag">运维</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/11/07/csdn-109544773/">← 解决xv6切换到alloc分支文件缺失问题</a>
+        <a rel="next" href="/2020/09/16/csdn-108619111/">Android开发——MVVM框架配置 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

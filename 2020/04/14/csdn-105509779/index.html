@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>算法导论——A*算法易懂的证明 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/04/14/csdn-105509779/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="算法导论——A*算法易懂的证明 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/04/14/csdn-105509779/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>算法导论——A*算法易懂的证明</h1>
+      <div class="post-meta">
+        <time datetime="2020-04-14T13:47:15.000Z">2020-04-14</time>
+         · <a class="category-link" href="/categories/%E7%AE%97%E6%B3%95%E5%AD%A6%E4%B9%A0/">算法学习</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-105509779" data-base="2306">2,306</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>证明采用反证法，课上老师讲解不够清晰，课后自己下了点功夫，明白了A * 算法的原理。</p>
+</blockquote>
+<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">A*算法,其核心思想在于f(n)和Best-First.其中 f(n) = g(n) + h(n),h(n)是代价估计函数,</span><br><span class="line">g(n)是出发点到点n的距离。我们假设结点n可以到达m个结点。这m个结点形成一个</span><br><span class="line">集合S。进一步的,h(n) = minDistance &#123;n -&gt; m | m ∈ S&#125;。从而计算出结点n的代价函</span><br><span class="line">数f(n),再利用Best-First思想,选择f(n)最小的结点,然后递归操作。</span><br></pre></td></tr></table></figure>
+
+<h2 id="A-证明"><a href="#A-证明" class="headerlink" title="A* 证明"></a>A* 证明</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">我们需要证明利用A*算法选出的路径是最小路径。证明采用反证法。</span><br></pre></td></tr></table></figure>
+
+<p>现在，我们假设有：<br><strong>A*算法选出的路径A &#x3D; {S, N1, N2 … Ni-1, Nj … N’, T( A )}<strong>，并说明该路径不是最短路径。<br>以及，<br><strong>最短路径P &#x3D; {S, N1, N2 … Ni-1, Ni,Ni+1 … T( P )}<strong>，最短路径中必定包含路径A中没有的结点</strong>Ni</strong>。并说明路径P的</strong>Ni之前的所有结点和路径A保持一致。</strong><br>其中<strong>T( A )表示由路径A到达的终点T</strong>，<strong>T( P )表示最短路径P到达的终点T</strong>，<strong>N’表示T( A )结点的上一个结点</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">因为有f(Ni) = g(Ni) + h(Ni) &lt;= g(T(P)) + 0 = f(T(p))</span><br></pre></td></tr></table></figure>
+
+<p><strong>即无论如何，我们的Ni的下一个结点到起始点的路径长度小于等于终止点T§到起始点的路径长度</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">又有f(T(P)) &lt;= f(T(A))</span><br></pre></td></tr></table></figure>
+
+<p><strong>即T( P )是最短路径</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">所以有f(Ni) &lt;= f(T( A ))。</span><br></pre></td></tr></table></figure>
+
+<p><strong>同理，有</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">所以有f(Ni+1) &lt;= f(T( A )),f(Ni+2) &lt;= f(T( A ))……f(T( P )) &lt;= f(T( A ))</span><br></pre></td></tr></table></figure>
+
+<p>这时，我们反过来看<strong>A*算法选出的路径</strong>，当我们处于<strong>N’</strong>，要选择下一个结点时，根据Best - First，我们必定会选择<strong>Ni</strong>结点，而不会选<strong>T(A)<strong>；而当我们处于</strong>Ni</strong>结点时，我们必定会选择<strong>Ni+1</strong>，而不会选择<strong>T(A)<strong>，如此一来，路径</strong>A</strong>不可能达到，故矛盾，所以A*算法正确</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AE%97%E6%B3%95/" rel="tag">算法</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AE%97%E6%B3%95%E5%AF%BC%E8%AE%BA/" rel="tag">算法导论</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/04/28/csdn-105816062/">← 算法导论——Rabin-Karp算法求模证明（1）</a>
+        <a rel="next" href="/2020/04/09/csdn-105419513/">算法导论实践——旅行商问题 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

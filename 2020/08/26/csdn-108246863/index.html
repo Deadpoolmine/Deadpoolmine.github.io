@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>计算机组成原理复习（4） · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/08/26/csdn-108246863/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="计算机组成原理复习（4） · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/08/26/csdn-108246863/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>计算机组成原理复习（4）</h1>
+      <div class="post-meta">
+        <time datetime="2020-08-26T21:29:22.000Z">2020-08-26</time>
+         · <a class="category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-108246863" data-base="420">420</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>承接自<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/108239816">计算机组成原理复习（3）</a></p>
+</blockquote>
+<h2 id="指令系统"><a href="#指令系统" class="headerlink" title="指令系统"></a>指令系统</h2><h3 id="操作码拓展技术"><a href="#操作码拓展技术" class="headerlink" title="操作码拓展技术"></a>操作码拓展技术</h3><p>以一图概之：<br><img src="/images/blogs/csdn-108246863/1.png" alt="在这里插入图片描述"><br>16位操作码相当于最多可以构成<strong>61</strong>条指令；</p>
+<h3 id="寻址方式"><a href="#寻址方式" class="headerlink" title="寻址方式"></a>寻址方式</h3><h4 id="指令寻址"><a href="#指令寻址" class="headerlink" title="指令寻址"></a>指令寻址</h4><p>依靠<strong>PC</strong>（Program Counter）读取指令；</p>
+<h4 id="数据寻址"><a href="#数据寻址" class="headerlink" title="数据寻址"></a>数据寻址</h4><p>依靠<strong>指令中的操作进行数据</strong>的寻址；分为如下几个：</p>
+<ul>
+<li>立即寻址<br>即立即数寻址，立即数有大小限制，取决于指令位数；</li>
+<li>直接寻址<br>给出数据地址，一般而言，在ARM指令集中为：<br>LDR R0, Address</li>
+<li>隐含寻址<br>仅仅给出一个操作数的地址，例如在8086中：<br>ADD Address<br>这里另一个操作数默认为AX</li>
+<li>间接寻址<br>顾名思义，例如：<br>LDR R0, [Address]<br>这句ARM指令是将Address中的地址对应的主存中的值赋给R0<br>一次间址可扩大寻址范围，多次间址每次的寻址范围变小；</li>
+<li>寄存器寻址<br>MOV R1， R0<br>这句话即寄存器寻址</li>
+<li>寄存器间接寻址<br>LDR R0 , [R0]<br>这句ARM指令是将R0中的地址对应的主存中的值赋给R0；</li>
+<li>基址寻址<br>采用专用寄存器BR或者通用寄存器作为基地址寻址：<br>EA &#x3D; R + A<br>其中形式地址A可变，寄存器中的值均不可变<br><strong>有利于多道程序</strong></li>
+<li>变址寻址<br>EA &#x3D; IX + A<br>其中地址A不可变，变址<strong>IX可变</strong><br><strong>用于处理数组问题</strong></li>
+<li>相对寻址<br>相对当前PC进行寻址，多用于<strong>程序浮动</strong></li>
+<li>堆栈寻址</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%8D%E4%B9%A0/" rel="tag">复习</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/08/28/csdn-108276305/">← 数理逻辑——ND系统</a>
+        <a rel="next" href="/2020/08/26/csdn-108239816/">计算机组成原理复习（3） →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

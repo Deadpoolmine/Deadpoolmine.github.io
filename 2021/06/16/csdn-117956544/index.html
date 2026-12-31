@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>体系结构复习-Part 1-指令+流水 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/06/16/csdn-117956544/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="体系结构复习-Part 1-指令+流水 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/06/16/csdn-117956544/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>体系结构复习-Part 1-指令+流水</h1>
+      <div class="post-meta">
+        <time datetime="2021-06-16T13:50:49.000Z">2021-06-16</time>
+         · <a class="category-link" href="/categories/%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/">体系结构</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-117956544" data-base="1089">1,089</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="体系结构复习-Part-1-指令-流水"><a href="#体系结构复习-Part-1-指令-流水" class="headerlink" title="体系结构复习-Part 1-指令+流水"></a>体系结构复习-Part 1-指令+流水</h2><h3 id="1-绪论"><a href="#1-绪论" class="headerlink" title="1. 绪论"></a>1. 绪论</h3><ul>
+<li>基本概念&amp;性能评价</li>
+<li>指令系统设计</li>
+<li>流水线技术基础</li>
+<li>存储技术基础</li>
+<li>高级流水线</li>
+<li>层次存储系统优化</li>
+<li>向量处理（GPU）</li>
+<li>互连网络</li>
+<li>分布&#x2F;并行处理</li>
+</ul>
+<h4 id="1-1-ISA与CA的差距"><a href="#1-1-ISA与CA的差距" class="headerlink" title="1.1 ISA与CA的差距"></a>1.1 ISA与CA的差距</h4><ul>
+<li><p><strong>Old Days：</strong></p>
+<p>ISA &#x3D;&#x3D; CA</p>
+</li>
+<li><p><strong>Nowadays：</strong></p>
+<p>CA &gt;&gt; ISA</p>
+</li>
+</ul>
+<h4 id="1-2-Architecture与Micro-Architecture"><a href="#1-2-Architecture与Micro-Architecture" class="headerlink" title="1.2 Architecture与Micro Architecture"></a>1.2 Architecture与Micro Architecture</h4><ul>
+<li><p><strong>Architecture</strong></p>
+<p>对上层可见，例如Opcodes、Addressing Modes等；</p>
+</li>
+<li><p><strong>Micro Architecture</strong></p>
+<p>对上层不可见，例如Cache、Branch Prediction等；</p>
+</li>
+</ul>
+<h4 id="1-3-RISC-amp-CISC"><a href="#1-3-RISC-amp-CISC" class="headerlink" title="1.3 RISC &amp; CISC"></a>1.3 RISC &amp; CISC</h4><ul>
+<li><p>VAX谬论</p>
+<p>为高级概念单独创建一条指令，例如为<strong>多项式相乘</strong>单独创建一条指令</p>
+</li>
+<li><p>RISC原则</p>
+<p>全系统设计</p>
+</li>
+</ul>
+<h4 id="1-4-Performance三要素"><a href="#1-4-Performance三要素" class="headerlink" title="1.4 Performance三要素"></a>1.4 Performance三要素</h4><ul>
+<li><p>算法</p>
+<p><strong>Only Programmer</strong>需要知道算法；</p>
+</li>
+<li><p>预测</p>
+<p><strong>Only Compiler</strong>需要预测分支、预取等；</p>
+</li>
+<li><p>发生</p>
+<p><strong>Only Hardware</strong>知道分支是否成功、Cache是否命中；</p>
+</li>
+</ul>
+<h4 id="1-5-CA中的6大精妙的Idea"><a href="#1-5-CA中的6大精妙的Idea" class="headerlink" title="1.5 CA中的6大精妙的Idea"></a>1.5 CA中的6大精妙的Idea</h4><ul>
+<li><p><strong>层次化表达</strong></p>
+<p>高级语言 → 汇编语言 → 机器语言 → 硬件设计 → 电路设计</p>
+</li>
+<li><p><strong>Moore定律</strong></p>
+<p>集成电路上可以容纳的晶体管数目在大约每经过18个月便会增加一倍。换言之，处理器的性能每隔两年翻一倍</p>
+</li>
+<li><p><strong>存储层次结构</strong></p>
+<p>存储金字塔，<strong>局部性</strong></p>
+</li>
+<li><p><strong>并行化</strong></p>
+<p>指令级并行、线程级并行、任务级并行</p>
+<p>数据级并行（SIMD，Vector）</p>
+<blockquote>
+<p>Flynn分类法：</p>
+<ul>
+<li>SISD：单指令、单数据</li>
+<li>SIMD：单指令、多数据（向量处理机）</li>
+<li>MISD：多指令、单数据</li>
+<li>MIMD：多指令、多数据</li>
+</ul>
+</blockquote>
+<p>实现并行化的三途径：</p>
+<ul>
+<li><p><strong>时间重叠（流水线）</strong></p>
+</li>
+<li><p><strong>资源重复（多部件）</strong></p>
+</li>
+<li><p><strong>资源共享</strong></p>
+<p>这是一种软件方法，它使多个任务按一定时间顺序轮流使用同一套硬件设备；（可以认为是<code>Round-Rabin</code>算法？）</p>
+</li>
+</ul>
+</li>
+<li><p><strong>性能度量和提升</strong></p>
+<ul>
+<li><p>阿姆达尔定律（Amdahl’ Raw）：系统中某一部件由于采用更快的执行方式，<strong>整个系统性能的提高</strong>与<strong>这种执行方式的使用频率或占总执行时间的比例</strong>有关；</p>
+<blockquote>
+<p>Fe：<strong>改进部分</strong>所占比例</p>
+<p>Se：<strong>改进部分</strong>性能提升倍数</p>
+<p><strong>则Amdahl定律表述为：</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>&#x3D;</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>F</mi><mi>e</mi><mo>+</mo><mfrac><mrow><mi>F</mi><mi>e</mi></mrow><mrow><mi>S</mi><mi>e</mi></mrow></mfrac></mrow></mfrac></mrow><annotation encoding="application/x-tex">S &#x3D; \frac&amp;#123;1&amp;#125;&amp;#123;1-Fe+\frac&amp;#123;Fe&amp;#125;&amp;#123;Se&amp;#125;&amp;#125;</annotation></semantics></math></span></p>
+</blockquote>
+</li>
+<li><p>CPU性能公式</p>
+<p>三个指标</p>
+<ul>
+<li><p>执行一个程序所需要的总CPU时间<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo>&#x3D;</mo><mtext>执行程序所需的时钟周期数</mtext><mo>×</mo><mtext>时钟周期时间</mtext></mrow><annotation encoding="application/x-tex">Time &#x3D; 执行程序所需的时钟周期数 \times 时钟周期时间</annotation></semantics></math></span></p>
+</li>
+<li><p>IC（Instruction Count）<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>I</mi><mi>C</mi><mo>&#x3D;</mo><mtext>执行指令的条数</mtext></mrow><annotation encoding="application/x-tex">IC&#x3D;执行指令的条数</annotation></semantics></math></span></p>
+</li>
+<li><p>CPI（Cycles Per Instruction）<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mi>P</mi><mi>I</mi><mo>&#x3D;</mo><mfrac><mtext>执行程序所需的时钟周期数</mtext><mrow><mi>I</mi><mi>C</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">CPI &#x3D; \frac&amp;#123;执行程序所需的时钟周期数&amp;#125;&amp;#123;IC&amp;#125;</annotation></semantics></math></span></p>
+<blockquote>
+<p><strong>执行一个程序所需要的总CPU时间</strong>又可被写为：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo>&#x3D;</mo><mi>C</mi><mi>P</mi><mi>I</mi><mo>×</mo><mi>I</mi><mi>C</mi><mo>×</mo><mtext>时钟周期时间</mtext></mrow><annotation encoding="application/x-tex">Time &#x3D; CPI \times IC \times 时钟周期时间</annotation></semantics></math></span><br><code>CPI</code>：取决于<strong>ISA</strong>与<strong>计算机组成结构</strong></p>
+<p><code>IC</code>：取决于<strong>ISA</strong>和<strong>编译技术</strong></p>
+<p><code>时钟周期时间</code>：取决于<strong>硬件实现</strong>和<strong>计算机组成结构</strong></p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>冗余依赖</strong></p>
+<ul>
+<li>数据中心冗余</li>
+<li>磁盘冗余</li>
+<li>比特冗余</li>
+</ul>
+</li>
+</ul>
+<h4 id="1-6-CA需要考虑的点"><a href="#1-6-CA需要考虑的点" class="headerlink" title="1.6 CA需要考虑的点"></a>1.6 CA需要考虑的点</h4><ul>
+<li>性能</li>
+<li>硬件成本</li>
+<li>能耗</li>
+<li>可靠性</li>
+<li>软件成本</li>
+<li>开发成本</li>
+</ul>
+<h3 id="2-指令系统设计（ISA）"><a href="#2-指令系统设计（ISA）" class="headerlink" title="2. 指令系统设计（ISA）"></a>2. 指令系统设计（ISA）</h3><h4 id="2-1-指令系统结构分类"><a href="#2-1-指令系统结构分类" class="headerlink" title="2.1 指令系统结构分类"></a>2.1 指令系统结构分类</h4><ul>
+<li><p><strong>区别不同指令系统结构的主要因素</strong></p>
+<p>CPU中用来存储操作数的存储单元类型（堆栈型、累加器型、寄存器型）</p>
+</li>
+<li><p><strong>四种类型</strong></p>
+<blockquote>
+<p>以 Z &#x3D; X + Y为例</p>
+</blockquote>
+<ul>
+<li><p>堆栈结构</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">PUSH X</span><br><span class="line">PUSH Y</span><br><span class="line">ADD</span><br><span class="line">POP Z</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>累加器结构</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">LOAD X</span><br><span class="line">ADD Y</span><br><span class="line">STORE Z</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>*<strong>寄存器结构</strong>（现代ISA主流结构）</p>
+<ul>
+<li><p>寄存器-存储器（R-M）结构</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">LOAD R1, X</span><br><span class="line">ADD R1, Y</span><br><span class="line">STORE R1, Z</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>寄存器-寄存器（R-R）结构</p>
+<blockquote>
+<p>亦称为load-store结构，仅load&#x2F;store访存</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">LOAD R1, X</span><br><span class="line">LOAD R2, Y</span><br><span class="line">ADD R3, R1, R2</span><br><span class="line">STORE R3, Z</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="2-2-寻址方式"><a href="#2-2-寻址方式" class="headerlink" title="2.2 寻址方式"></a>2.2 寻址方式</h4><ul>
+<li><p><strong>寄存器寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, R2</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Regs[R2]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>立即数寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R3, #6</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R3] ← Regs[R3] + 6</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>寄存器间接寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, (R2)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[Regs[R2]]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>偏移寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, 120(R2)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[Regs[R2] + 120]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>索引寻址（基址寻址）</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, (R3 + R2)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[Regs[R3] + Regs[R2]]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>直接寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, (X)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[X]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>存储器间接寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, @(R2)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[Mem[Regs[R2]]]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>自增寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, (R2)+</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[Regs[R2]]</span><br><span class="line">Regs[R2] ← Regs[R2] + d</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>自减寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, -(R2)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R2] ← Regs[R2] - d</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[Regs[R2]]</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>缩放寻址</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD R1, 100(R2)[R3]</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">Regs[R1] ← Regs[R1] + Mem[100 + Regs[R2] + Regs[R3] * d]</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h4 id="2-3-操作数的类型和大小"><a href="#2-3-操作数的类型和大小" class="headerlink" title="2.3 操作数的类型和大小"></a>2.3 操作数的类型和大小</h4><ul>
+<li>字节（8位）</li>
+<li>半字（16位）</li>
+<li>单字（32位）</li>
+<li>双字（64位）</li>
+</ul>
+<h4 id="2-4-指令系统的设计与优化"><a href="#2-4-指令系统的设计与优化" class="headerlink" title="2.4 指令系统的设计与优化"></a>2.4 指令系统的设计与优化</h4><h5 id="2-4-1-基本设计原则"><a href="#2-4-1-基本设计原则" class="headerlink" title="2.4.1 基本设计原则"></a>2.4.1 基本设计原则</h5><ul>
+<li>软、硬件功能划分得体</li>
+<li>**对指令系统的要求：**完整、规整、正交、高效率、兼容（<strong>这些概念看看就好，只能说是一个理想。要有这么简单，为啥中国还没设计出全世界公认的ISA呢？</strong>）</li>
+</ul>
+<h5 id="2-4-2-控制指令"><a href="#2-4-2-控制指令" class="headerlink" title="2.4.2 控制指令"></a>2.4.2 控制指令</h5><ul>
+<li><p>分支</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">JE label</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>跳转</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">J label</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>过程调用</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CALL function</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>过程返回</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">RET</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h5 id="2-4-3-指令操作码的优化"><a href="#2-4-3-指令操作码的优化" class="headerlink" title="2.4.3 指令操作码的优化"></a>2.4.3 指令操作码的优化</h5><blockquote>
+<p>最短平均码长：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>&#x3D;</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>&#x3D;</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>p</mi><mi>i</mi></msub><mo>×</mo><mi>l</mi><mi>o</mi><msub><mi>g</mi><mn>2</mn></msub><mfrac><mn>1</mn><msub><mi>p</mi><mi>i</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">H &#x3D; \sum_&amp;#123;i&#x3D;1&amp;#125;^&amp;#123;n&amp;#125;p_i\times log_2\frac&amp;#123;1&amp;#125;&amp;#123;p_i&amp;#125;</annotation></semantics></math></span></p>
+</blockquote>
+<ul>
+<li><p><strong>哈夫曼编码</strong></p>
+<p><strong>平均码长：</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>&#x3D;</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>&#x3D;</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>p</mi><mi>i</mi></msub><mo>×</mo><msub><mi>l</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L &#x3D; \sum_&amp;#123;i&#x3D;1&amp;#125;^&amp;#123;n&amp;#125;p_i\times l_i</annotation></semantics></math></span><br><strong>信息冗余量：</strong><br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo>&#x3D;</mo><mn>1</mn><mo>−</mo><mfrac><mi>H</mi><mi>L</mi></mfrac></mrow><annotation encoding="application/x-tex">R &#x3D; 1 - \frac&amp;#123;H&amp;#125;&amp;#123;L&amp;#125;</annotation></semantics></math></span></p>
+<blockquote>
+<p>优点：可以减少操作码的平均位数，属于紧致码</p>
+<p>缺点：变长编码，不规整，硬件不好处理</p>
+<p><strong>变种：拓展操作码</strong>，例如2 - 4拓展操作码</p>
+</blockquote>
+</li>
+<li><p><strong>等长扩展码</strong></p>
+<ul>
+<li><p>15-15-15等长扩展码</p>
+<table>
+<thead>
+<tr>
+<th>组数</th>
+<th>编码方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Group 1</td>
+<td></td>
+</tr>
+<tr>
+<td>#15</td>
+<td>0000</td>
+</tr>
+<tr>
+<td>0001</td>
+<td></td>
+</tr>
+<tr>
+<td>0010</td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td>1110</td>
+<td></td>
+</tr>
+<tr>
+<td>Group 2</td>
+<td></td>
+</tr>
+<tr>
+<td>#15</td>
+<td>1111 0000</td>
+</tr>
+<tr>
+<td>1111 0001</td>
+<td></td>
+</tr>
+<tr>
+<td>1111 0010</td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td>1111 1110</td>
+<td></td>
+</tr>
+<tr>
+<td>Group 3</td>
+<td></td>
+</tr>
+<tr>
+<td>#15</td>
+<td>1111 1111 0000</td>
+</tr>
+<tr>
+<td>1111 1111 0001</td>
+<td></td>
+</tr>
+<tr>
+<td>1111 1111 0010</td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td>1111 1111 1110</td>
+<td></td>
+</tr>
+</tbody></table>
+</li>
+<li><p>8-64-512等长拓展码</p>
+<table>
+<thead>
+<tr>
+<th>组数</th>
+<th>编码方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Group 1</td>
+<td></td>
+</tr>
+<tr>
+<td>#8</td>
+<td><strong>0</strong>000</td>
+</tr>
+<tr>
+<td><strong>0</strong>001</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>0</strong>010</td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>0</strong>111</td>
+<td></td>
+</tr>
+<tr>
+<td>Group 2</td>
+<td></td>
+</tr>
+<tr>
+<td>#64</td>
+<td><strong>1</strong>000 <strong>0</strong>000</td>
+</tr>
+<tr>
+<td><strong>1</strong>000 <strong>0</strong>001</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>1</strong>000 <strong>0</strong>010</td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>1</strong>111 <strong>0</strong>111</td>
+<td></td>
+</tr>
+<tr>
+<td>Group 3</td>
+<td></td>
+</tr>
+<tr>
+<td>#512</td>
+<td><strong>1</strong>000 <strong>1</strong>000 <strong>0</strong>000</td>
+</tr>
+<tr>
+<td><strong>1</strong>000 <strong>1</strong>000 <strong>0</strong>001</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>1</strong>000 <strong>1</strong>000 <strong>0</strong>010</td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>1</strong>111 <strong>1</strong>111 <strong>0</strong>111</td>
+<td></td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+</li>
+<li><p><strong>定长操作码</strong></p>
+<ul>
+<li><strong>固定长度</strong>操作码</li>
+<li><strong>RISC</strong>结构计算机常采用</li>
+<li>以<strong>程序的存储空间</strong>为代价来换取<strong>硬件实现</strong>上的好处</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-4-4-指令字编码"><a href="#2-4-4-指令字编码" class="headerlink" title="2.4.4 指令字编码"></a>2.4.4 指令字编码</h5><ul>
+<li>计算机希望所有的指令长度应该是<strong>字节的整数倍</strong></li>
+<li>要在<strong>指令字长</strong>与<strong>寄存器的个数</strong>以及<strong>寻址方式的个数</strong>之间进行折中</li>
+</ul>
+<h4 id="2-5-指令系统的发展和改进"><a href="#2-5-指令系统的发展和改进" class="headerlink" title="2.5 指令系统的发展和改进"></a>2.5 指令系统的发展和改进</h4><h5 id="2-5-1-CISC方向改进"><a href="#2-5-1-CISC方向改进" class="headerlink" title="2.5.1 CISC方向改进"></a>2.5.1 CISC方向改进</h5><ul>
+<li><p><strong>面向目标程序增强指令功能</strong></p>
+<p>用一条指令来代替频度高的指令串</p>
+</li>
+<li><p><strong>面向高级语言的优化实现</strong></p>
+<p>缩小高级语言与机器语言的语义差距</p>
+</li>
+<li><p><strong>面向操作系统的优化</strong></p>
+<blockquote>
+<p>增设一些专用指令（特权指令）</p>
+</blockquote>
+<ul>
+<li>处理机工作状态和访问方式的切换</li>
+<li>进程的管理和切换</li>
+<li>存储管理和信息保护</li>
+<li>进程的同步与互斥等</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-5-2-RISC方向改进"><a href="#2-5-2-RISC方向改进" class="headerlink" title="2.5.2 RISC方向改进"></a>2.5.2 RISC方向改进</h5><ul>
+<li>指令条数小、指令功能简单</li>
+<li>简单统一指令格式</li>
+<li>指令执行在单周期内完成</li>
+<li>采用load-store结构</li>
+<li>大多指令采用组合逻辑实现</li>
+<li>优化编译器</li>
+<li>充分利用流水线以提高性能</li>
+</ul>
+<h3 id="3-流水线"><a href="#3-流水线" class="headerlink" title="3. 流水线"></a>3. 流水线</h3><h4 id="3-1-基本概念"><a href="#3-1-基本概念" class="headerlink" title="3.1 基本概念"></a>3.1 基本概念</h4><h5 id="3-1-1-关注点"><a href="#3-1-1-关注点" class="headerlink" title="3.1.1 关注点"></a>3.1.1 关注点</h5><ul>
+<li>通过时间：第一个任务从进入流水线到流出结果所需的时间</li>
+<li>排空时间：最后一个任务从进入流水线到流出结果所需的时间</li>
+</ul>
+<h5 id="3-1-2-分类"><a href="#3-1-2-分类" class="headerlink" title="3.1.2 分类"></a>3.1.2 分类</h5><blockquote>
+<p>按照流水技术用于计算机系统等级不同分类</p>
+</blockquote>
+<ul>
+<li><p>运算流水</p>
+</li>
+<li><p>指令流水</p>
+</li>
+<li><p>宏流水（系统级流水线）</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-117956544/1.png" alt="在这里插入图片描述"></p>
+<blockquote>
+<p>按照流水线所完成的功能分类</p>
+</blockquote>
+<ul>
+<li>单功能流水：只完成一种固定功能</li>
+<li>多功能流水：可以完成不同的功能</li>
+</ul>
+<blockquote>
+<p>按照同一时间内各段之间的连接方式对<strong>多功能流水线</strong>作进一步的分类</p>
+</blockquote>
+<ul>
+<li>静态流水：在一段时间内，<strong>多功能流水线</strong>中各段只能按<strong>同一种功能</strong>的连接方式工作</li>
+<li>动态流水：在一段时间内，<strong>多功能流水线</strong>中的各段可以按照<strong>不同的方式连接</strong>，<strong>同时执行多种功能</strong></li>
+</ul>
+<blockquote>
+<p>按照流水线是否有反馈</p>
+</blockquote>
+<ul>
+<li>线性流水</li>
+<li>非线性流水</li>
+</ul>
+<blockquote>
+<p>根据任务流入和流出的顺序是否相同进行分类</p>
+</blockquote>
+<ul>
+<li>顺序流水</li>
+<li>乱序流水</li>
+</ul>
+<blockquote>
+<p>根据处理数据类型分类</p>
+</blockquote>
+<ul>
+<li>标量流水</li>
+<li>向量流水</li>
+</ul>
+<h4 id="3-2-性能指标"><a href="#3-2-性能指标" class="headerlink" title="3.2 性能指标"></a>3.2 性能指标</h4><ul>
+<li><p>吞吐率<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mi>h</mi><mi>r</mi><mi>o</mi><mi>u</mi><mi>g</mi><mi>h</mi><mi>P</mi><mi>u</mi><mi>t</mi><mtext> </mtext><mo stretchy="false">(</mo><mi>T</mi><mi>P</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mfrac><mi>n</mi><msub><mi>T</mi><mi>k</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">ThroughPut\ (TP) &#x3D; \frac&amp;#123;n&amp;#125;&amp;#123;T_k&amp;#125;</annotation></semantics></math></span></p>
+<ul>
+<li><code>n</code>：任务数</li>
+<li><code>Tk</code>：完成<code>n</code>个任务所用时间</li>
+</ul>
+</li>
+<li><p>瓶颈段解决方案</p>
+<ul>
+<li>细分瓶颈段（<strong>深度流水，将瓶颈段拆成小段</strong>）</li>
+<li>重设部件</li>
+</ul>
+</li>
+<li><p>加速比<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>&#x3D;</mo><mfrac><msub><mi>T</mi><mi>s</mi></msub><msub><mi>T</mi><mi>k</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">S &#x3D; \frac&amp;#123;T_s&amp;#125;&amp;#123;T_k&amp;#125;</annotation></semantics></math></span></p>
+<ul>
+<li><code>Ts</code>：不使用流水技术执行的时间</li>
+<li><code>Tk</code>：使用流水技术执行的时间</li>
+</ul>
+</li>
+<li><p>流水线效率<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>&#x3D;</mo><mfrac><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mo>+</mo><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mo>+</mo><msub><mi>e</mi><mi>k</mi></msub></mrow><mi>k</mi></mfrac></mrow><annotation encoding="application/x-tex">E &#x3D; \frac&amp;#123;e_1 + e_2 +…+e_k&amp;#125;&amp;#123;k&amp;#125;</annotation></semantics></math></span><br>或<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>&#x3D;</mo><mfrac><mrow><mi>n</mi><mtext>个任务实际占用的时空区面积</mtext></mrow><mrow><mi>k</mi><mtext>个段总的时空区面积（矩形）</mtext></mrow></mfrac></mrow><annotation encoding="application/x-tex">E &#x3D; \frac&amp;#123;n个任务实际占用的时空区面积&amp;#125;&amp;#123;k个段总的时空区面积（矩形）&amp;#125;</annotation></semantics></math></span></p>
+</li>
+</ul>
+<h4 id="3-3-非线性流水线调度"><a href="#3-3-非线性流水线调度" class="headerlink" title="3.3 非线性流水线调度"></a>3.3 非线性流水线调度</h4><p>禁止表法，三步走</p>
+<ul>
+<li>根据<strong>预约表</strong>绘制<strong>禁止表</strong></li>
+<li>根据<strong>禁止表</strong>写出<strong>冲突向量</strong></li>
+<li>根据<strong>冲突向量</strong>绘制<strong>状态转换图</strong></li>
+</ul>
+<h4 id="3-4-流水线冲突"><a href="#3-4-流水线冲突" class="headerlink" title="3.4 流水线冲突"></a>3.4 流水线冲突</h4><h5 id="3-4-1-指令执行过程再放送"><a href="#3-4-1-指令执行过程再放送" class="headerlink" title="3.4.1 指令执行过程再放送"></a>3.4.1 指令执行过程再放送</h5><ol>
+<li><p>IF（Instruction Fetch）</p>
+<p>根据<code>PC</code>从存储器中去除指令放入<code>IR</code>中，<code>PC</code>自增</p>
+</li>
+<li><p>ID（Instruction Decode）</p>
+<p>对指令进行译码，用<code>IR</code>中的寄存器地址去访问<code>Register File</code>，<strong>读出操作数</strong></p>
+</li>
+<li><p>EX（Execution）</p>
+<ul>
+<li><p><strong>I类</strong>指令</p>
+<blockquote>
+<p>LOAD &#x2F; STORE</p>
+</blockquote>
+<p><code>ALU</code>把指令中所指定的寄存器内容与偏移量相加，形成访存有效地址</p>
+</li>
+<li><p><strong>R类</strong>指令</p>
+<ul>
+<li><p>R - R类</p>
+<p><code>ALU</code>对<code>Register File</code>中读出的数据计算</p>
+</li>
+<li><p>R - IMM类</p>
+<p><code>ALU</code>对<code>Register File</code>读出的操作数和指令中给出的立即数计算</p>
+</li>
+</ul>
+</li>
+<li><p><strong>J类</strong>指令</p>
+<p><code>ALU</code>把指令中给出的偏移量与<code>PC</code>相加，形成转移目标地址；同时， 对前一个周期读出的操作数进行判断，确定分支是否成功</p>
+</li>
+</ul>
+</li>
+<li><p>M（Memory Access）</p>
+<ul>
+<li><p><strong>I类</strong>指令</p>
+<p>根据EX段计算的有效地址访存，并进行存取操作</p>
+</li>
+<li><p><strong>R类</strong>指令</p>
+<p>不进行操作</p>
+</li>
+<li><p><strong>J类</strong>指令</p>
+<p>若分支成功，则把转移目标地址送入PC，分支指令执行完成</p>
+</li>
+</ul>
+</li>
+<li><p>WB（Write Back）</p>
+<p><code>ALU</code>运算指令和<code>LOAD</code>指令把结果写回通用寄存器</p>
+</li>
+</ol>
+<h5 id="3-4-2-流水线冲突"><a href="#3-4-2-流水线冲突" class="headerlink" title="3.4.2 流水线冲突"></a>3.4.2 流水线冲突</h5><blockquote>
+<p>主要有三种类型的冲突</p>
+</blockquote>
+<ul>
+<li><p><strong>结构冲突</strong></p>
+<p>硬件资源不足，例如，存储器只有一个，这将导致<strong>数据指令</strong>访存冲突</p>
+<blockquote>
+<p>解决方案：</p>
+<ol>
+<li>插入流水线气泡</li>
+<li>指令Mem和数据Mem分开或指令Cache和数据Cache分开</li>
+</ol>
+</blockquote>
+</li>
+<li><p><strong>数据冲突</strong></p>
+<p>需要前面指令的执行结果，例如</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ADD *R1, R2, R3</span><br><span class="line">SUB R4, *R1, R5</span><br><span class="line">AND R6, *R1, R11</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>解决方案：</p>
+<ol>
+<li>旁路技术（数据转发）</li>
+<li>流水线互锁机制（插入暂停）</li>
+<li>指令调度（靠编译器解决）</li>
+</ol>
+</blockquote>
+</li>
+<li><p><strong>控制冲突</strong></p>
+<p>分支指令引起的冲突，如3.4.1节所述，分支情况的判断发生在<code>M</code>段，我们无法预知分支是否成功，最简单的方案就是冻结流水线，即<strong>额外等待3个周期</strong>，直到分支指令<code>M</code>段出结果</p>
+<p><strong>分支延迟：</strong>把由分支指令引起的延迟成为<strong>分支延迟</strong></p>
+<blockquote>
+<p>假设分支指令出现频率为30%，理想CPI &#x3D; 1，则基于简单分支指令处理的流水线实际CPI为：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mi>P</mi><msub><mi>I</mi><mrow><mi>r</mi><mi>e</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>&#x3D;</mo><mi>C</mi><mi>P</mi><msub><mi>I</mi><mrow><mi>i</mi><mi>d</mi><mi>e</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>+</mo><mn>30</mn><mi mathvariant="normal">%</mi><mo>∗</mo><mn>3</mn><mo>&#x3D;</mo><mn>1</mn><mo>+</mo><mn>0.9</mn><mo>&#x3D;</mo><mn>1.9</mn></mrow><annotation encoding="application/x-tex">CPI_&amp;#123;real&amp;#125; &#x3D; CPI_&amp;#123;ideal&amp;#125; + 30% * 3 &#x3D; 1 + 0.9 &#x3D; 1.9</annotation></semantics></math></span><br>或<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mi>P</mi><msub><mi>I</mi><mrow><mi>r</mi><mi>e</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>&#x3D;</mo><mfrac><mrow><mi>I</mi><mi>C</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>C</mi><mi>P</mi><msub><mi>I</mi><mrow><mi>i</mi><mi>d</mi><mi>e</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>∗</mo><mn>70</mn><mi mathvariant="normal">%</mi><mo>+</mo><mn>4</mn><mtext>（共</mtext><mn>4</mn><mtext>个周期）</mtext><mo>∗</mo><mn>30</mn><mi mathvariant="normal">%</mi><mo stretchy="false">)</mo></mrow><mrow><mi>I</mi><mi>C</mi></mrow></mfrac><mo>&#x3D;</mo><mn>1.9</mn></mrow><annotation encoding="application/x-tex">CPI_&amp;#123;real&amp;#125; &#x3D; \frac&amp;#123;IC * (CPI_&amp;#123;ideal&amp;#125; * 70% + 4（共4个周期） * 30%)&amp;#125;&amp;#123;IC&amp;#125; &#x3D; 1.9</annotation></semantics></math></span></p>
+</blockquote>
+<p><strong>解决方案：</strong></p>
+<blockquote>
+<p>解决方案：</p>
+<ul>
+<li>尽早计算分支目标地址</li>
+<li>尽早判断分支是否转移成功</li>
+</ul>
+<p>提到<code>ID</code>段<strong>进行分支目标地址计算</strong>与<strong>判断是否分支成功</strong>，从而，<strong>只额外带来1个周期的开销</strong></p>
+</blockquote>
+<p>进一步地，<strong>提出三种方案</strong>来降低这<strong>额外1个周期的延迟</strong></p>
+<ul>
+<li><p>预测成功</p>
+<blockquote>
+<p>没啥好处</p>
+</blockquote>
+<ul>
+<li><strong>基本思路</strong>: 还是需要等待分支地址计算结束，即<code>ID</code>段结束后，才能进行跳转；</li>
+<li><strong>若实际分支成功</strong>:成昆了</li>
+<li><strong>若实际分支失败</strong>:把取出的指令转空，重新取指令</li>
+</ul>
+</li>
+<li><p>预测失败</p>
+<ul>
+<li><strong>基本思路</strong>:允许分支指令后的指令继续在流水线中流动，就像无事发生一样</li>
+<li><strong>若实际分支失败</strong>:芜锁胃</li>
+<li><strong>若实际分支成功</strong>:把分支指令后取出的所有指令转化为空操作，重新取指令</li>
+</ul>
+</li>
+<li><p>延迟分支（延迟槽）</p>
+<blockquote>
+<p>即在流水线暂停处加入有效指令，使得流水线看起来不需要暂停</p>
+<p><strong>需要编译器进行调度</strong></p>
+<p>制约：</p>
+<ul>
+<li>可以被放入延迟槽中的指令要满足一定的条件</li>
+<li>编译时需要预测分支转移方向</li>
+</ul>
+</blockquote>
+<p>三种调度方式：</p>
+<ul>
+<li><p><strong>从前调度</strong></p>
+<p><img src="/images/blogs/csdn-117956544/2.png" alt="在这里插入图片描述"></p>
+<p>分支前必执行<code>DADD R1, R2, R3</code>，且分支与指令无依赖关系，所以可以滞后指令<code>DADD R1, R2, R3</code>至延迟槽</p>
+</li>
+<li><p><strong>从目标处调度</strong><br><img src="/images/blogs/csdn-117956544/3.png" alt="在这里插入图片描述"></p>
+<p>分支目标处指令为<code>DSUB R4, R5, R6</code>，如果分支成功，则必然执行<code>DSUB R4, R5, R6</code>，因此调度到延迟槽，如果<strong>分支失败，则需要清空延迟槽指令操作</strong></p>
+</li>
+<li><p><strong>从失败处调度</strong><br><img src="/images/blogs/csdn-117956544/4.png" alt="在这里插入图片描述"></p>
+<p>分支失败处指令为<code>DSUB R4, R5, R6</code>，如果分支失败，则必然执行<code>DSUB R4, R5, R6</code>，因此调度到延迟槽，如果<strong>分支成功，则需要清空延迟槽指令操作</strong></p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" rel="tag">体系结构</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/06/17/csdn-118000570/">← 体系结构复习-Part 2-Cache + 指令级并行</a>
+        <a rel="next" href="/2021/05/13/csdn-116761395/">项目集锦之一——GOMOKU五子棋项目 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

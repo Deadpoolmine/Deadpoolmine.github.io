@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>数据库复习 - PART2 - 建模设计与范式 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/05/09/csdn-116568398/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="数据库复习 - PART2 - 建模设计与范式 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/05/09/csdn-116568398/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>数据库复习 - PART2 - 建模设计与范式</h1>
+      <div class="post-meta">
+        <time datetime="2021-05-09T18:55:11.000Z">2021-05-09</time>
+         · <a class="category-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B3%BB%E7%BB%9F/">数据库系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-116568398" data-base="2083">2,083</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>承接<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/116448067">上篇</a></p>
+<p>文中图片参考自哈工大（深圳）数据库系统课程</p>
+<p>冲冲冲！</p>
+</blockquote>
+<h2 id="数据库复习-PART2-建模设计与范式"><a href="#数据库复习-PART2-建模设计与范式" class="headerlink" title="数据库复习 - PART2 - 建模设计与范式"></a>数据库复习 - PART2 - 建模设计与范式</h2><h3 id="4-数据建模"><a href="#4-数据建模" class="headerlink" title="4. 数据建模"></a>4. 数据建模</h3><h4 id="4-1-概述"><a href="#4-1-概述" class="headerlink" title="4.1 概述"></a>4.1 概述</h4><ul>
+<li>数据模型：表达<strong>计算机世界</strong>的模型称为数据模型；</li>
+<li>概念模型：表达<strong>信息世界的模型</strong>称为概念数据模型</li>
+</ul>
+<h4 id="4-2-E-R模型"><a href="#4-2-E-R模型" class="headerlink" title="4.2 E-R模型"></a>4.2 E-R模型</h4><h5 id="4-2-1-基本组成"><a href="#4-2-1-基本组成" class="headerlink" title="4.2.1 基本组成"></a>4.2.1 基本组成</h5><ul>
+<li><p>实体与实例（<strong>类与对象</strong>的概念）</p>
+</li>
+<li><p>属性</p>
+<ul>
+<li>单一属性与<strong>复合属性</strong>：如家庭住址：省份，详细住址；</li>
+<li>单值属性与<strong>多值属性</strong>：电话号码有多个；</li>
+<li>可空值属性与非空值属性</li>
+<li>导出属性：可计算得到的</li>
+</ul>
+</li>
+<li><p>联系</p>
+<blockquote>
+<p>指一个实体的<strong>实例</strong>和其他<strong>实体实例</strong>之间所可能发生的联系</p>
+</blockquote>
+<ul>
+<li><p>一元联系</p>
+<p><strong>参与联系的实体仅有一个</strong>，例如：评论与评论之间的关系（一个评论可以评论另一个评论）；</p>
+<blockquote>
+<p>为了区分<strong>同一实体</strong>的<strong>不同实例</strong>参与一个联系时，为<strong>区别</strong>各实例参与联系的方式， 需要显式指明其角色(role)</p>
+<p>例如：</p>
+<p><img src="/images/blogs/csdn-116568398/1.png" alt="在这里插入图片描述"></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th align="center">评论</th>
+<th align="center">被评论的评论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">阴阳怪气，xxx</td>
+<td align="center">哈哈，我xx</td>
+</tr>
+<tr>
+<td align="center">xx给你吗一交</td>
+<td align="center">祖安是吧</td>
+</tr>
+</tbody></table>
+</li>
+<li><p>二元联系</p>
+<p><strong>参与联系的实体有两个</strong>，例如：读者与图书的借阅联系；</p>
+</li>
+<li><p>多元联系</p>
+<p><strong>参与联系的实体有多个</strong>，例如：游戏、游戏开发者与游戏平台的联系</p>
+<table>
+<thead>
+<tr>
+<th align="center">游戏</th>
+<th align="center">游戏开发者</th>
+<th align="center">游戏平台</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Need For Speed</td>
+<td align="center">EA</td>
+<td align="center">Origin</td>
+</tr>
+<tr>
+<td align="center">Need For Speed</td>
+<td align="center">EA</td>
+<td align="center">Steam</td>
+</tr>
+<tr>
+<td align="center">Heartstone</td>
+<td align="center">Blizzard</td>
+<td align="center">Blizzard</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+</li>
+<li><p><strong>关键字标记</strong></p>
+</li>
+</ul>
+<h5 id="4-2-2-联系专题"><a href="#4-2-2-联系专题" class="headerlink" title="4.2.2 联系专题"></a>4.2.2 联系专题</h5><blockquote>
+<p>以二元联系为例</p>
+</blockquote>
+<ul>
+<li><p>联系的种类</p>
+<ul>
+<li><p>一对一联系</p>
+<p>实体A的<strong>一个实例</strong>只能和实体B的<strong>一个实例</strong>发生联系，反之亦然；</p>
+<blockquote>
+<p>一个学生只能有一张床，一张床只能属于一个学生；</p>
+</blockquote>
+</li>
+<li><p>一对多联系</p>
+<p>实体A的实例能和实体B的多个实例发生联系，反之，实体B 的 实例只能和实体A的一个实例发生联系；</p>
+<blockquote>
+<p>一个游戏厂商可能有多部游戏，但是每部游戏只能属于一家厂商；</p>
+</blockquote>
+</li>
+<li><p>多对多联系</p>
+<p>实体A的实例可以和实体B的多个实例发生联系，反之，实体B的实例也可以和实体A的多个实例发生联系；</p>
+<blockquote>
+<p>一个玩家可以拥有多部游戏，每部游戏也可以被多个玩家持有；</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><p>联系的基数</p>
+<ul>
+<li><p>基数指：<strong>实体实例之间的联系的数量，即一个实体的实例通过一个联系能够与另一实体中相关联的实例的数目</strong>；</p>
+</li>
+<li><p>常见的映射基数为：<strong>一对一</strong>、<strong>一对多</strong>以及<strong>多对多</strong>；</p>
+</li>
+<li><p><strong>完全参与联系：</strong> 即该端实例至少有一个可参与到联系中，最小基数为1；</p>
+</li>
+<li><p><strong>部分参与联系：</strong> 即该端可以不参与联系，最小基数为0；</p>
+</li>
+</ul>
+</li>
+<li><p><strong>基数示例</strong></p>
+<p><strong>Exp：书架与图书</strong></p>
+<blockquote>
+<p>一个书架可以存放0本或多本图书，而一本图书只能存放在一个书架上；</p>
+</blockquote>
+<p>书架参与存放图书联系的基数为（0…m）；图书参与存放图书联系的基数为（1…1）；</p>
+</li>
+</ul>
+<h5 id="4-2-3-绘制流程"><a href="#4-2-3-绘制流程" class="headerlink" title="4.2.3 绘制流程"></a>4.2.3 绘制流程</h5><ul>
+<li>Step 1：寻找实体；</li>
+<li>Step 2：寻找属性；</li>
+<li>Step 3：确定实体主键；</li>
+<li>Step 4：分析实体间的联系；</li>
+<li><strong>Step 5：检查是否满足需求</strong>；</li>
+</ul>
+<h4 id="4-3-Chen方法"><a href="#4-3-Chen方法" class="headerlink" title="4.3 Chen方法"></a>4.3 Chen方法</h4><h5 id="4-3-1-基本组成"><a href="#4-3-1-基本组成" class="headerlink" title="4.3.1 基本组成"></a>4.3.1 基本组成</h5><ul>
+<li>实体：矩形框</li>
+<li>属性：椭圆框<ul>
+<li>多值属性：<strong>双线椭圆</strong></li>
+<li>导出属性：虚线椭圆</li>
+</ul>
+</li>
+<li>关键字：下划线</li>
+<li>联系：菱形框；</li>
+<li>复合关键字：标有相同的数字</li>
+<li>多组关键字：标有不同的数字<br><img src="/images/blogs/csdn-116568398/2.png" alt="在这里插入图片描述"></li>
+</ul>
+<h5 id="4-3-2-联系的绘制方法"><a href="#4-3-2-联系的绘制方法" class="headerlink" title="4.3.2 联系的绘制方法"></a>4.3.2 联系的绘制方法</h5><ul>
+<li>1：1联系：箭头直线，<strong>由联系指向实体</strong>；</li>
+<li>1：m联系：<strong>指向1端为箭头直线</strong>，<strong>指向多端为无箭头直线</strong>；</li>
+<li>m：n联系：无箭头直线；</li>
+<li>完全参与联系：<strong>双直线</strong>；</li>
+<li>部分参与联系：<strong>单直线</strong>；</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/3.png" alt="在这里插入图片描述"></p>
+<h5 id="4-3-3-联系的绘制方法（2）"><a href="#4-3-3-联系的绘制方法（2）" class="headerlink" title="4.3.3 联系的绘制方法（2）"></a>4.3.3 联系的绘制方法（2）</h5><ul>
+<li>1端实体：直线标1；</li>
+<li>多段实体：直线标<strong>m或n</strong>，<strong>完全&#x2F;部分参与联系也可以标注（最小基数…最大基数）进行区分，最小基数0 的为部分参与联系，最小基数1的为完全参与联系</strong>；</li>
+<li>直线旁还可标：1…1，0…1，1…m，0…m；</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/4.png" alt="在这里插入图片描述"></p>
+<h5 id="4-3-4-Chen方法举例"><a href="#4-3-4-Chen方法举例" class="headerlink" title="4.3.4 Chen方法举例"></a>4.3.4 Chen方法举例</h5><ul>
+<li><p>图书管理的E-R图</p>
+<ul>
+<li><p>带有<strong>基数映射</strong></p>
+<blockquote>
+<p>下图表明：</p>
+<ol>
+<li><p>一个读者（读者的一个实例）可以不借阅图书或者借阅多本图书，于是读者参与到关系<strong>借阅</strong>中的联系基数为0…m；</p>
+</li>
+<li><p>一本图书可以被<strong>一个</strong>读者借阅也可以不被借阅，于是图书参与到关系借阅中的联系基数为0…1；</p>
+</li>
+<li><p>同理：一本图书必须被放置在一个书架上，于是图书参与到关系<strong>保存</strong>中的联系基数为1…1；</p>
+</li>
+<li><p>一个书架上可以不保存图书或者保存多本图书，于是书架参与到关系<strong>保存</strong>中的联系基数为0…m；</p>
+</li>
+</ol>
+</blockquote>
+</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/5.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>无基数映射</p>
+<blockquote>
+<p>下图表明：</p>
+<ol>
+<li>一个读者可借阅多本书，一本书只能被一个读者借阅，因此读者与图书是<strong>一对多关系</strong>；</li>
+<li>一个书架可存放多本书，一本书只能存放在一个书架上，因此书架与图书是<strong>一对多关系</strong>；</li>
+</ol>
+</blockquote>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/6.png" alt="在这里插入图片描述"></p>
+<h4 id="4-4-Crow’s-foot方法"><a href="#4-4-Crow’s-foot方法" class="headerlink" title="4.4 Crow’s foot方法"></a>4.4 Crow’s foot方法</h4><h5 id="4-4-1-基本构成（类似UML类图）"><a href="#4-4-1-基本构成（类似UML类图）" class="headerlink" title="4.4.1 基本构成（类似UML类图）"></a>4.4.1 基本构成（类似UML类图）</h5><ul>
+<li>实体：矩形框，实体的名称写在横线上面；</li>
+<li>属性：实体框横线的下面；</li>
+<li>关键字（主键）：属性下加下划线；</li>
+<li>联系：菱形框表示（亦可省去，直接以联系名代替）；</li>
+</ul>
+<h5 id="4-4-2-联系基数表示"><a href="#4-4-2-联系基数表示" class="headerlink" title="4.4.2 联系基数表示"></a>4.4.2 联系基数表示</h5><p><img src="/images/blogs/csdn-116568398/7.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p><strong>完全参与和部分参与联系表达</strong></p>
+<ul>
+<li><p>完全参与</p>
+<blockquote>
+<p>下图说明：</p>
+<p>一个教授至少教一节课，一节课只能由一个教授教；</p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/8.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p>部分参与</p>
+<blockquote>
+<p>下图说明：</p>
+<p>一个教授要么不用教授，要么可以教授多节课，而一节课只能由一个教授教；</p>
+</blockquote>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/9.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><p><strong>一元联系表达</strong></p>
+<p>一个评论<strong>可以评论</strong>也<strong>可以不评论</strong>另一个评论，而一个评论同时也可<strong>不被</strong>或<strong>被多个评论评论</strong>；</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/10.png" alt="在这里插入图片描述"></p>
+<h3 id="5-建模工程方法及案例分析"><a href="#5-建模工程方法及案例分析" class="headerlink" title="5. 建模工程方法及案例分析"></a>5. 建模工程方法及案例分析</h3><h4 id="5-1-两种实体"><a href="#5-1-两种实体" class="headerlink" title="5.1 两种实体"></a>5.1 两种实体</h4><blockquote>
+<p>一个<strong>实体</strong>表示一个现实和抽象事物的集合，这些事物必须具有相同的属性和特征。这个集合的一个元素就是该实体的一个实例；</p>
+</blockquote>
+<ul>
+<li><p>独立实体 - 强实体</p>
+<p><strong>具有主键；</strong></p>
+</li>
+<li><p>从属实体 - 弱实体</p>
+<p><strong>没有足够的属性构成主键；</strong></p>
+</li>
+<li><p>联系</p>
+<ul>
+<li><p><strong>标定联系</strong></p>
+<p><strong>子实体</strong>的实例都是由<strong>它与父实体的联系</strong>而确定的。<strong>父实体的主关键字是子实体主关键字的一部分（构成主键）</strong>；</p>
+<blockquote>
+<p>例如：</p>
+<p>课程 （<strong>课程号</strong>，课程名） - 父实体</p>
+<p>选课（学生号，<strong>课程号</strong>） - 子实体</p>
+</blockquote>
+</li>
+<li><p><strong>非标定联系</strong></p>
+<p>子实体的实例能够被<strong>唯一标识</strong>，而无需依赖与其实体的联系。<strong>父实体的主关键字不是子实体的主关键字（构成外键）</strong>；</p>
+<blockquote>
+<p>例如：</p>
+<p>课程 （<strong>课程号</strong>，课程名） - 父实体</p>
+<p>选课（<strong>选课ID</strong>，学生号，<strong>课程号</strong>） - 子实体</p>
+</blockquote>
+</li>
+<li><p>分类联系</p>
+<p>一个实体是由<strong>一个一般实体实例</strong>及<strong>多个分类实体实例</strong>构成的；</p>
+<blockquote>
+<p>例如：<br>一般实体：人类；（<strong>类</strong>）</p>
+<p>分类实体：学生、工人；（<strong>对象</strong>）</p>
+</blockquote>
+<p><strong>分类实体具有与一般实体相同的主关键字</strong></p>
+<blockquote>
+<p>思考Electronic Music</p>
+<p>BaseItem（<strong>id</strong>）</p>
+<p>^</p>
+<p>|</p>
+<p>EMCard（<strong>id</strong>），EMOptions（<strong>id</strong>）</p>
+</blockquote>
+<p>分类联系引申出<strong>具体化</strong>和<strong>泛化</strong>两种关系（<strong>IS-A</strong>）：</p>
+<ul>
+<li>具体化（<strong>子类</strong>）</li>
+<li>泛化（<strong>抽象父类</strong>）</li>
+</ul>
+</li>
+<li><p>非确定联系（<strong>即实体之间的多对多的联系</strong>）</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="5-2-数据库设计过程"><a href="#5-2-数据库设计过程" class="headerlink" title="5.2 数据库设计过程"></a>5.2 数据库设计过程</h4><h5 id="5-2-1-概述"><a href="#5-2-1-概述" class="headerlink" title="5.2.1 概述"></a>5.2.1 概述</h5><p>共四个流程：</p>
+<ul>
+<li>需求分析</li>
+<li>概念数据库设计</li>
+<li>逻辑数据库设计</li>
+<li>物理数据库设计</li>
+</ul>
+<h5 id="5-2-2-需求分析"><a href="#5-2-2-需求分析" class="headerlink" title="5.2.2 需求分析"></a>5.2.2 需求分析</h5><blockquote>
+<p>目标：理解企业、理解企业业务过程与数据处理流程、 需求分析理解数据处理的性能需求；</p>
+<p>产出：需求分析报告</p>
+</blockquote>
+<p>略</p>
+<h5 id="5-2-3-CDM设计（概念模型，Concept-Data-Model）"><a href="#5-2-3-CDM设计（概念模型，Concept-Data-Model）" class="headerlink" title="5.2.3 CDM设计（概念模型，Concept Data Model）"></a>5.2.3 CDM设计（概念模型，Concept Data Model）</h5><blockquote>
+<p>目标：进一步深入理解企业，对信息源进行抽象，发现信息(属性)之间的内在本质联系，这些本质联系可能隐藏于需求分析得到的信息源中，绘制E-R图。</p>
+<p>产出：概念数据库设计报告</p>
+</blockquote>
+<ul>
+<li><strong>本部分主要明确4个问问题：</strong><ol>
+<li><strong>实体</strong>的发现、划分和定义；</li>
+<li><strong>属性</strong>的发现、分析和定义；</li>
+<li><strong>关键字</strong>的定义；</li>
+<li><strong>联系</strong>的发现、分析和定义；</li>
+<li><strong>概念视图</strong>以及<strong>外部视图</strong>的定义；</li>
+</ol>
+</li>
+<li><strong>设计的两种思路：</strong><ol>
+<li>先全局后局部；</li>
+<li>先局部后全局；</li>
+</ol>
+</li>
+<li><strong>可能产生的冲突：</strong><ol>
+<li><strong>属性</strong>冲突：单位取英尺和米；</li>
+<li><strong>结构</strong>冲突：<ul>
+<li>同一对象在不同应用中的抽象不同；</li>
+<li>同一实体在不同E-R图中属性不同；</li>
+<li>实体之间的联系在不同E-R图中呈现不同类型；</li>
+</ul>
+</li>
+<li><strong>命名</strong>冲突：命名异义，异名同义；</li>
+</ol>
+</li>
+</ul>
+<h5 id="5-2-4-LDM设计（逻辑模型，Logic-Data-Model）"><a href="#5-2-4-LDM设计（逻辑模型，Logic-Data-Model）" class="headerlink" title="5.2.4 LDM设计（逻辑模型，Logic Data Model）"></a>5.2.4 LDM设计（逻辑模型，Logic Data Model）</h5><blockquote>
+<p>目标：用<strong>指定DBMS</strong>要求的模式描述方法，给出概念 数据库的逻辑模式描述；</p>
+<p>产出：逻辑数据库设计报告</p>
+</blockquote>
+<ul>
+<li><p><strong>将E-R图转化为关系模式</strong></p>
+<ul>
+<li><p><strong>实体</strong>转为<strong>关系</strong>；</p>
+</li>
+<li><p><strong>属性</strong>转为<strong>关系属性</strong>；</p>
+<blockquote>
+<p>注意<strong>多值属性的转化</strong>，将<strong>多值属性与所在实体关键字</strong>一起组成一个新的关系；</p>
+</blockquote>
+</li>
+<li><p><strong>关键字</strong>转为<strong>关键字</strong>；</p>
+</li>
+<li><p><strong>联系的转化</strong>：</p>
+<ul>
+<li><p><strong>一对一联系</strong>：若双方<strong>均部分参与</strong>，则<strong>将联系定义为一个新关系</strong>；若联系一方<strong>全部参与</strong>，则将其关键字作为另一方的属性，无需联系集；</p>
+<blockquote>
+<p>例如：宿舍床与同学</p>
+</blockquote>
+</li>
+<li><p><strong>一对多联系</strong>：将1方参与实体的关键字，作为多方参与实体对应关系的属性；</p>
+</li>
+<li><p><strong>多对多联系</strong>：将联系定义为新的关系，<strong>属性为参与双方实体的关键字</strong>；</p>
+</li>
+</ul>
+</li>
+<li><p>弱实体关系转化：</p>
+<p><strong>本身属性</strong> + <strong>所依赖强实体</strong>的关键字，如下图CDM中的Watch实体；</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-116568398/11.png" alt="在这里插入图片描述"></p>
+<p>虽然该实体没有主键，但经过转换后，变为了（<strong>注意，这里的id是我自己加上的，为了消除外键不能是主键的警告</strong>）：<img src="/images/blogs/csdn-116568398/12.png" alt="在这里插入图片描述"></p>
+<p>可以看到，Watch中增加了User和Video关系的主键；</p>
+<ul>
+<li><p>多元联系转换：</p>
+<ul>
+<li>1型：把各个实体主键作为属性；</li>
+<li>2型：新增一个ID作为区分属性；</li>
+<li>更多：可将<strong>多元联系</strong>转换为多个<strong>二元联系</strong>处理；</li>
+</ul>
+</li>
+<li><p><strong>数据库的不正确设计可能带来的影响</strong></p>
+<ul>
+<li><p>冗余</p>
+<ul>
+<li><p>非受控冗余：就像硬编码一样；</p>
+<p><img src="/images/blogs/csdn-116568398/13.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>受控冗余：外键</p>
+</li>
+</ul>
+</li>
+<li><p>插入异常</p>
+</li>
+<li><p>删除异常</p>
+<table>
+<thead>
+<tr>
+<th align="center">游戏名</th>
+<th align="center">类别</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">NFS</td>
+<td align="center">竞速</td>
+</tr>
+<tr>
+<td align="center">Honey Select</td>
+<td align="center">动作</td>
+</tr>
+<tr>
+<td align="center">Diablo II</td>
+<td align="center">RPG</td>
+</tr>
+</tbody></table>
+<p>假设游戏类别仅靠上表维护，那么，如果删除所有<strong>动作</strong>类游戏，那么就丢失了“<strong>动作</strong>”类别；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="5-2-5-PDM设计（物理模型，Physical-Data-Model）"><a href="#5-2-5-PDM设计（物理模型，Physical-Data-Model）" class="headerlink" title="5.2.5 PDM设计（物理模型，Physical Data Model）"></a>5.2.5 PDM设计（物理模型，Physical Data Model）</h5><blockquote>
+<p>目标：结合<strong>指定DBMS物理数据库</strong>管理方法，给出概念数据库的物理模式描述；</p>
+<p>产出：物理数据库设计报告</p>
+</blockquote>
+<ul>
+<li>DBMS选型；</li>
+<li>确定数据库的存储结构，文件类型：堆文件、散列文件或者B-Tree等；</li>
+<li>利用<strong>触发器</strong>实现完整性约束</li>
+<li>访问方式（索引访问，直接访问等）</li>
+</ul>
+<h3 id="6-函数依赖及其公理定理"><a href="#6-函数依赖及其公理定理" class="headerlink" title="6. 函数依赖及其公理定理"></a>6. 函数依赖及其公理定理</h3><h4 id="6-1-函数依赖"><a href="#6-1-函数依赖" class="headerlink" title="6.1 函数依赖"></a>6.1 函数依赖</h4><ul>
+<li><p><strong>定义：</strong></p>
+<p>设R（U）是属性集合U&#x3D;{A1，A2……An}上的一个关系模式，X，Y是U上的两个子集，若对R（U）的任意一个可能的关系r，<strong>r中不可能有两个元组满足在X中的属性值相同而在Y中的属性值不同</strong>，则称“X函数决定Y”或“Y函数依赖于X”，记作 X → Y；</p>
+<blockquote>
+<p>即</p>
+<p>给定一个关系，给定两个属性组X和Y，且X中对应值相同的元组其Y中对应值必定相同，那么Y就函数依赖于X；</p>
+</blockquote>
+</li>
+<li><p><strong>函数依赖性质</strong>：</p>
+<ul>
+<li>若X → Y，但Y不包含于X，那么称X → Y为<strong>非平凡</strong>的函数依赖；</li>
+<li>若X → Y，则任意两个元组，若X上值相等，则Y上值必然相等,则称X为<strong>决定因素</strong>；</li>
+<li>若X → Y，Y → X，则记作 X ←→ Y；</li>
+<li>若Y不函数依赖于X，则记作 X （！→ ）Y；</li>
+<li>X → Y，有基于<strong>模式R</strong>的，则要求对<strong>任意关系r</strong>均成立；有基于<strong>具体关系r</strong>的，则要求对<strong>某一关系r</strong>成立；</li>
+<li>若对某一关系r的某属性集X，r中无X上相等的两个元组存在，则 X → Y 一定成立；</li>
+</ul>
+</li>
+<li><p>举例：</p>
+<p>GAME（游戏编号，游戏名，厂家ID，厂家名）</p>
+<ol>
+<li>游戏编号 → {游戏名、厂家ID、厂家名}；</li>
+<li>厂家ID → 厂家名；</li>
+</ol>
+</li>
+</ul>
+<h4 id="6-2-部分或完全函数依赖"><a href="#6-2-部分或完全函数依赖" class="headerlink" title="6.2 部分或完全函数依赖"></a>6.2 部分或完全函数依赖</h4><ul>
+<li><p><strong>定义</strong></p>
+<p>在R（U）中，若 X → Y，且对X的任何真子集X‘，都有<strong>Y不函数依赖于X’</strong>，则称Y完全函数依赖于X，记为 X （→ f） Y，否则，称Y部分函数依赖于X，记作X （→ p） Y；</p>
+<blockquote>
+<p>即</p>
+<p>去掉X中的任意个元素，Y都不函数依赖于X，那么完全函数依赖。完全函数依赖保证X中<strong>无多余元素</strong>；</p>
+<p>X中<strong>存在多余元素</strong>，则Y部分函数依赖于X；</p>
+</blockquote>
+</li>
+<li><p>举例：</p>
+<p>GAME（<strong>游戏编号</strong>，<strong>鉴赏家编号</strong>，<strong>鉴赏家昵称</strong>，评论）</p>
+<ol>
+<li>{游戏编号、鉴赏家编号}（ → f） GAME</li>
+<li>{游戏编号、鉴赏家编号}（ → p） 鉴赏家昵称（参见第3条）</li>
+<li>鉴赏家编号 → 鉴赏家昵称</li>
+</ol>
+</li>
+</ul>
+<h4 id="6-3-传递函数依赖"><a href="#6-3-传递函数依赖" class="headerlink" title="6.3 传递函数依赖"></a>6.3 传递函数依赖</h4><ul>
+<li><p>定义</p>
+<p>在R（U）中，若X → Y，Y → Z，且X → Y、Y → Z为非平凡依赖，Z不包含于X，Y （！→）X，则称函数 Z传递函数依赖于X；</p>
+</li>
+<li><p>示例：</p>
+<p>商店（商店，商品，商品经营部，经营部经理）</p>
+<ol>
+<li>{商店，商品} → {商店，商品经营部}；</li>
+<li>{商店，商品经营部} → 经营部经理；</li>
+</ol>
+</li>
+</ul>
+<h4 id="6-4-候选键"><a href="#6-4-候选键" class="headerlink" title="6.4 候选键"></a>6.4 候选键</h4><ul>
+<li><p>定义</p>
+<p>设K为R（U）中的属性或属性组，若 K （→ f） U，则称K为R（U）上的<strong>候选键</strong>；若此时<strong>S包含K</strong>，则称S为R的<strong>超键（Super Key）</strong>；</p>
+</li>
+</ul>
+<h4 id="6-5-逻辑蕴含"><a href="#6-5-逻辑蕴含" class="headerlink" title="6.5 逻辑蕴含"></a>6.5 逻辑蕴含</h4><ul>
+<li><p>定义</p>
+<p>可<strong>由函数依赖集合推导而出</strong></p>
+</li>
+</ul>
+<h4 id="6-6-闭包"><a href="#6-6-闭包" class="headerlink" title="6.6 闭包"></a>6.6 闭包</h4><ul>
+<li><p>定义</p>
+<p><strong>被F逻辑蕴涵的所有函数依赖集合称为F的闭包</strong>（Closure），记作 F+；</p>
+</li>
+</ul>
+<h4 id="6-7-关于函数依赖的公理和定理"><a href="#6-7-关于函数依赖的公理和定理" class="headerlink" title="6.7 关于函数依赖的公理和定理"></a>6.7 关于函数依赖的公理和定理</h4><ol>
+<li><p><strong>阿姆斯特朗定律</strong></p>
+<p>设R（U）是属性集U&#x3D;{A1,A2,…,An}上的一个关系模式，<strong>F为R（U）的一组函数依赖</strong>，记为R（U, F）, 则有如下规则成立</p>
+<ul>
+<li>**自反律：**若Y包含于X包含于U，则X→Y被F逻辑蕴含；（X→Y为平凡依赖）</li>
+<li>**增广率：**若X → Y ∈ F，且Z包含于U，则 XZ → YZ被F逻辑蕴含；（**或：**若X → Y ∈ F，且V包含于W，则 XW → YV被F逻辑蕴含）</li>
+<li>**传递率：**若X → Y ∈ F，且Y → Z，则X → Z 被F逻辑蕴含；</li>
+</ul>
+</li>
+<li><p><strong>阿姆斯特朗定律推论</strong></p>
+<ul>
+<li>**合并律：**若 X → Y 且 X → Z，则X → YZ；</li>
+<li>**伪传递律：**若X→Ｙ且WY→Z，则XW→Z；</li>
+<li>**分解律：**若X→Y，且Z包含于Y，则X→Z；</li>
+</ul>
+</li>
+</ol>
+<h4 id="6-8-属性集闭包"><a href="#6-8-属性集闭包" class="headerlink" title="6.8 属性集闭包"></a>6.8 属性集闭包</h4><ul>
+<li><p>定义</p>
+<p>对R（U, F）, X包含于U, U &#x3D; { A1,A2,…,An}, 令：</p>
+<p>X（+F）&#x3D; { Ai | 用阿姆斯特朗定律可从F导出 X → Ai }，称X（+F）为X关于F的属性集闭包；</p>
+</li>
+<li><p><strong>重要定理</strong></p>
+<p>X → Y，当且仅当 Y 包含于 X（+F）</p>
+<blockquote>
+<p>简单理解：</p>
+<p>X → Y，说明Y的每个属性可由X推出，那么Y的每个属性一定在X的闭包集里；</p>
+<p>反之，</p>
+<p>由于Y包含于X的闭包集，所以X能够推出Y的每一个属性，所以X → Y；</p>
+</blockquote>
+</li>
+<li><p>** <strong>属性集闭包求解步骤</strong></p>
+<blockquote>
+<p>计算属性集X关于一组函数依赖F的属性闭包；</p>
+<p><strong>简单来讲，就是不断迭代，寻找每一个V→W∈F，然后利用手里的X推出新的属性，直到推不出为止</strong></p>
+</blockquote>
+<ol>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo>&#x3D;</mo><mi>X</mi><mo separator="true">,</mo><mi>i</mi><mo>&#x3D;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X^&amp;#123;(i)&amp;#125;&#x3D;X,i&#x3D;0</annotation></semantics></math></span></p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>B</mi><mo>&#x3D;</mo><mo stretchy="false">&amp;#123;</mo><mi>A</mi><mi mathvariant="normal">∣</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∃</mi><mi>V</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi mathvariant="normal">∃</mi><mi>W</mi><mo stretchy="false">)</mo><mi>V</mi><mo>→</mo><mi>W</mi><mo>∈</mo><mi>F</mi><mo>∧</mo><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo>⊆</mo><mi>V</mi><mo>∧</mo><mi>A</mi><mo>⊆</mo><mi>W</mi><mo stretchy="false">&amp;#125;</mo></mrow><annotation encoding="application/x-tex">B &#x3D; &amp;#123; A | (\exists V)(\exists W)V\rightarrow W \in F \wedge X^&amp;#123;(i)&amp;#125; \subseteq V\wedge A \subseteq W &amp;#125;</annotation></semantics></math></span></p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo>&#x3D;</mo><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo>∪</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">X^&amp;#123;(i + 1)&amp;#125; &#x3D; X^&amp;#123;(i)&amp;#125; \cup B</annotation></semantics></math></span></p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>i</mi><mi>f</mi><mo>:</mo><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo mathvariant="normal">≠</mo><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo separator="true">,</mo><mi>t</mi><mi>h</mi><mi>e</mi><mi>n</mi><mo>:</mo><mi>i</mi><mo>&#x3D;</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">if : X^&amp;#123;(x+1)&amp;#125; \neq X^&amp;#123;(i)&amp;#125;,then: i&#x3D;i+1</annotation></semantics></math></span></p>
+</li>
+<li><p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>X</mi><mi>F</mi><mo>+</mo></msubsup><mo>&#x3D;</mo><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">X^+_F &#x3D; X^&amp;#123;(i)&amp;#125;</annotation></semantics></math></span></p>
+</li>
+</ol>
+</li>
+</ul>
+<h4 id="6-9-覆盖"><a href="#6-9-覆盖" class="headerlink" title="6.9 覆盖"></a>6.9 覆盖</h4><ul>
+<li><p>定义</p>
+<p>对R（U）上的两个函数依赖集合F、G，如果F+ &#x3D; G+，则称F和G是等价的，也称F覆盖G或者G覆盖F。</p>
+</li>
+</ul>
+<h4 id="6-10-最小覆盖"><a href="#6-10-最小覆盖" class="headerlink" title="6.10 最小覆盖"></a>6.10 最小覆盖</h4><ul>
+<li><p>引理</p>
+<p>每个函数依赖集F可被<strong>一个其右端至多有一个属性的函数依赖之集G覆盖</strong></p>
+<blockquote>
+<p>G &#x3D; {X→A|X→Y ∈ F 且 A ∈ Y}</p>
+</blockquote>
+<p>例如：</p>
+<p>F &#x3D; { X → {Y, Z} }</p>
+<p>则</p>
+<p>G &#x3D; { X → Y，X → Z }</p>
+<p>此时F+ &#x3D; {X → {Y, Z}，X → Y，X → Z } &#x3D; G+</p>
+</li>
+<li><p><strong>最小覆盖</strong></p>
+<p>若F满足以下条件，则称F为最小覆盖（minimal Cover）或最小依赖集：</p>
+<ul>
+<li><p>F中每个函数依赖的<strong>右部是单个属性</strong>；</p>
+<blockquote>
+<p>单属性</p>
+</blockquote>
+</li>
+<li><p>对任何X→A∈F, 有F - { X→A }不等价于F；</p>
+<blockquote>
+<p>去掉后就不等价</p>
+</blockquote>
+</li>
+<li><p>对任何X→A∈F, Z包含于X，（F - { X→A }）∪ {Z → A}不等价于F；</p>
+<blockquote>
+<p>更换后不等价</p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="6-11-多值依赖"><a href="#6-11-多值依赖" class="headerlink" title="6.11 多值依赖"></a>6.11 多值依赖</h4><ul>
+<li><p>定义：</p>
+<p>对R（U），设X，Y包含于U，若对于R（U）的任一关系r，若元组t∈r，s∈r，t[X] &#x3D; s[X]，则必有u∈r，v∈r，使得：</p>
+<ul>
+<li>u[X] &#x3D; v[X] &#x3D; t[X] &#x3D; s[X]</li>
+<li>u[Y] &#x3D; t[Y] 且 u[U-X-Y] &#x3D; s[U-X-Y]</li>
+<li>v[Y] &#x3D; s[Y] 且 v[U-X-Y] &#x3D; t[U-X-Y]</li>
+</ul>
+<p>均成立，则称Y多值依赖于X，或X多值决定Y，记作X→→Y</p>
+<blockquote>
+<p>简而言之</p>
+<p>对于关系r而言，若有两个元组X相同，Y不同，但<strong>将Y交换</strong>后，这两个元组仍然存在于关系r之中，这就意味着X→→Y；</p>
+</blockquote>
+</li>
+<li><p><strong>多值依赖性质</strong></p>
+<ul>
+<li>直观地，对于<strong>X给定值</strong>，<strong>Y有一组值与之对应</strong>（0或n个）且<strong>这组Y值不以任何方式与U-X-Y中属性值相联系</strong>，则有X→→Y；</li>
+<li>若交换<strong>t, s</strong> 的Y值而得到的新元组仍在r中，则X→→Y；</li>
+<li>X, Y 可相交，<strong>u,v</strong>可以与<strong>t,s</strong>相同；</li>
+<li><strong>函数依赖</strong>是<strong>多值依赖</strong>的特例；（Y值相同）</li>
+<li>令Z&#x3D;U-X-Y,有X→→Z, 若Z&#x3D;空, 则必有X→→Y；</li>
+</ul>
+</li>
+<li><p>多值依赖示例</p>
+<p>R &#x3D; {课程名C，教师名T，上课时间H，教室R，学生名S，成绩G}，则有：</p>
+<p>C→→HR，T→→HR（时间、教室，与上课的人、上课的教师、学生等可视为无关）；</p>
+<p><strong>即：同一门课或同一个教师对同一批学生可以在不同教室，不同时间上课；</strong></p>
+<p>但，<strong>不存在</strong>C→→H和C→→R（时间与教室相关）</p>
+</li>
+</ul>
+<h4 id="6-12-多值依赖公理及定理"><a href="#6-12-多值依赖公理及定理" class="headerlink" title="6.12 多值依赖公理及定理"></a>6.12 多值依赖公理及定理</h4><ul>
+<li><p>阿姆斯特朗定律</p>
+<ol>
+<li><p><strong>多值依赖互补律：</strong> 若X→→Y，则X→→Z，其中Z &#x3D; U - X - Y；</p>
+</li>
+<li><p><strong>多值依赖增广律：</strong> 若X→→Y且<strong>V包含于W</strong>，则WX→→VY；</p>
+</li>
+<li><p><strong>多值依赖传递律：</strong> 若X→→Y，Y→→Z，则X →→ Z - Y；</p>
+<blockquote>
+<p>考虑：</p>
+<p>若C→→HR，HR→→H，则H并非多值依赖于C；</p>
+<p>而C→→（R-HR），C→→空集</p>
+</blockquote>
+</li>
+<li><p>若X→Y，则X→→Y；</p>
+</li>
+<li><p>若X→→Y，Z包含于Y，且对于某个<strong>与Y不相交的W</strong>，W→Z，有X→Z；</p>
+</li>
+</ol>
+</li>
+<li><p>阿姆斯特朗定律推论</p>
+<ul>
+<li><p><strong>多值依赖合并律：</strong> 若X→→Y且X→→Z，则X→→YZ；</p>
+</li>
+<li><p><strong>多值依赖伪传递律：</strong> 若X→→Y且WY→→Z，则X→→Z-WY</p>
+</li>
+<li><p><strong>混合伪传递律：</strong> 若X→→Y，XY→Z，则X→Z-Y</p>
+</li>
+<li><p><strong>多值依赖分解律：</strong> 若X→→Y，X→→Z则X→→Y-Z，X→→Z-Y，X→→Y∩Z</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="7-范式"><a href="#7-范式" class="headerlink" title="7. 范式"></a>7. 范式</h3><h4 id="7-1-第一范式（原子性）"><a href="#7-1-第一范式（原子性）" class="headerlink" title="7.1 第一范式（原子性）"></a>7.1 第一范式（原子性）</h4><ul>
+<li><p>定义：</p>
+<p>1NF，若关系模式R（U）中关系的<strong>每个分量都不可分</strong>，则称R（U）属于第一范式，记作：R（U）∈ 1NF</p>
+</li>
+<li><p>示例</p>
+<p><code>STAR(name, addr(street, city))</code></p>
+<p>STAR不属于1NF，因为字段<code>addr</code> 包含了两个属性，非原子；</p>
+<p><strong>解决方案：</strong></p>
+<ol>
+<li><code>STAR(name,addr)</code></li>
+<li><code>STAR(name,street,city)</code></li>
+</ol>
+</li>
+</ul>
+<h4 id="7-2-第二范式（非主属性的完全函数依赖）"><a href="#7-2-第二范式（非主属性的完全函数依赖）" class="headerlink" title="7.2 第二范式（非主属性的完全函数依赖）"></a>7.2 第二范式（非主属性的完全函数依赖）</h4><ul>
+<li><p>定义：</p>
+<p>若<strong>R（U）∈ 1NF</strong>，且U中的每一<strong>非主属性****完全函数依赖</strong>于<strong>候选键</strong>，则称<strong>R（U）∈2NF</strong></p>
+</li>
+<li><p>示例</p>
+<p>R（S#，Sname，Sclass，CName，Grade）</p>
+<p>函数依赖：</p>
+<ul>
+<li><p>S# → {Sname，Sclass}</p>
+</li>
+<li><p>{S#，CName} → Grade</p>
+</li>
+<li><p>{S#，CName} → R &#x3D;&gt; S#，CName是主属性</p>
+</li>
+</ul>
+<p>但</p>
+<p>{S#，CName}（ → p）Sname，<strong>非主属性Sname部分函数依赖于候选键</strong>，因此，R不属于2NF；</p>
+<p><strong>对其进行分解即可：</strong></p>
+<p>R1（S#，Sname，Sclass）与R2（S#，CName，Grade）</p>
+</li>
+</ul>
+<h4 id="7-3-第三范式（候选键无传递依赖）"><a href="#7-3-第三范式（候选键无传递依赖）" class="headerlink" title="7.3 第三范式（候选键无传递依赖）"></a>7.3 第三范式（候选键无传递依赖）</h4><ul>
+<li><p>定义：</p>
+<p>若R（U，F）∈ 2NF，且R中不存在这样的情况：<strong>候选键X</strong>，<strong>属性组Y</strong>包含于U和<strong>非主属性A</strong>，且<strong>A不属于X</strong>，<strong>A不属于Y</strong>，<strong>Y不包含于X</strong>，Y（！→）X，使得X → Y，Y → A成立，则称R（U）∈3NF；</p>
+</li>
+<li><p>示例：</p>
+<p>学生（学号、系号、系主任）</p>
+<p><strong>函数依赖：</strong></p>
+<p>学号 → 系号，系号 → 系主任</p>
+<p>学号 （→ f）学生，即学号为<strong>候选键</strong>；</p>
+<p>于是<strong>非主属性系主任</strong>与<strong>候选键学号</strong>产生传递函数依赖，因此，不属于3NF；</p>
+<p>修改为：</p>
+<p>R1（学号，系号），R2（系号，系主任）</p>
+</li>
+<li><p><strong>3NF分解方法</strong>：</p>
+<p><strong>将每一个函数依赖单独组成一个关系</strong></p>
+</li>
+</ul>
+<h4 id="7-3-Boyce-Codd范式（关系中的依赖必含候选键-超键-）"><a href="#7-3-Boyce-Codd范式（关系中的依赖必含候选键-超键-）" class="headerlink" title="7.3+ Boyce-Codd范式（关系中的依赖必含候选键[超键]）"></a>7.3+ Boyce-Codd范式（关系中的依赖必含候选键[超键]）</h4><ul>
+<li><p>定义：</p>
+<p>若R（U，F）∈1NF，若对于任何 X → Y ∈ F（或X → A ∈ F），当Y不包含于X（或A不属于X）时，<strong>X必含有候选键（即，X为超键）</strong>，则称R（U）∈ BCNF；</p>
+</li>
+<li><p>示例：</p>
+<p>选课（学号，课程号，教师编号）</p>
+<p><strong>函数依赖：</strong></p>
+<p>{学号，课程号} → 教师编号，教师编号 → 课程号；</p>
+<p>其中，<strong>教师编号不为候选键</strong>，于是关系<strong>选课</strong>不属于BCNF；</p>
+<p>修改为：</p>
+<p>R1（学号，课程号），R2（课程号，教师编号）；</p>
+</li>
+<li><p>算法：</p>
+<p>将左侧<strong>不含候选键的函数依赖</strong>单独组成一个关系, 将<strong>包含候选键的组成一关系</strong>；</p>
+</li>
+</ul>
+<h4 id="7-4-第四范式（X必为超键）"><a href="#7-4-第四范式（X必为超键）" class="headerlink" title="7.4 第四范式（X必为超键）"></a>7.4 第四范式（X必为超键）</h4><ul>
+<li><p>定义：</p>
+<p>设R（U）∈ 1NF，D是其上的一组依赖（<strong>函数依赖，多值依赖</strong>），对任意 X →→ Y ∈ D，<strong>若Y非空</strong>，<strong>Y不包含于X</strong>，<strong>XY不等于U</strong>，<strong>X为超键</strong>，则称R（U）∈ 4NF</p>
+</li>
+</ul>
+<h4 id="7-5-第五范式"><a href="#7-5-第五范式" class="headerlink" title="7.5 第五范式"></a>7.5 第五范式</h4><h5 id="7-5-1-模式分解"><a href="#7-5-1-模式分解" class="headerlink" title="7.5.1 模式分解"></a>7.5.1 模式分解</h5><ul>
+<li><p>定义：</p>
+<p>关系模式R（U）的分解是指用R的一组子集p &#x3D; {R1（U1），R2（U2）……Rk（Uk）}来代替它。其中U &#x3D; <strong>U1</strong>∪<strong>U1</strong>∪……∪<strong>Uk</strong></p>
+<blockquote>
+<p>对于关系模式R的任一关系r，它向p的投影连接记为mp（r）：<br>mp（r） &#x3D; ΠR1（r）⋈ ΠR2（r）⋈ ……⋈ ΠRk（r）</p>
+<p><strong>mp（r）即各个子关系模式的连接</strong>；</p>
+</blockquote>
+<p>模式分解需要关注两个问题：</p>
+<ul>
+<li>分解的<strong>无损连接性</strong>；（<strong>连接后的关系元组多于原关系</strong>）</li>
+<li>分解的<strong>保持依赖性</strong>；（<strong>原关系的所有依赖都没丢失</strong>）</li>
+</ul>
+</li>
+<li><p><strong>引理：</strong></p>
+<p>设R为一关系模式，p&#x3D;{R1，……，Rk}是R的一个分解，r是R的任一关系，且<strong>ri &#x3D; ΠRi（r）</strong>，则有下述规则成立：</p>
+<ol>
+<li><p>r 包含于 mp（r）；</p>
+<blockquote>
+<p>意味着<strong>原关系</strong>一定包含于<strong>子关系的连接</strong>；</p>
+</blockquote>
+</li>
+<li><p>若s &#x3D; mp（r），则ΠRi（s）&#x3D; ri；</p>
+<blockquote>
+<p>意味着<strong>子关系的连接</strong>向<strong>某个子关系投影</strong>的结果等于<strong>该子关系</strong>；</p>
+</blockquote>
+</li>
+<li><p>mp（mp（r））&#x3D; mp（r）；</p>
+<blockquote>
+<p>意味着<strong>子关系的连接拆分后再做连接</strong>的结果与<strong>原关系拆分后再做连接</strong>的<strong>结果相同</strong>；</p>
+</blockquote>
+</li>
+</ol>
+</li>
+</ul>
+<h5 id="7-5-2-无损连接分解"><a href="#7-5-2-无损连接分解" class="headerlink" title="7.5.2 无损连接分解"></a>7.5.2 无损连接分解</h5><ul>
+<li><p>定义：</p>
+<p>对于关系模式R（U，F），U是属性全集，<strong>F是函数依赖集合</strong>，p &#x3D; {R1，……，Rk}是R的一个分解，如果对于R的任何<strong>满足函数依赖集F的关系r</strong>，**有r &#x3D; mp（r），**则称p是R相对于F的一个无损连接分解；</p>
+</li>
+<li><p><strong>检验算法：</strong></p>
+<p>输入：关系模式 R &#x3D; A1A2……An，函数依赖集F，分解 p &#x3D; {R1，……，Rk}</p>
+<p>输出：p是否是无损连接分解；</p>
+<p><strong>方法：</strong></p>
+<ol>
+<li><p>构造一个<strong>k行n列</strong>表，可称为<strong>Rp</strong>表。其中第j列对应于Aj，第i行对应于Ri；若Aj∈Ri，则Rp表中第i行，第j列位置填写符号aj，否则填写bij；</p>
+</li>
+<li><p>根据 X → Y ∈ F，对Rp表进行修改：</p>
+<p>给定 X → Y，寻找<strong>X属性取值相同的行</strong>，用其值重置Y属性值（a或b）；</p>
+</li>
+<li><p>修改后，若有一行变为全a，则p是无损连接分解，否则为有损连接分解；</p>
+</li>
+</ol>
+</li>
+<li><p><strong>重要结论：</strong></p>
+<p>设F是关系模式R上的一个函数依赖集合。p&#x3D;{R1，R2}是R的一个分解，则：<strong>当且仅当R1∩R2→R1-R2或者R1∩R2→R2-R1属于F+时</strong>，p是<strong>关于F无损连接</strong>的；</p>
+</li>
+</ul>
+<h5 id="7-5-3-保持依赖分解"><a href="#7-5-3-保持依赖分解" class="headerlink" title="7.5.3 保持依赖分解"></a>7.5.3 保持依赖分解</h5><ul>
+<li><p>定义：</p>
+<p>对于关系模式R（U，F），U是属性全集，F是函数依赖集合，p&#x3D;{R1，……，Rk}是R的一个分解，如果在<strong>ΠRi（F）</strong>中的<strong>所有依赖之并集</strong>（i&#x3D;1，……，k），逻辑蕴含F的每个依赖，则称分解p保持依赖集F。</p>
+<p>其中，ΠRi（F）是F在Ri上的投影，即F中的任一投影X →Y ，如果<strong>X，Y均包含于Ri</strong>，则 <strong>X → Y ∈ΠRi（F）</strong>；</p>
+<blockquote>
+<p>注意：</p>
+<ul>
+<li>保持依赖的分解可能不是无损连接；</li>
+<li>无损链接的分解可能不是保持依赖；</li>
+</ul>
+<p>例如：</p>
+<p>R（城市，街区，邮编），F &#x3D; { {城市、街区} → 邮编，邮编 → 城市}</p>
+<p>令城市 &#x3D; C，街区 &#x3D; S，邮编 &#x3D; Z</p>
+<p>则：F &#x3D; {CS → Z，Z → C}</p>
+<p>给出分解：p &#x3D; {R1（SZ），R2（CZ）}</p>
+<p><strong>无损连接吗？</strong></p>
+<p>R1 ∩ R2 &#x3D; Z</p>
+<p>R1 - R2 &#x3D; S</p>
+<p>R2 - R1 &#x3D; C</p>
+<p>由于Z → C &#x3D;&gt; R1 ∩ R2→R2 - R1，故是无损连接；</p>
+<p><strong>保持依赖吗？</strong></p>
+<p>ΠR1（F） &#x3D; { }</p>
+<p>ΠR2（F） &#x3D; { Z → C }</p>
+<p>ΠR1（F）∪ ΠR2（F） &#x3D; { Z → C }，可见， 并不逻辑蕴含CS → Z，故不保持依赖</p>
+</blockquote>
+</li>
+<li><p><strong>检验算法：</strong></p>
+<p>令 G &#x3D; ∪（i &#x3D; 1 to k）ΠRi（F），只需检查G是否覆盖F即可，具体算法如下：</p>
+<ol>
+<li><p>首先对每个 X → Y ∈ F，计算G中的X关于G的属性闭包：（<strong>若X不包含于Ri，则不需计算了</strong>，因为G &#x3D; ∪（i &#x3D; 1 to k）ΠRi（F），说明ΠRi（F）中不存在X，因此必然无法推出X → Y）</p>
+<p>Z &#x3D; X；</p>
+<p>While Z 变化 DO</p>
+<p>​ For i &#x3D; 1 to k DO</p>
+<p>​ Z &#x3D; Z ∪ （（Z ∩ Ri）+ （G）∩ Ri）</p>
+<blockquote>
+<p>为何求关于G的属性闭包？</p>
+<p>我们想要证明的是 G 能够逻辑蕴含 X → Y；</p>
+<p>由分解律，如果能够证明存在 <strong>Z 包含 Y</strong>，使得 X → Z能够被G逻辑蕴含即可；</p>
+<p>而 X → Z 当且仅当 Z 包含于 X+（G），即 X 关于 G 的属性闭包；</p>
+<p>因此，我们需要<strong>求得X关于G的属性闭包</strong>；</p>
+</blockquote>
+</li>
+<li><p>判断G是否逻辑蕴含X → Y：Z 包含 Y，则G逻辑蕴含X→Y；</p>
+</li>
+<li><p>判断p是否保持依赖：若<strong>G逻辑蕴含F</strong>，则<strong>说明p是保持依赖的分解</strong>；</p>
+</li>
+</ol>
+</li>
+</ul>
+<h5 id="7-5-4-无损连接分解为BCNF算法"><a href="#7-5-4-无损连接分解为BCNF算法" class="headerlink" title="7.5.4 无损连接分解为BCNF算法"></a>7.5.4 无损连接分解为BCNF算法</h5><ol>
+<li>令p &#x3D; {R}</li>
+<li>对每个模式 s ∈ p，若s 不属于BCNF，则s上必有X → A成立，且X不是s的超键，且A不属于X，用模式s1，s2代替s。s1 &#x3D; {A，X}，s2 &#x3D; {s - A}；</li>
+<li>重复步骤2，直到p中关系模式达到BCNF；</li>
+</ol>
+<p><strong>为啥无损？</strong></p>
+<p>分解后的关系</p>
+<p>s1 ∩ s2 &#x3D; X；</p>
+<p>s1 - s2 &#x3D; A</p>
+<p>于是：</p>
+<p>s1 ∩ s2 → s1 - s2，故对s的分解是无损的；</p>
+<blockquote>
+<p>故简而言之：</p>
+<p>把含有候选键的关系放一起，把不含候选键的关系放一起；</p>
+</blockquote>
+<h5 id="7-5-5-保持依赖分解为3NF算法"><a href="#7-5-5-保持依赖分解为3NF算法" class="headerlink" title="7.5.5 保持依赖分解为3NF算法"></a>7.5.5 保持依赖分解为3NF算法</h5><ol>
+<li>把R中不出现在F中的属性去掉并单独组成一模式；</li>
+<li>对F中的任一 X→ A，则以XA组成一模式；若有X→A1，X→A2……X→Am都属于F，则以XA1A2……Am组成一模式（将n个模式合并为一个模式）；</li>
+<li>取p为上述模式之集合，p即为所求；</li>
+</ol>
+<blockquote>
+<p>简而言之，</p>
+<p>若要保证F中的每个依赖在p中都出现，则直接拿F中的依赖构建关系即可；</p>
+<p>做法为：将左端相同的函数依赖组成一个关系；</p>
+</blockquote>
+<h5 id="7-5-6-既保持依赖又无损连接的分解（3NF）"><a href="#7-5-6-既保持依赖又无损连接的分解（3NF）" class="headerlink" title="7.5.6 既保持依赖又无损连接的分解（3NF）"></a>7.5.6 既保持依赖又无损连接的分解（3NF）</h5><p>设σ是按<strong>7.5.5算法</strong>构造的R的一个<strong>第三范式分解</strong>，X是R的候选键，则：t &#x3D; σ ∪ {X}将是R的一个分解，且<strong>该分解中的所有关系模式是第三范式</strong>的，t有保持依赖和无损性；</p>
+<h5 id="7-5-7-无损连接分解为4NF（存疑）"><a href="#7-5-7-无损连接分解为4NF（存疑）" class="headerlink" title="7.5.7 无损连接分解为4NF（存疑）"></a>7.5.7 无损连接分解为4NF（存疑）</h5><ol>
+<li>令p &#x3D; {R}；</li>
+<li>对每个模式 s ∈ p，若s 不属于4NF，则s上必有X →→ Y成立，且X不是s的超键，且Y - X 非空，XY不为s，令Z &#x3D; s - Y - X？，显然有X →→ Z（交换律），此时用模式s1，s2代替s。s1 &#x3D; {Y，X}，s2 &#x3D; {Z}；</li>
+<li>重复步骤2，直到p中全部关系模式都达到4NF；</li>
+</ol>
+<h5 id="7-5-8-连接依赖"><a href="#7-5-8-连接依赖" class="headerlink" title="7.5.8 连接依赖"></a>7.5.8 连接依赖</h5><ul>
+<li><p>定义</p>
+<p>设R为一关系模式，p &#x3D; {R1，R2……Rn}为R的一个分解，若对R的任一关系r均有：r（n目） &#x3D; ΠR1（r）⋈ ΠR2（r）⋈ ……⋈ ΠRk（r），则称R满足n目连接依赖，记为JD[R1，…… ，Rn]，或n-JD（连接依赖好像就是无损连接）</p>
+</li>
+</ul>
+<h5 id="7-5-9-第五范式（无损链接分解各模式必含候选键）"><a href="#7-5-9-第五范式（无损链接分解各模式必含候选键）" class="headerlink" title="7.5.9 第五范式（无损链接分解各模式必含候选键）"></a>7.5.9 第五范式（无损链接分解各模式必含候选键）</h5><p>当且仅当<strong>关系模式R的每个连接依赖均按其候选键进行连接运算</strong>时(均由<strong>R的候选键所隐含</strong>)，则称 R ∈ 5NF；</p>
+<blockquote>
+<p>第五范式消除了<strong>不按候选键连接的连接依赖</strong>（<strong>R的无损连接分解中各模式必含有一个候选键</strong>）</p>
+</blockquote>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/05/09/csdn-116568547/">← 数据库复习 - PART3 - 物理存储实现</a>
+        <a rel="next" href="/2021/05/06/csdn-116448067/">数据库复习 - PART1 - 数据库基本运用 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

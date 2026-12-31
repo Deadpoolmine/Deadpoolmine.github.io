@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>WebSQL本地数据库详解及个人心得体会 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2019/08/28/csdn-100115531/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="WebSQL本地数据库详解及个人心得体会 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2019/08/28/csdn-100115531/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>WebSQL本地数据库详解及个人心得体会</h1>
+      <div class="post-meta">
+        <time datetime="2019-08-28T13:05:59.000Z">2019-08-28</time>
+        
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-100115531" data-base="1190">1,190</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="WebSQL基本语法"><a href="#WebSQL基本语法" class="headerlink" title="WebSQL基本语法"></a>WebSQL基本语法</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">WebSQL是一个轻量级的本地数据库，可以利用JS，以较为简洁的语法调用。</span><br></pre></td></tr></table></figure>
+
+<h3 id="建立或打开WebSQL数据库"><a href="#建立或打开WebSQL数据库" class="headerlink" title="建立或打开WebSQL数据库"></a>建立或打开WebSQL数据库</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">话不多说，直接上代码。</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> db = <span class="title function_">openDatabase</span>(<span class="string">&#x27;Info&#x27;</span>,<span class="string">&#x27;1.0&#x27;</span>,<span class="string">&#x27;Rigister And Login&#x27;</span>,<span class="number">1024</span> * <span class="number">1024</span>);</span><br></pre></td></tr></table></figure>
+
+<p>openDatabase为我们创建了一个<strong>大小为1024 * 1024</strong>，<strong>版本号为1.0</strong>，<strong>名称为</strong>Info的数据库，其中Rigister And Login是对该数据库的描述，db是该数据库对象。<strong>值得一提的是</strong>，如果Info数据库本就存在，那么openDatabase会打开该数据库。该数据库可以按按下F12-&gt;选中Application-&gt;Web SQL的操作顺序查看。<br><img src="/images/blogs/csdn-100115531/1.png" alt="在这里插入图片描述"></p>
+<h3 id="由数据库发起一项事务"><a href="#由数据库发起一项事务" class="headerlink" title="由数据库发起一项事务"></a>由数据库发起一项事务</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">由db，即Info数据库发起一项事务的结构如下。</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>) &#123;</span><br><span class="line">      <span class="comment">//事务内容</span></span><br><span class="line">      <span class="keyword">var</span> sql = <span class="string">&#x27;SQL query&#x27;</span>;<span class="comment">//这里是sql语句</span></span><br><span class="line">      contex.<span class="title function_">executeSql</span>(sql);</span><br><span class="line">   &#125;);</span><br></pre></td></tr></table></figure>
+
+<h4 id="建立数据表"><a href="#建立数据表" class="headerlink" title="建立数据表"></a>建立数据表</h4><blockquote>
+<p>光有数据库可不行，的建立一张用来存储数据的数据表</p>
+</blockquote>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">现在我们由db发起建立数据表的事务。</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>) &#123;</span><br><span class="line">   	contex.<span class="title function_">executeSql</span>(<span class="string">&#x27;create table if not exists userinfo(user_id unique,user_name,password)&#x27;</span>) </span><br><span class="line">   &#125;);</span><br></pre></td></tr></table></figure>
+
+<p>我们可以按F12在Web SQL的子目录中找到我们新建的数据表userinfo。其中create table if not exists userinfo（）中的<strong>user_id, user_name, password</strong>为该数据表的字段。<br><img src="/images/blogs/csdn-100115531/2.png" alt="在这里插入图片描述"></p>
+<h4 id="循环遍历查询某数据库表的值"><a href="#循环遍历查询某数据库表的值" class="headerlink" title="循环遍历查询某数据库表的值"></a>循环遍历查询某数据库表的值</h4><blockquote>
+<p>如果我们需要查找某个用户名为Deadpool的用户，那么我们就得查询userinfo数据表</p>
+</blockquote>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">现在我们由db发起查询数据表的事务</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>)&#123;</span><br><span class="line">	contex.<span class="title function_">executeSql</span>(<span class="string">&#x27;select * from userinfo&#x27;</span>,[],<span class="keyword">function</span>(<span class="params">con,data</span>)&#123;</span><br><span class="line">		<span class="keyword">var</span> length = data.<span class="property">rows</span>.<span class="property">length</span>;<span class="comment">//获取数据个数</span></span><br><span class="line">		<span class="keyword">for</span>(<span class="keyword">var</span> i = <span class="number">0</span>;i &lt; length;i++)</span><br><span class="line">		&#123;</span><br><span class="line">			<span class="title function_">alert</span>(data.<span class="property">rows</span>.<span class="title function_">item</span>(i)[<span class="string">&#x27;user_name&#x27;</span>]);<span class="comment">//打印每个人的user_name</span></span><br><span class="line">			<span class="comment">//查询名为Deadpool的用户</span></span><br><span class="line">			<span class="comment">/*if(data.rows.item(i)[&#x27;user_name&#x27;] == &#x27;Deadpool&#x27;)</span></span><br><span class="line"><span class="comment">			&#123;</span></span><br><span class="line"><span class="comment">				alert(&quot;DeadPool is Here,Whoooooooooooooooooooooooo&quot;);</span></span><br><span class="line"><span class="comment">				break;</span></span><br><span class="line"><span class="comment">			&#125;</span></span><br><span class="line"><span class="comment">			*/</span></span><br><span class="line">		&#125;</span><br><span class="line">	&#125;);</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>其中select * from userinfo的意思是查询userinfo数据表中的所有列，后面的function是<strong>回滚函数</strong>，也就是当<strong>查询完毕后</strong>会执行的函数。以data.rows.item(i)[‘column_name’]的方式即可获取表userinfo的第<strong>i</strong>行，第<strong>column_name</strong>列的数据。</p>
+<h4 id="向某数据表中插入值"><a href="#向某数据表中插入值" class="headerlink" title="向某数据表中插入值"></a>向某数据表中插入值</h4><blockquote>
+<p>如果某个用户注册了他的账户，那么我们就需要对他的账户进行记录</p>
+</blockquote>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">现在我们由db发起插值事务</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>)&#123;</span><br><span class="line">	contex.<span class="title function_">executeSql</span>(<span class="string">&#x27;insert into userinfo(user_id,user_name,password) values(&quot;&#x27;</span> + user_id + <span class="string">&#x27;&quot;,&quot;&#x27;</span> + user_name + <span class="string">&#x27;&quot;,&quot;&#x27;</span> + password + <span class="string">&#x27;&quot;)&#x27;</span>);</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>其中insert into userinfo（）中的 <strong>user_id</strong>，<strong>user_name</strong>，<strong>password</strong>均为你想插入的数据,values（）中的 <strong>user_id</strong>，<strong>user_name</strong>，<strong>password</strong>均为对应数据的值。这里我插入的<strong>user_id</strong> 为1， <strong>user_name</strong>为PZQ ，<strong>password</strong>为PZQ。<br><img src="/images/blogs/csdn-100115531/3.png" alt="在这里插入图片描述"></p>
+<h4 id="删除某数据表中的值"><a href="#删除某数据表中的值" class="headerlink" title="删除某数据表中的值"></a>删除某数据表中的值</h4><blockquote>
+<p>如果某个用户看了点不该看的东西，严重违反社区条例，我们就应该删除他的账户？？？</p>
+</blockquote>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">现在我们由db发起删值事务</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//只有一个约束条件的情况</span></span><br><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>)&#123;		</span><br><span class="line">	contex.<span class="title function_">executeSql</span>(<span class="string">&quot;delete from userinfo where user_id=?&quot;</span>,[user_id]);</span><br><span class="line">&#125;);</span><br><span class="line"><span class="comment">//多个约束条件的情况</span></span><br><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>)&#123;		</span><br><span class="line">	contex.<span class="title function_">executeSql</span>(<span class="string">&quot;delete from userinfo where user_name=? and password=?&quot;</span>,[user_name,password]);</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>这里值得注意的是<strong>user_id</strong>的类型，如果你发现<strong>没有</strong>删除<strong>成功</strong>，那多半是<strong>变量类型</strong>出了问题。如果此时你头晕脑胀，强烈推荐采用试探法解决。js自带变量类型转化的方法与函数。例如:</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> a = <span class="number">32</span>;</span><br><span class="line"><span class="keyword">var</span> b = <span class="string">&#x27;32&#x27;</span>;</span><br><span class="line"><span class="title function_">alert</span>(a == b);<span class="comment">//false</span></span><br><span class="line"><span class="title function_">alert</span>(a == <span class="built_in">parseInt</span>(b));<span class="comment">//true</span></span><br><span class="line"><span class="title function_">alert</span>(a.<span class="title function_">toString</span>() == b);<span class="comment">//true</span></span><br></pre></td></tr></table></figure>
+
+<p>在项目开发过程中，灵活掌握parseInt（）函数以及.toString（）方法，会让你的开发效率更上一层楼。</p>
+<h4 id="更新某数据库中的值"><a href="#更新某数据库中的值" class="headerlink" title="更新某数据库中的值"></a>更新某数据库中的值</h4><blockquote>
+<p>当某个用户更改密码后，我们需要对其数据进行更新</p>
+</blockquote>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">现在我们由db发起更新事务</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">db.<span class="title function_">transaction</span>(<span class="keyword">function</span>(<span class="params">contex</span>)&#123;</span><br><span class="line">    	contex.<span class="title function_">executeSql</span>(<span class="string">&quot;update userinfo set password=? where user_id=?&quot;</span>,[password,user_id]);</span><br><span class="line">	&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>更新事务的注意事项类似删除事务，在此也就不在赘述。</p>
+<h2 id="WebSQL开发心得"><a href="#WebSQL开发心得" class="headerlink" title="WebSQL开发心得"></a>WebSQL开发心得</h2><blockquote>
+<p>WebSQL只是本地数据库，千万不要利用它来保存一些需要共享的数据。例如，我们需要做一个网页，该网页可以上传各种资源，并对这些资源进行展示。这时用来储存上传资源的数据库我们就不应该利用WebSQL进行，因为WebSQL上的所有数据只是存储在个人计算机上，并不能用来共享，因此，WebSQL大多时候只是用来保存用户的临时数据，并不会把它当作真正的数据库使用。要做Web开发，推荐大家还是用MySQL等常规数据库开发。</p>
+</blockquote>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/WebSQL/" rel="tag">WebSQL</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2019/11/14/csdn-103061861/">← 汇编语言复习</a>
+        
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

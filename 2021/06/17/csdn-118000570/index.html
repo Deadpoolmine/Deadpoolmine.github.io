@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>体系结构复习-Part 2-Cache + 指令级并行 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2021/06/17/csdn-118000570/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="体系结构复习-Part 2-Cache + 指令级并行 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2021/06/17/csdn-118000570/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>体系结构复习-Part 2-Cache + 指令级并行</h1>
+      <div class="post-meta">
+        <time datetime="2021-06-17T19:54:00.000Z">2021-06-17</time>
+         · <a class="category-link" href="/categories/%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/">体系结构</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-118000570" data-base="2738">2,738</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="体系结构复习-Part-2-Cache-指令级并行"><a href="#体系结构复习-Part-2-Cache-指令级并行" class="headerlink" title="体系结构复习-Part 2-Cache + 指令级并行"></a>体系结构复习-Part 2-Cache + 指令级并行</h2><blockquote>
+<p>注：本文中图片截自清华大学汪东升教授体系结构Cache基础部分</p>
+</blockquote>
+<h3 id="1-Cache与存储"><a href="#1-Cache与存储" class="headerlink" title="1. Cache与存储"></a>1. Cache与存储</h3><h4 id="1-1-CPU-amp-Memory-Gap"><a href="#1-1-CPU-amp-Memory-Gap" class="headerlink" title="1.1 CPU &amp; Memory Gap"></a>1.1 CPU &amp; Memory Gap</h4><blockquote>
+<p>Little’s Law<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>N</mi><mo>&#x3D;</mo><mi>λ</mi><mo>×</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">N &#x3D; \lambda \times T</annotation></semantics></math></span></p>
+<ul>
+<li><code>λ</code>：顾客到达速率（每个单位时间来<code>λ</code>个顾客）</li>
+<li><code>T</code>：每个顾客停留时间（每个顾客停留时间<code>T</code>）</li>
+<li><code>N</code>：在稳定状态下，商场保持人数为<code>N</code></li>
+</ul>
+</blockquote>
+<p><img src="/images/blogs/csdn-118000570/1.png" alt="[外链图片转存失败,源站可能有防盗链机制,建议将图片保存下来直接上传(img-C4lxgACq-1623930367543)(Review2.assets/image-20210616155635874.png)]"></p>
+<p><strong>假设</strong>：每次访存将带来100个时钟延迟、平均每条指令将访存1.2次</p>
+<p><strong>分析</strong>：</p>
+<p>顾客到达速率 &#x3D;&gt; 指令平均访存次数 &#x3D;&gt; <code>λ = 1.2</code></p>
+<p>每个顾客停留时间 &#x3D;&gt; 访存带来的时延 &#x3D;&gt; <code>T = 100</code></p>
+<p>所以，在稳定状态下，系统中正在执行的访存指令有<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>N</mi><mo>&#x3D;</mo><mi>λ</mi><mo>×</mo><mi>T</mi><mo>&#x3D;</mo><mn>1.2</mn><mo>×</mo><mn>100</mn><mo>&#x3D;</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">N &#x3D; \lambda \times T &#x3D; 1.2 \times 100 &#x3D; 120</annotation></semantics></math></span></p>
+<h4 id="1-2-Cache结构"><a href="#1-2-Cache结构" class="headerlink" title="1.2 Cache结构"></a>1.2 Cache结构</h4><blockquote>
+<p>Cache设计的<strong>核心思想</strong>是<strong>局部性</strong>，依据拇指法则：</p>
+<p><strong>Programs spend 90% of their execution time in only 10% of code</strong></p>
+</blockquote>
+<h5 id="1-2-1-局部性（Locality）"><a href="#1-2-1-局部性（Locality）" class="headerlink" title="1.2.1 局部性（Locality）"></a>1.2.1 局部性（Locality）</h5><ul>
+<li><p><strong>时间局部性</strong>（Temporal Locality）</p>
+<ul>
+<li><p><strong>程序</strong>体现</p>
+<p>在循环结构的程序中，我们会访问<strong>大量相同的指令</strong></p>
+</li>
+<li><p><strong>数据</strong>体现</p>
+<p>下述程序</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> sum = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">for</span>(<span class="type">int</span> i = <span class="number">0</span>; i &lt; MAX; i++)&#123;</span><br><span class="line">    sum += i;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>可以看到，在循环体中，数据变量<code>sum</code>一直被访问</p>
+</li>
+</ul>
+</li>
+<li><p><strong>空间局部性</strong>（Spatial Locality）</p>
+<ul>
+<li><p><strong>程序</strong>体现</p>
+<p>当我们执行一个程序的时候，有很大机率是<strong>顺序执行</strong>，也就是说，我们访问<strong>指令i</strong>时，很可能会继续访问<strong>指令i+1</strong></p>
+</li>
+<li><p><strong>数据</strong>体现</p>
+<p>例如访问数组，如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>];</span><br><span class="line"><span class="keyword">for</span>(<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">3</span>; i++)&#123;</span><br><span class="line">    a[i] = func(i);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>可见，在循环体中，我们顺序访问了数组<code>a</code>的空间</p>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="1-2-2-Cache需要解决的4个关键问题"><a href="#1-2-2-Cache需要解决的4个关键问题" class="headerlink" title="1.2.2 Cache需要解决的4个关键问题"></a>1.2.2 Cache需要解决的4个关键问题</h5><ul>
+<li><p><strong>Cache中Block如何布局？</strong>（<strong>Where</strong> can a block be <strong>placed</strong> in the upper level？）</p>
+<p>全相联、组相联、直接相连</p>
+</li>
+<li><p><strong>Cache是如何映射寻找Block？</strong>（<strong>How</strong> is a block <strong>found</strong> if it is in the upper level？）</p>
+<p>不同相联方式寻找不同，以组相联为例：</p>
+<p><strong>Tag Array + Data Array</strong></p>
+<p><img src="/images/blogs/csdn-118000570/2.png" alt="[外链图片转存失败,源站可能有防盗链机制,建议将图片保存下来直接上传(img-5swXUQKM-1623930367544)(Review2.assets/image-20210616164136261.png)]"></p>
+<p><strong>Tag</strong>和<strong>Data</strong>分开的好处在于可以实现并行查找（<strong>高功耗、4阶段</strong>）：<br><img src="/images/blogs/csdn-118000570/3.png" alt="在这里插入图片描述"></p>
+<p>当然，也可以串行查找，先比对<strong>Tag</strong>，发现命中再访问<strong>Data</strong>（<strong>低功耗、5阶段</strong>）：<br><img src="/images/blogs/csdn-118000570/4.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p><strong>Cache的Block替换策略？</strong>（<strong>Which</strong> block should be <strong>replaced on a miss</strong>？）</p>
+<p>LRU（Least Recently Used）、Random、LFU（Least Frequency Used）</p>
+</li>
+<li><p><strong>Cache写策略？</strong>（<strong>What</strong> happens on a <strong>write</strong>？）</p>
+<ul>
+<li><p><strong>Write Thru &#x2F; Whrite Back</strong></p>
+<p>Write Thru直接写回Memory，这样可能会慢，为了解决这一问题，引入Write Buffer，Write Buffer一定要快，否则引入可能会带来负面效果</p>
+</li>
+<li><p><strong>Write Allocate &#x2F; No-Write Allocate</strong></p>
+</li>
+</ul>
+<p>通常来讲，<strong>Write Back</strong>与<strong>Write Allocate</strong>结合使用；<strong>Write Thru</strong>与<strong>No-Write Allocate</strong>结合使用</p>
+</li>
+</ul>
+<h5 id="1-2-3-Cache缺失类型"><a href="#1-2-3-Cache缺失类型" class="headerlink" title="1.2.3 Cache缺失类型"></a>1.2.3 Cache缺失类型</h5><ul>
+<li><p>强制缺失（<strong>Compulsory</strong>）</p>
+<p>第一次访问一个块时，该块不在Cache中，需要从下一级存储器中调入Cache，又被称为<strong>首次访问不命中</strong></p>
+</li>
+<li><p>容量缺失（<strong>Capacity</strong>）</p>
+<p>程序执行所需的数据块不能全部装入Cache，导致访问缺失，这是因为<strong>Cache大小有限</strong></p>
+</li>
+<li><p>冲突缺失（<strong>Conflict</strong>）</p>
+<p>组相联，同一组<strong>不断被替换</strong>，导致访问缺失；</p>
+</li>
+<li><p><strong>Coherence</strong>？？</p>
+</li>
+</ul>
+<p>针对3C问题提出的三种策略：</p>
+<ul>
+<li><p><strong>增大Cache大小</strong></p>
+<ul>
+<li>减小<strong>容量缺失</strong></li>
+<li>增大<strong>访问时间（Hit Time）</strong></li>
+</ul>
+</li>
+<li><p><strong>增大组相联度</strong></p>
+<blockquote>
+<ol>
+<li>组相联度越高，缺失率越低</li>
+<li>黄金准则：<ul>
+<li>8路组相联的效率与全相联差不多</li>
+<li>2：1原则：大小为N的<strong>直接映射</strong>Cache与大小为N &#x2F; 2的<strong>两路组相联</strong>Cache缺失率差不多</li>
+</ul>
+</li>
+<li>CPU时间是检验Cache性能的唯一准则</li>
+</ol>
+</blockquote>
+<ul>
+<li>减少<strong>冲突缺失</strong></li>
+<li>可能增大<strong>访问时间（Hit Time）</strong></li>
+</ul>
+</li>
+<li><p><strong>增大Cache Block</strong></p>
+<ul>
+<li>减少<strong>强制缺失</strong></li>
+<li>增大<strong>总线与内存负载开销</strong></li>
+<li>增大<strong>缺失代价（Miss Penalty，因为Block太大了）</strong>与<strong>冲突缺失（在Cache大小一定的情况下，块数减少，冲突率增大）</strong></li>
+</ul>
+</li>
+</ul>
+<h4 id="1-3-Cache性能（Cache-Performance）"><a href="#1-3-Cache性能（Cache-Performance）" class="headerlink" title="1.3 Cache性能（Cache Performance）"></a>1.3 Cache性能（Cache Performance）</h4><blockquote>
+<p>核心：</p>
+<p>Average Memory Access Time (AMAT) &#x3D; <code>HitTime</code>+ <code>MissRate</code>* <code>MissPenalty</code></p>
+<p>本节主要对<code>HitTime</code>、<code>MissRate</code>以及<code>MissPenalty</code>进行讨论，从而优化Cache性能</p>
+</blockquote>
+<h5 id="1-3-1-AMAT"><a href="#1-3-1-AMAT" class="headerlink" title="1.3.1 AMAT"></a>1.3.1 AMAT</h5><p>推导过程如下：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>M</mi><mi>A</mi><mi>T</mi><mo>&#x3D;</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo>×</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi><mo stretchy="false">)</mo><mo>&#x3D;</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo>∗</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">AMAT &#x3D; HitRate \times HitTime + MissRate * (HitTime + MissPenalty) &#x3D; HitTime + MissRate * MissPenalty</annotation></semantics></math></span></p>
+<h5 id="1-3-2-降低Miss-Rate"><a href="#1-3-2-降低Miss-Rate" class="headerlink" title="1.3.2 降低Miss Rate"></a>1.3.2 降低Miss Rate</h5><ul>
+<li><p><strong>增大Cache Block大小</strong></p>
+</li>
+<li><p><strong>增大Cache大小</strong></p>
+</li>
+<li><p><strong>增大组相联度</strong></p>
+</li>
+<li><p><strong>伪相联Cache</strong></p>
+<p>逻辑上分组，采取<strong>Way预测方法</strong>，未命中（pseudo-hit）则最简单的方法为将MSB取反，再未命中则访存。伪相联Cahe将直接映射的快速访问与2路组相联的少冲突率结合起来；</p>
+<p>如果发生太多pseudo-hit，那么就<strong>交换逻辑组的内容</strong>；</p>
+</li>
+<li><p><strong>编译优化</strong></p>
+<ul>
+<li><p><strong>指令级</strong></p>
+<ul>
+<li>基本块对齐，使程序入口与Cache块起始地址对齐</li>
+<li>Profile对指令进行重排，从而降低指令不命中率</li>
+</ul>
+</li>
+<li><p><strong>数据级</strong></p>
+<ul>
+<li><p><strong>内外循环交换</strong>（Loop Interchange）</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span>(j = <span class="number">0</span>; j &lt; <span class="number">10</span>; j++)&#123;</span><br><span class="line">    <span class="keyword">for</span>(i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)&#123;</span><br><span class="line">        M[i][j] += <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>TO &#x3D;&gt;</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span>(i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)&#123;</span><br><span class="line">    <span class="keyword">for</span>(j = <span class="number">0</span>; j &lt; <span class="number">10</span>; j++)&#123;</span><br><span class="line">        M[i][j] += <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>缺失率降低</p>
+</li>
+<li><p><strong>分块</strong>（Bloking）</p>
+<p>给出下述代码（矩阵乘法）</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span>(i = <span class="number">0</span>; i &lt; N; i++)&#123;</span><br><span class="line">    <span class="keyword">for</span>(j = <span class="number">0</span>; j &lt; N; j++)&#123;</span><br><span class="line">        <span class="type">int</span> sum = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">for</span>(k = <span class="number">0</span>; k &lt; N; k++)&#123;</span><br><span class="line">            sum += (x[i][k] * y[k][j]);</span><br><span class="line">        &#125;</span><br><span class="line">        z[i][j] = sum;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>假设Cache容量为N * N + N（单位为int），那么，在N³次访问下，数组y可一直停留在Cache中，不命中次数仅为N * N，剩下数组x和z的不命中次数共为2N³，故总不命中次数为2N³ + N²</p>
+<p>若采用分块，假设块大小为B，那么，在N³次访问下，我们同样可读入数组y，因此数组y不命中次数为N²，而对于数组x和数组z，由于我们采用分块策略，因此访问不命中次数有所降低，降为<strong>2N³&#x2F;B</strong>，故总不命中为2N³&#x2F;B + N²</p>
+</li>
+<li><p><strong>数组合并</strong>（Merging Arrays）</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> val[SIZE];</span><br><span class="line"><span class="type">int</span> key[SIZE];</span><br></pre></td></tr></table></figure>
+
+<p>TO &#x3D;&gt;</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="class"><span class="keyword">struct</span> <span class="title">merger</span> &#123;</span></span><br><span class="line">    val,</span><br><span class="line">    key</span><br><span class="line">&#125; MERGER;</span><br><span class="line"></span><br><span class="line">MERGER mergedArray[SIZE];</span><br></pre></td></tr></table></figure>
+
+<p>第一种<code>val</code>、<code>key</code>访问不连续，第二种连续</p>
+</li>
+<li><p><strong>循环融合</strong>（Loop Fusion）</p>
+<p>把多个循环合并为一个循环，充分利用了<strong>空间局部性</strong>与<strong>时间局部性</strong>原理，因为循环中代码访问连续，且Cache数据块可重用</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="1-3-3-降低Miss-Penalty"><a href="#1-3-3-降低Miss-Penalty" class="headerlink" title="1.3.3 降低Miss Penalty"></a>1.3.3 降低Miss Penalty</h5><ul>
+<li><p><strong>多层次Cache</strong>（以L1、L2Cache为例）</p>
+<p>让我们来重写AMAT公式<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>M</mi><mi>A</mi><mi>T</mi><mo>&#x3D;</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>L</mi><mn>1</mn><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>L</mi><mn>1</mn><mo>×</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi><mi>L</mi><mn>1</mn><mspace linebreak="newline"></mspace><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi><mi>L</mi><mn>1</mn><mo>&#x3D;</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>L</mi><mn>2</mn><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>L</mi><mn>2</mn><mo>×</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi><mi>L</mi><mn>2</mn><mspace linebreak="newline"></mspace><mi>A</mi><mi>M</mi><mi>A</mi><mi>T</mi><mo>&#x3D;</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>L</mi><mn>1</mn><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>L</mi><mn>1</mn><mo>×</mo><mo stretchy="false">(</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>L</mi><mn>2</mn><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>L</mi><mn>2</mn><mo>×</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi><mi>L</mi><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">AMAT &#x3D; HitTime L1 + MissRateL1 \times MissPenaltyL1\MissPenaltyL1 &#x3D; HitTimeL2 + MissRateL2 \times MissPenaltyL2\ AMAT &#x3D; HitTime L1 + MissRateL1 \times (HitTimeL2 + MissRateL2 \times MissPenaltyL2)</annotation></semantics></math></span><br>所以<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>M</mi><mi>A</mi><mi>T</mi><mo>&#x3D;</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>L</mi><mn>1</mn><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>L</mi><mn>1</mn><mo>×</mo><mo stretchy="false">(</mo><mi>H</mi><mi>i</mi><mi>t</mi><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>L</mi><mn>2</mn><mo>+</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>L</mi><mn>2</mn><mo>×</mo><mi>M</mi><mi>i</mi><mi>s</mi><mi>s</mi><mi>P</mi><mi>e</mi><mi>n</mi><mi>a</mi><mi>l</mi><mi>t</mi><mi>y</mi><mi>L</mi><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">AMAT &#x3D; HitTime L1 + MissRateL1 \times (HitTimeL2 + MissRateL2 \times MissPenaltyL2)</annotation></semantics></math></span><br>根据公式我们可以知道，<strong>降低MissPenalty</strong>，我们可以<strong>通过优化L2 Cache来实现</strong>。对L2 Cache的优化同样是优化<code>HitTime</code>、<code>MissRate</code>以及<code>MissPenalty</code>三个参数。其中，<code>MissRate</code>的优化与我们在1.3.2节中讲到的保持一致</p>
+<blockquote>
+<p>Cache间的包含关系是应该绝对包含还是应该互斥呢？</p>
+<ul>
+<li><p>包含（Inclusion）</p>
+<p><strong>优点</strong>：一致性</p>
+<p><strong>缺点</strong>：</p>
+<ol>
+<li><p>如果L2的Cache Block大于L1 Cache Block，那么应该如何实施替换策略呢？如果我们将L2的Cache Block替换至L1 Cache中，那么很大可能会换出有用的块，导致L1 Cache的命中率降低；</p>
+</li>
+<li><p>如果L2 Cache大小仅比L1 Cache大一点，那么，L2 Cache是否相当于L1 Cache的一个复制了呢？</p>
+</li>
+<li><p>一致性难以保证<br><img src="/images/blogs/csdn-118000570/5.png" alt="在这里插入图片描述"></p>
+</li>
+</ol>
+</li>
+</ul>
+</blockquote>
+<blockquote>
+<ul>
+<li><p>互斥</p>
+<p>保证上述第2点缺陷尽量不出现</p>
+</li>
+</ul>
+</blockquote>
+</li>
+<li><p><strong>快重启与关键字优先</strong>（Early Restart &amp; Critical Word First）</p>
+<ul>
+<li><p><strong>Early Restart</strong></p>
+<p>只要接收到了CPU请求的字，就立刻发送给CPU，而不必等待整个Cache Block的Loading</p>
+</li>
+<li><p><strong>Critical Word First</strong></p>
+<p>先把CPU请求的字送给CPU，再将字所在Block的其他部分送入CPU；</p>
+</li>
+</ul>
+<p>这种方法<strong>加快了未命中时CPU的重启速度，降低了CPU等待时间</strong>，从而降低了Miss Penalty</p>
+</li>
+<li><p><strong>读不命中优先级高于写不命中</strong>（Read Priority over Write on Miss）</p>
+<ul>
+<li><p>对于<strong>Write Thru</strong></p>
+<p>我们为<strong>Write Thru</strong>采用<strong>Write Buffer部件</strong>来提升Write Thru性能，当发生<strong>RAW（Read After Write）</strong>时，最简单的方式是<strong>等待Write Buffer</strong>中的内容全部写回磁盘，但是这样性能会比较差</p>
+<p>好的做法是，当Read的时候，我们首先Read <strong>Write Buffer</strong>中的内容，未命中再读介质（这也就是<strong>给予读不命中更高的优先级</strong>）</p>
+</li>
+<li><p>对于<strong>Write Back</strong></p>
+<p>当我们替换回写一个块时，同样可以用到Write Buffer策略</p>
+</li>
+</ul>
+<p>这种做法<strong>降低了未命中时读带来</strong>的延时，从而降低了Miss Penalty</p>
+</li>
+<li><p><strong>写缓冲合并</strong>（Merging Write Buffer）</p>
+<p>将对相同地址的小小的写入合并为一个大大的写入，如下图所示</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-118000570/6.png" alt="在这里插入图片描述"></p>
+<p>这种做法增加了Write Buffer的利用率，减少了<strong>因Write Buffer满而等待的时间</strong>，从而降低了<strong>Miss Penalty</strong></p>
+<ul>
+<li><p><strong>受害者Cache</strong>（Victim Caches）</p>
+<blockquote>
+<p>Victim Cache其实既可被分类为降低Miss Rate也可被视为降低Miss Penalty，前者将Victim Cache解释为<strong>L1 Cache的拓展</strong>，在Victim Cache中命中也算命中（因为Victim Cache也很快）；后者解释为：Victim Cache的存在使得<strong>L1缺失带来的访问代价比缺失后直接访问L2的代价要低</strong>，因此Victim Cache也降低了Miss Penalty</p>
+</blockquote>
+<p>专门用于缓存L1 Cache换出的**”受害块“**</p>
+</li>
+<li><p>*<strong>基于硬件的预取</strong></p>
+<blockquote>
+<p>预取技术依靠额外的存储带宽</p>
+</blockquote>
+<ul>
+<li><p><strong>指令预取</strong></p>
+</li>
+<li><p><strong>数据预取</strong></p>
+<p><strong>绑定预取</strong>：直接将数据加载进寄存器</p>
+<p><strong>非绑定预取</strong>：将数据加载进Cache</p>
+</li>
+</ul>
+</li>
+</ul>
+<h5 id="1-3-4-降低HitTime"><a href="#1-3-4-降低HitTime" class="headerlink" title="1.3.4 降低HitTime"></a>1.3.4 降低HitTime</h5><ul>
+<li><p><strong>小而简的Cache</strong></p>
+<p>硬件更快，寻址更方便</p>
+</li>
+<li><p><strong>避免地址转换</strong>（Avoiding Address Translation）</p>
+<p>在OS中，MMU和TLB（Translation Look-aside Buffer，快表）通常用于<strong>虚拟地址</strong>（VA）到<strong>物理地址</strong>（PA）的转换。对于Cache而言，就可能出现基于虚拟地址寻址的Cache和基于物理地址寻址的Cache</p>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-118000570/7.png" alt="在这里插入图片描述"></p>
+<p><strong>最左</strong>：<strong>物理</strong>Cache，通过TLB将VA转化为PA，未命中则访存</p>
+<p><strong>中间</strong>：<strong>虚拟</strong>Cache，直接通过VA寻址，若未命中则访存</p>
+<p><strong>最右</strong>：<strong>虚拟</strong>Cache，把VA同时送给Cache和TLB，如果Cache未命中，那么找下层存储器，而地址翻译可并行，因此相对物理Cache快许多</p>
+<blockquote>
+<p>总而言之，虚拟Cache避免了地址的转化，能够获得更高的性能，但是多个进程的虚拟地址可能相同，这导致了<strong>歧义问题</strong>（Ambiguity），可以通过<strong>添加PID标识符</strong>、<strong>清空Cache</strong>来解决该问题</p>
+<p>另外，<strong>不同的进程的虚拟地址</strong>可能映射到<strong>相同的物理地址</strong>，这导致了<strong>别名问题</strong>（Alias，修改同一份数据），我们需要在虚拟Cache中维护更多的数据拷贝</p>
+</blockquote>
+<h5 id="1-3-5-歧义问题、别名问题详解"><a href="#1-3-5-歧义问题、别名问题详解" class="headerlink" title="1.3.5 歧义问题、别名问题详解"></a>1.3.5 歧义问题、别名问题详解</h5><blockquote>
+<p>这两个问题产生的基础都是引入了<strong>虚拟Cache</strong></p>
+</blockquote>
+<ul>
+<li><p><strong>歧义问题</strong></p>
+<p>相同的虚拟地址，映射到不同的物理地址，问题描述如下图：<br><img src="/images/blogs/csdn-118000570/8.png" alt="在这里插入图片描述"><br>那么，Cache中存在的究竟是哪个PA呢？</p>
+</li>
+<li><p><strong>别名问题</strong></p>
+<p>不同虚拟地址，映射到同一物理地址，问题描述如下图：<br><img src="/images/blogs/csdn-118000570/9.png" alt="在这里插入图片描述"></p>
+<p>试想，存在一个当<strong>进程1</strong>与<strong>进程2</strong>修改对应Cache中的块，当其中一个需要写回Memory时，很可能会被另一个覆盖，这就出现<strong>一致性</strong>问题了</p>
+</li>
+<li><p><strong>再谈几种Cache地址转换寻址方法</strong></p>
+<ul>
+<li><p><strong>VIVT</strong>（Virtual Indexed Virtual Tags）<br><img src="/images/blogs/csdn-118000570/10.png" alt="在这里插入图片描述"></p>
+<p>均采用虚拟地址，那么必然导致<strong>歧义问题</strong>与<strong>别名问题</strong>，但速度快</p>
+</li>
+<li><p><strong>PIPT</strong>（Physical Indexed Physical Tags）<br><img src="/images/blogs/csdn-118000570/11.png" alt="在这里插入图片描述"></p>
+<p>先将VA转换为PA，不会产生任何问题，但是速度慢</p>
+</li>
+<li><p><strong>VIPT</strong>（Virtual Indexed Physical Tags)<br><img src="/images/blogs/csdn-118000570/12.png" alt="在这里插入图片描述"></p>
+<p>速度是<strong>VIVT</strong>与<strong>PIPT</strong>的折衷，<strong>不会存在歧义问题</strong>，因为不同进程的两个相同的虚拟地址的物理页一定不同，那么它们的<strong>Tag</strong>就不同，于是不会映射到同一Cache的入口上，如下图所示：<br><img src="/images/blogs/csdn-118000570/13.png" alt="在这里插入图片描述"></p>
+<p>但是仍然可能出现<strong>别名问题</strong>，因为<strong>不同虚拟地址</strong>还是有<strong>可能被翻译为相同的物理地址</strong>……（<strong>原理是什么？？？暂时还不懂</strong>）</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="1-4-并行访问存储器"><a href="#1-4-并行访问存储器" class="headerlink" title="1.4 并行访问存储器"></a>1.4 并行访问存储器</h4><h5 id="1-4-1-交叉访问存储器"><a href="#1-4-1-交叉访问存储器" class="headerlink" title="1.4.1 交叉访问存储器"></a>1.4.1 交叉访问存储器</h5><ul>
+<li><p><strong>高位交叉</strong>访问存储器</p>
+<p>连续地址在一个存储体中，并行性不是太好<br><img src="/images/blogs/csdn-118000570/14.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p><strong>低位交叉</strong>访问存储器</p>
+<p>连续地址分布在不同存储体中，可并行性好<br><img src="/images/blogs/csdn-118000570/15.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+<h5 id="1-4-2-无冲突访问存储器"><a href="#1-4-2-无冲突访问存储器" class="headerlink" title="1.4.2 无冲突访问存储器"></a>1.4.2 无冲突访问存储器</h5><ul>
+<li><p><strong>一维向量无冲突访问存储器</strong></p>
+<p>按连续地址访问，没有冲突</p>
+</li>
+<li><p><strong>二维向量无冲突访问存储器</strong></p>
+<p>一个n×n的二维数组，按<strong>行</strong>、<strong>列</strong>、<strong>对角线</strong>和<strong>反对角线</strong>访问，并且<strong>在不同的变址位移量</strong>情况下，都能实现无冲突访问</p>
+<p><strong>解决方案</strong>（<strong>P · Budnik</strong>与<strong>D · J · Kuck</strong>提出）</p>
+<p>并行存储体<code>m</code>≥<code>n</code>，且为质数。设<code>m</code>满足以下公式：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>m</mi><mo>&#x3D;</mo><msup><mn>2</mn><mrow><mn>2</mn><mi>p</mi></mrow></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m &#x3D; 2^&amp;#123;2p&amp;#125;+1</annotation></semantics></math></span><br>则：</p>
+<p>同一列相邻元素在并行存储器中<strong>错开</strong><code>d1</code> &#x3D; <code>2^p</code>个存储体；</p>
+<p>同一行相邻元素在并行存储器中<strong>错开</strong><code>d2</code>=1个存储体；</p>
+<blockquote>
+<p>什么叫<strong>错开</strong>？实际上是<strong>错开 &#x3D; 间隔 + 1</strong>，例如错开一个存储体等价于间隔为0，即紧挨着；错开2个存储体等价于间隔为1；</p>
+</blockquote>
+</li>
+</ul>
+<p><img src="/images/blogs/csdn-118000570/16.png" alt="在这里插入图片描述"></p>
+<h3 id="2-指令级并行及其开发"><a href="#2-指令级并行及其开发" class="headerlink" title="2. 指令级并行及其开发"></a>2. 指令级并行及其开发</h3><h4 id="2-1-基本概念"><a href="#2-1-基本概念" class="headerlink" title="2.1 基本概念"></a>2.1 基本概念</h4><ul>
+<li><p><strong>指令级并行</strong>（ILP，Instruction Level Parallelism）</p>
+<p>指指令间的并行性，利用ILP，计算机可同时执行1条以上的指令</p>
+</li>
+<li><p><strong>ILP开发主要思路</strong></p>
+<ul>
+<li>资源重复</li>
+<li>流水线</li>
+</ul>
+</li>
+</ul>
+<h4 id="2-2-相关与指令级并行"><a href="#2-2-相关与指令级并行" class="headerlink" title="2.2 相关与指令级并行"></a>2.2 相关与指令级并行</h4><ul>
+<li><p>数据相关</p>
+<blockquote>
+<p>RAW（Read After Write，写后读相关）</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">LOAD *F0, 0(R1)			(Write)</span><br><span class="line">ADD F4, *F0, F2			(Read)</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>名相关</p>
+<blockquote>
+<ol>
+<li><p>名相关<strong>无数据流动</strong></p>
+</li>
+<li><p>如果一条指令中的名改变了，并不会影响另一条指令执行</p>
+</li>
+<li><p>可通过换名技术来消除出名相关（可用<strong>编译器</strong>亦可用<strong>硬件</strong>实现）</p>
+</li>
+</ol>
+</blockquote>
+<ul>
+<li><p><strong>反相关</strong></p>
+<blockquote>
+<p>WAR（Write After Read，读后写相关）</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">LOAD R5, *R1		(Read)</span><br><span class="line">ADD *R1, R2, R3		(Write)</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>输出相关</strong></p>
+<blockquote>
+<p>WAW（Write After Write，写后写相关）</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">LOAD R1, R0			(Write)</span><br><span class="line">LOAD R1, R3			(Write)</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p>数据冲突</p>
+<ul>
+<li><p><strong>RAW</strong>冲突</p>
+<p>本应<strong>先写后读</strong>，结果<strong>先读</strong>了</p>
+</li>
+<li><p><strong>WAW</strong>冲突</p>
+<p>本应<strong>先写A再写B</strong>，结果<strong>先写B再写A</strong>了</p>
+</li>
+<li><p><strong>WAR</strong>冲突</p>
+<p>本应<strong>先读后写</strong>，结果<strong>先写后读了</strong></p>
+</li>
+</ul>
+</li>
+<li><p>控制相关</p>
+<blockquote>
+<p>由分支指令引起的相关</p>
+</blockquote>
+<p>举一例：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span>(condition1)&#123;</span><br><span class="line">    statement1;</span><br><span class="line">&#125;</span><br><span class="line">statement3;</span><br><span class="line"><span class="keyword">if</span>(condition2)&#123;</span><br><span class="line">    statement2;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>两个限制</strong>：</p>
+<ul>
+<li><strong>条件体</strong>中的内容不能移到控制该条件体的<code>if</code>之前，例如<code>statement1</code>不能移到<code>if(condition1)</code>之前</li>
+<li><code>statement3</code>不能移到<code>if</code>条件体内</li>
+</ul>
+</li>
+<li><p><strong>正确执行程序需要保证的两个关键属性</strong></p>
+<ul>
+<li><p><strong>数据流</strong></p>
+<p>指数据流动，可以简单理解为<strong>写后读（RAW）</strong></p>
+</li>
+<li><p><strong>异常行为</strong></p>
+<p>无论如何改变指令的执行顺序，都<strong>不应该改变程序异常发生的情况</strong></p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="2-3-指令的动态调度"><a href="#2-3-指令的动态调度" class="headerlink" title="2.3 指令的动态调度"></a>2.3 指令的动态调度</h4><blockquote>
+<p>静态调度：编译器调度</p>
+<p>动态调度：硬件调度代码</p>
+<p><strong>注意：在基本流水线中，我们将结构冲突与数据冲突的检测放到了ID段</strong></p>
+<p><img src="/images/blogs/csdn-118000570/17.png" alt="在这里插入图片描述"></p>
+</blockquote>
+<ul>
+<li><p>乱序执行</p>
+<p>在之前流水线的设计中，ID段一旦<strong>检测到冲突</strong>将暂停整个流水线的流动，使得<strong>后续没有冲突的指令</strong>不能执行。因此，乱序执行概念应运而生。为了支持乱序执行，将ID段细分为两个阶段：</p>
+<ul>
+<li><p><strong>发射</strong>（Issue，IS）</p>
+<p>进行指令译码，并检查是否存在<strong>结构冲突</strong>，如果不存在则允许指令发射；</p>
+</li>
+<li><p><strong>读操作数</strong>（Read Operands，RO）</p>
+<p>等待<strong>数据冲突</strong>消失，然后再读操作数；</p>
+</li>
+</ul>
+<p>经典的乱序执行算法有两个：记分牌动态调度算法与Tomasulo算法</p>
+</li>
+<li><p><strong>记分牌动态调度算法</strong></p>
+<p><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=TJcNJh8tS6w">视频介绍（科学上网）</a></p>
+<p>上述视频讲得很清楚了。记分牌算法的核心在于三张表：</p>
+<ul>
+<li><p><strong>指令状态表</strong></p>
+<p>用于记录指令的<strong>发射</strong>、<strong>读操作数</strong>、<strong>执行</strong>或是<strong>回写</strong>阶段</p>
+</li>
+<li><p><strong>功能部件状态表</strong></p>
+<p>用于记录功能部件<strong>正在执行什么操作</strong>，是否<strong>Busy</strong>等</p>
+</li>
+<li><p><strong>寄存器状态表</strong></p>
+<p>用于记录<strong>寄存器的结果来自那个功能部件</strong></p>
+</li>
+</ul>
+<p>记分牌算法保证每个周期只要某指令<strong>没有结构冲突</strong>以及<strong>不存在WAW冲突（即其他正在执行的指令的目的寄存器与当前指令的目的寄存器不同）</strong>就能够<strong>发射该指令</strong></p>
+<blockquote>
+<p>有一点不一样，教材上对Rj, Rk的修改是若<strong>源操作数被读走后也应表述为no</strong></p>
+</blockquote>
+</li>
+<li><p><strong>Tomasulo算法</strong></p>
+<blockquote>
+<p>基本思想为寄存器换名</p>
+</blockquote>
+<ul>
+<li><strong>保留站</strong></li>
+<li><strong>Load &#x2F; Store缓冲区</strong></li>
+</ul>
+</li>
+</ul>
+<h4 id="2-4-动态分支预测技术"><a href="#2-4-动态分支预测技术" class="headerlink" title="2.4 动态分支预测技术"></a>2.4 动态分支预测技术</h4><blockquote>
+<p>分支预测器由两个操作构成，它们分别是<strong>分支预测</strong>（Predict）与<strong>状态更新</strong>（Update）</p>
+</blockquote>
+<h5 id="2-4-1-分支历史表（Branch-History-Table）"><a href="#2-4-1-分支历史表（Branch-History-Table）" class="headerlink" title="2.4.1 分支历史表（Branch History Table）"></a>2.4.1 分支历史表（Branch History Table）</h5><blockquote>
+<p><strong>适用范围：</strong></p>
+<p><strong>判定分支是否成功所需时间大于确定分支目标地址所需的时间</strong></p>
+<p>由于前面的流水线<strong>判定分支成功与计算分支目标地址都是在ID段完成的</strong>，因此BHT方法<strong>不会给其带来明显的好处</strong></p>
+</blockquote>
+<p>2-bit BHT状态转换图如下：<br><img src="/images/blogs/csdn-118000570/18.png" alt="在这里插入图片描述"></p>
+<h5 id="2-4-2-高级分支预测技术"><a href="#2-4-2-高级分支预测技术" class="headerlink" title="2.4.2 高级分支预测技术"></a>2.4.2 高级分支预测技术</h5><ul>
+<li><p><strong>相关分支预测器</strong></p>
+<blockquote>
+<p>局部历史预测器（LHT）、全局历史预测器（GHT）</p>
+</blockquote>
+<p>用<strong>前m个</strong>分支行为来预测当前分支行为，每个分支的预测采用<strong>n位预测器</strong>（表述为（m，n）预测其，原理与我所知道的有些不一样）<br><img src="/images/blogs/csdn-118000570/19.png" alt="在这里插入图片描述"></p>
+<p>按照上图的说法，一个假设一个（m，n）预测其有k个入口，那么其所占比特数为：<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>N</mi><mo>&#x3D;</mo><msup><mn>2</mn><mi>m</mi></msup><mo stretchy="false">(</mo><mtext>从</mtext><msup><mn>2</mn><mi>m</mi></msup><mtext>个分支历史中选择</mtext><mo stretchy="false">)</mo><mo>×</mo><mi>n</mi><mtext>（每个历史是一个</mtext><mi>n</mi><mtext>位预测器）</mtext><mo>×</mo><mi>k</mi><mtext>（</mtext><mi>k</mi><mtext>行）</mtext></mrow><annotation encoding="application/x-tex">N &#x3D; 2^m (从2^m个分支历史中选择)\times n（每个历史是一个n位预测器） \times k（k行）</annotation></semantics></math></span></p>
+</li>
+<li><p><strong>锦标赛预测器</strong>（Tournament Predictor）</p>
+<p><strong>全局历史</strong>与<strong>局部历史</strong>结合</p>
+</li>
+</ul>
+<h5 id="2-4-3-分支目标缓冲器（Branch-Target-Buffer）"><a href="#2-4-3-分支目标缓冲器（Branch-Target-Buffer）" class="headerlink" title="2.4.3 分支目标缓冲器（Branch Target Buffer）"></a>2.4.3 分支目标缓冲器（Branch Target Buffer）</h5><blockquote>
+<p>BTB的目标是将分支开销降为0</p>
+</blockquote>
+<p>结构如下：<br><img src="/images/blogs/csdn-118000570/20.png" alt="在这里插入图片描述"></p>
+<p>分析BTB带来的额外延迟：</p>
+<table>
+<thead>
+<tr>
+<th>指令在BTB中？</th>
+<th>预测</th>
+<th>实际情况</th>
+<th>额外开销</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是</td>
+<td>成功</td>
+<td>成功</td>
+<td>0</td>
+</tr>
+<tr>
+<td>是</td>
+<td>成功</td>
+<td>失败</td>
+<td>2</td>
+</tr>
+<tr>
+<td>否</td>
+<td>失败</td>
+<td>成功</td>
+<td>2</td>
+</tr>
+<tr>
+<td>否</td>
+<td>失败</td>
+<td>失败</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p><strong>注：BTB的修改将带来额外一个周期的开销，而当预测与实际不符时，我们需要对BTB进行修改，因此预测结果不正确时需要引入额外2个周期开销</strong></p>
+<h5 id="2-4-4-多发射"><a href="#2-4-4-多发射" class="headerlink" title="2.4.4 多发射"></a>2.4.4 多发射</h5><p>每个周期发射多条指令，CPI &lt; 1</p>
+<ul>
+<li><strong>超标量处理机</strong></li>
+<li><strong>超长指令字</strong></li>
+</ul>
+<p>MIPS处理机每个时钟周期发射两条指令：1条整数型指令 + 1条浮点操作指令，需要<strong>增设浮点寄存器读写端口</strong></p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/Cache/" rel="tag">Cache</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Tomasolu/" rel="tag">Tomasolu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%AE%B0%E5%88%86%E7%89%8C/" rel="tag">记分牌</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2021/06/20/csdn-118068772/">← 体系结构复习-Part 3-互连网络 + 向量处理机</a>
+        <a rel="next" href="/2021/06/16/csdn-117956544/">体系结构复习-Part 1-指令+流水 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

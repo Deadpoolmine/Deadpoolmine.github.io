@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>新版VSCode登录Old Linux · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2026/04/07/csdn-159927640/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="新版VSCode登录Old Linux · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2026/04/07/csdn-159927640/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>新版VSCode登录Old Linux</h1>
+      <div class="post-meta">
+        <time datetime="2026-04-07T17:45:27.000Z">2026-04-07</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-159927640" data-base="156">156</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h3 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/yakamoz423/article/details/147982768">最新版VSCode通过SSH远程连接Ubuntu 16.04等旧版Linux的方法</a></li>
+<li><a target="_blank" rel="noopener" href="https://code.visualstudio.com/docs/remote/faq#_can-i-run-vs-code-server-on-older-linux-distributions">官方解法</a></li>
+</ul>
+<h3 id="Quick-Solution"><a href="#Quick-Solution" class="headerlink" title="Quick Solution"></a>Quick Solution</h3><blockquote>
+<p>问了一下ChatGPT，可以不用下载crosstool-ng这么麻烦</p>
+</blockquote>
+<h4 id="Step-1-准备一个新-glibc-环境（不用自己编）"><a href="#Step-1-准备一个新-glibc-环境（不用自己编）" class="headerlink" title="Step 1: 准备一个新 glibc 环境（不用自己编）"></a>Step 1: 准备一个新 glibc 环境（不用自己编）</h4><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">mkdir -p ~/vscode-sysroot</span><br><span class="line">cd ~/vscode-sysroot</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">用 Ubuntu 22.04 的 glibc</span></span><br><span class="line">wget https://mirrors.edge.kernel.org/ubuntu/pool/main/g/glibc/libc6_2.35-0ubuntu3_amd64.deb</span><br><span class="line">dpkg-deb -x libc6_*.deb .</span><br></pre></td></tr></table></figure>
+
+<p>得到<code>~/vscode-sysroot/lib/x86_64-linux-gnu/</code></p>
+<h4 id="Step-2-准备-patchelf（很关键）"><a href="#Step-2-准备-patchelf（很关键）" class="headerlink" title="Step 2: 准备 patchelf（很关键）"></a>Step 2: 准备 patchelf（很关键）</h4><p>必须大于0.18</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">cd ~</span><br><span class="line">wget https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0-x86_64.tar.gz</span><br><span class="line">tar -xzf patchelf-*.tar.gz</span><br></pre></td></tr></table></figure>
+
+<p>得到<code>~/patchelf-0.18.0/bin/patchelf</code></p>
+<h4 id="Step-3：设置-VS-Code-Server-环境变量"><a href="#Step-3：设置-VS-Code-Server-环境变量" class="headerlink" title="Step 3：设置 VS Code Server 环境变量"></a>Step 3：设置 VS Code Server 环境变量</h4><p>在远端 .bashrc <strong>最前端</strong>，<strong>最前端</strong>，<strong>最前端</strong>加：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">export VSCODE_SERVER_CUSTOM_GLIBC_LINKER=$HOME/vscode-sysroot/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2</span><br><span class="line">export VSCODE_SERVER_CUSTOM_GLIBC_PATH=$HOME/vscode-sysroot/lib/x86_64-linux-gnu</span><br><span class="line">export VSCODE_SERVER_PATCHELF_PATH=$HOME/patchelf-0.18.0/bin/patchelf</span><br></pre></td></tr></table></figure>
+
+<p>最后重连即可起飞🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/ide/" rel="tag">ide</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vscode/" rel="tag">vscode</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        
+        <a rel="next" href="/2025/12/13/csdn-155887255/">VSCode关闭Shell内联建议 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

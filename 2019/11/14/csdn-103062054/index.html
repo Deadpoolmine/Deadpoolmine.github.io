@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>数据结构复习提纲 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2019/11/14/csdn-103062054/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="数据结构复习提纲 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2019/11/14/csdn-103062054/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>数据结构复习提纲</h1>
+      <div class="post-meta">
+        <time datetime="2019-11-14T09:55:28.000Z">2019-11-14</time>
+        
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-103062054" data-base="927">927</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h2 id="算法的五个特征"><a href="#算法的五个特征" class="headerlink" title="算法的五个特征"></a>算法的五个特征</h2><p>有穷性<br>确定性<br>可行性<br>输入<br>输出</p>
+<h2 id="设计算法通常应考虑"><a href="#设计算法通常应考虑" class="headerlink" title="设计算法通常应考虑"></a>设计算法通常应考虑</h2><p>正确性<br>可读性<br>健壮性<br>算法效率 时间复杂度</p>
+<h2 id="线性表"><a href="#线性表" class="headerlink" title="线性表"></a>线性表</h2><p>是n个类型相同数据元素的有限序列</p>
+<h2 id="线性表的特性"><a href="#线性表的特性" class="headerlink" title="线性表的特性"></a>线性表的特性</h2><p>有限性<br>相同性<br>相继性</p>
+<h2 id="广义表的结构特点"><a href="#广义表的结构特点" class="headerlink" title="广义表的结构特点"></a>广义表的结构特点</h2><p>数据元素间具有相对次序<br>长度为最外层包含元素的个数<br>深度为所含括弧的重数<br>可共享<br>可递归–递归表深度无限，长度有限<br>任意非空广义表均可分解为表头和表尾</p>
+<h2 id="树的有关术语"><a href="#树的有关术语" class="headerlink" title="树的有关术语"></a>树的有关术语</h2><p>结点层：根结点的层定义为1<br>树的深度：树的最大结点层<br>结点的度：结点子树的个数<br>树的度：树中最大的结点的度<br>叶子结点：度为0的结点</p>
+<h2 id="二叉树特点"><a href="#二叉树特点" class="headerlink" title="二叉树特点"></a>二叉树特点</h2><p>二叉树每个结点度≤2<br>左右子树不能颠倒<br>递归结构</p>
+<h2 id="满二叉树"><a href="#满二叉树" class="headerlink" title="满二叉树"></a>满二叉树</h2><p>深度为k的二叉树，有2^k-1个结点</p>
+<h2 id="完全二叉树"><a href="#完全二叉树" class="headerlink" title="完全二叉树"></a>完全二叉树</h2><p>二叉树中所含的n个结点和满二叉树中编号为1至n的结点一一对应</p>
+<h2 id="二叉树的性质"><a href="#二叉树的性质" class="headerlink" title="二叉树的性质"></a>二叉树的性质</h2><p>1.第i层最多有2^（i-1）个结点<br>2.深度为k的二叉树最多有2^k-1个结点<br>3.具有n个结点的完全二叉树的深度为?(log2 n)(向下取整)+1<br>4.若度数为0的结点数为N0，度数为1的结点数为N1，度数为2的结点数为N2，则N0 &#x3D; N2 + 1<br>5.对按层编号的完全二叉树，对其任意一个编号为i的结点，若i &#x3D; 1，则无双亲结点，否则其双亲结点为(i &#x2F; 2)(向下取整)<br>6.n个结点的二叉树中，共有n + 1个空指针域</p>
+<h2 id="二叉树的按层遍历算法"><a href="#二叉树的按层遍历算法" class="headerlink" title="二叉树的按层遍历算法"></a>二叉树的按层遍历算法</h2><p>类似于广度优先算法</p>
+<h2 id="等价二叉树"><a href="#等价二叉树" class="headerlink" title="等价二叉树"></a>等价二叉树</h2><p>相同结构</p>
+<h2 id="等价二叉树-1"><a href="#等价二叉树-1" class="headerlink" title="等价二叉树"></a>等价二叉树</h2><p>相同结构及相同数值</p>
+<h2 id="树的表示方法"><a href="#树的表示方法" class="headerlink" title="树的表示方法"></a>树的表示方法</h2><p>双亲表示法<br>孩子链表示法<br>双亲孩子表示法（邻接表）<br>孩子兄弟表示法（左指针指向第一个孩子结点，右指针指向右边第一个兄弟结点）</p>
+<h2 id="Huffman树的相关概念"><a href="#Huffman树的相关概念" class="headerlink" title="Huffman树的相关概念"></a>Huffman树的相关概念</h2><p>结点的路径长度：从根结点到该结点的路径上分支的数目<br>树的路径长度：树中每个结点的路径长度之和<br>树的带权路径长度：树中所有叶子结点的带权路径长度之和</p>
+<h2 id="内外节点的相关概念"><a href="#内外节点的相关概念" class="headerlink" title="内外节点的相关概念"></a>内外节点的相关概念</h2><p>内节点路径长度I：从根结点到每个内结点的路长的总和<br>外结点路径长度E：从根结点到每个外结点的路长的总和<br>E &#x3D; I + 2 * n</p>
+<h2 id="Huffman树的应用"><a href="#Huffman树的应用" class="headerlink" title="Huffman树的应用"></a>Huffman树的应用</h2><p>决策–成绩系统</p>
+<h2 id="图的定义"><a href="#图的定义" class="headerlink" title="图的定义"></a>图的定义</h2><p>完全图：含有n*（n - 1）&#x2F; 2条边的无向图<br>有向完全图：含有n*（n - 1)条边的有向图</p>
+<h2 id="图的存储结构"><a href="#图的存储结构" class="headerlink" title="图的存储结构"></a>图的存储结构</h2><p>邻接矩阵：以1、0表示有无，若有权则表示权值</p>
+<p>邻接表：类似树的双亲孩子表示法</p>
+<h2 id="邻接表的特点"><a href="#邻接表的特点" class="headerlink" title="邻接表的特点"></a>邻接表的特点</h2><p>1.对于顶点多边少的图通常采用邻接表<br>2.容易找到任意顶点的第一个临街点<br>3.无向图的边数等于邻接表中边结点数的一半<br>4.有向图的弧数等于邻接表中的边结点数</p>
+<h2 id="生成树"><a href="#生成树" class="headerlink" title="生成树"></a>生成树</h2><p>深度优先生成树<br>广度优先生成树</p>
+<h2 id="最小生成树"><a href="#最小生成树" class="headerlink" title="最小生成树"></a>最小生成树</h2><p>Prim算法，加入顶点<br>Kruskal算法，加入边</p>
+<h2 id="拓扑排序有关概念"><a href="#拓扑排序有关概念" class="headerlink" title="拓扑排序有关概念"></a>拓扑排序有关概念</h2><p>顶点活动网（Activity on vertex netWork – AOV）：顶点表示活动，边表示活动间的关系<br>拓扑序列：先后关系</p>
+<h2 id="拓扑排序特点"><a href="#拓扑排序特点" class="headerlink" title="拓扑排序特点"></a>拓扑排序特点</h2><p>不唯一性<br>无环性<br>可判断有无环</p>
+<h2 id="关键路径有关概念"><a href="#关键路径有关概念" class="headerlink" title="关键路径有关概念"></a>关键路径有关概念</h2><p>边活动网（Activity on Edge – AOE）：顶点表示事件，边表示活动<br>唯一源点<br>唯一汇点<br>关键路径：AOE网中，路径长度最长的路径<br>关键活动：关键路径上的活动</p>
+<h2 id="事件的最早发生时间"><a href="#事件的最早发生时间" class="headerlink" title="事件的最早发生时间"></a>事件的最早发生时间</h2><p>ve(j) &#x3D; 从源点到顶点j的最长路径长度；<br>（正向找最长）</p>
+<h2 id="事件的最迟发生时间"><a href="#事件的最迟发生时间" class="headerlink" title="事件的最迟发生时间"></a>事件的最迟发生时间</h2><p>vl(k) &#x3D; vn的最早发生时间ve(n)-vk到vn的最长路径长度；<br>（逆向找最长）</p>
+<h2 id="活动的最早开始时间"><a href="#活动的最早开始时间" class="headerlink" title="活动的最早开始时间"></a>活动的最早开始时间</h2><p>若活动ai是由弧&lt;vk,vj&gt;表示，则活动ai的最早开始时间应等于事件vk的最早发生时间。因此，有：e[i] &#x3D; ve[k]</p>
+<h2 id="活动最晚开始时间"><a href="#活动最晚开始时间" class="headerlink" title="活动最晚开始时间"></a>活动最晚开始时间</h2><p>若活动ai是由弧&lt;vk,vj&gt;表示，则活动ai的最晚开始时间应等于事件vj的最迟发生时间减去&lt;vk,vj&gt;的持续时间即l[i]&#x3D;vl[j]-dut&lt;vk,vj&gt;</p>
+<h2 id="关键活动"><a href="#关键活动" class="headerlink" title="关键活动"></a>关键活动</h2><p>活动的最早开始时间等于活动的最晚开始时间</p>
+<h2 id="Dijkstra算法"><a href="#Dijkstra算法" class="headerlink" title="Dijkstra算法"></a>Dijkstra算法</h2><p>找最小距离点，加入，更新路径</p>
+<h2 id="Floyed算法"><a href="#Floyed算法" class="headerlink" title="Floyed算法"></a>Floyed算法</h2><p>i、j、k三重循环找最小–五行算法</p>
+<h2 id="静态查找"><a href="#静态查找" class="headerlink" title="静态查找"></a>静态查找</h2><p>顺序查找–从后往前–O（N）<br>折半查找–O（log2 N）<br>索引顺序表</p>
+<h2 id="动态查找"><a href="#动态查找" class="headerlink" title="动态查找"></a>动态查找</h2><p>二叉排序树（BST）–左子树值小于根结点值，右子树值大于根结点值<br>平衡二叉树（）–左右子树高度之差绝对值不超过1的二叉排序树</p>
+<h2 id="平衡二叉树"><a href="#平衡二叉树" class="headerlink" title="平衡二叉树"></a>平衡二叉树</h2><p>平衡因子（BF）：左子树高度减去右子树高度<br>平衡化处理：<br>-LL型：顺时针<br>-RR型：逆时针<br>-LR型：逆时针、顺时针<br>-RL型：顺时针、逆时针</p>
+<h2 id="B-树性质"><a href="#B-树性质" class="headerlink" title="B-树性质"></a>B-树性质</h2><p>树中每个节点最多有m个子树<br>若根结点不是叶子结点，则至少有两棵子树<br>除根结点以外的所有非叶结点至少有(m&#x2F;2)(向上取整)棵子树<br>所有叶子结点和终端结点都位于同一层</p>
+<h2 id="m阶B-树非终端结点的特性"><a href="#m阶B-树非终端结点的特性" class="headerlink" title="m阶B-树非终端结点的特性"></a>m阶B-树非终端结点的特性</h2><p>n个关键字<br>n个指向记录的指针<br>n+1个指向子树的指针</p>
+<h2 id="B-树插入操作"><a href="#B-树插入操作" class="headerlink" title="B-树插入操作"></a>B-树插入操作</h2><p>分裂结点–第[m&#x2F;2]向上取整个数据向上分裂</p>
+<h2 id="B-树删除操作"><a href="#B-树删除操作" class="headerlink" title="B-树删除操作"></a>B-树删除操作</h2><p>后继替换<br>合并<br>分裂</p>
+<h2 id="B-树"><a href="#B-树" class="headerlink" title="B+树"></a>B+树</h2><p>叶子结点包含了全部关键字信息<br>所有非终端结点可以看作是索引</p>
+<h2 id="哈希表的有关概念"><a href="#哈希表的有关概念" class="headerlink" title="哈希表的有关概念"></a>哈希表的有关概念</h2><p>1.哈希函数：又叫做散列函数，是由关键字与记录的存储位置建立的一种函数关系，H（key）<br>2.哈希地址：由哈希函数得到的存储地址<br>3.装填因子：若散列表空间大小为n，填入表中的结点数m，则称α &#x3D; m&#x2F;n为装填因子<br>4.冲突：H（K1）&#x3D; H（K2）<br>5.同义词：发生冲突的关键字称作同义词</p>
+<h2 id="构造哈希函数"><a href="#构造哈希函数" class="headerlink" title="构造哈希函数"></a>构造哈希函数</h2><p>1.直接定址法：H(key)&#x3D;a*key+b<br>2.数字分析法：取一段<br>3.平方取中法：以关键字的平方值的中间几位作为存储地址<br>4.折叠法：左移位叠加和间界叠加<br>5.除留余数法：Hash ( key ) &#x3D; key % m<br>6.除随机数法：H(key) &#x3D; Random(key)</p>
+<h2 id="处理冲突的方法"><a href="#处理冲突的方法" class="headerlink" title="处理冲突的方法"></a>处理冲突的方法</h2><p>1.开放地址法<br>Hi &#x3D; ( H(key) + di) MOD m i &#x3D; 1,2,…,k ( k≤m-2 )</p>
+<p>di &#x3D; 1，2，3，……，m-1—线性探测再散列<br>di &#x3D; 12,-12，……，±k^2(k ≤m&#x2F;2)—二次探测再散列<br>di为伪随机数序列—随即探测再散列</p>
+<p>2.双散列函数探测<br>发生冲突是采用两个散列函数H1(key)和H2(key)</p>
+<p>3.链地址法<br>将所有哈希地址相同的记录都连接在同一链表中</p>
+<h2 id="排序的稳定性"><a href="#排序的稳定性" class="headerlink" title="排序的稳定性"></a>排序的稳定性</h2><p>在排序过程中，有若干记录的关键字相等，即Ki&#x3D;Kj(1≤i≤n， 1≤j≤n，i≠j) ，在排序前后，含相等关键字的记录的相对位置保持不变，此即稳定</p>
+<h2 id="插入排序"><a href="#插入排序" class="headerlink" title="插入排序"></a>插入排序</h2><p>1.直接插入排序：稳定，平均O（n2）<br>2.折半插入排序：平均O（n*log2 n）<br>3.表排序：i应在当前位置；p实际在的位置；q表示p的下一个位置<br>4.希尔排序：跳跃式排序，不稳定，平均O（n1.3~n1.5）</p>
+<h2 id="快速排序"><a href="#快速排序" class="headerlink" title="快速排序"></a>快速排序</h2><p>1.冒泡排序：稳定，平均O（n2）<br>2.快速排序：设定枢轴，分成两个序列，两边递归，不稳定，平均O（nlog2 n）</p>
+<h2 id="选择排序"><a href="#选择排序" class="headerlink" title="选择排序"></a>选择排序</h2><p>1.简单选择排序：筛选最小值，交换。稳定，平均O（n2）<br>2.树形选择排序：从下往上构建二叉树。稳定，O（n_log2 n）<br>3.堆排序：交换后建堆。不稳定，O（n_log2 n）</p>
+<h2 id="归并排序"><a href="#归并排序" class="headerlink" title="归并排序"></a>归并排序</h2><p>二路归并：稳定，O（n*log2 n）</p>
+<h2 id="基数排序"><a href="#基数排序" class="headerlink" title="基数排序"></a>基数排序</h2><p>按所在位数进相应队列，然后依次出队列，不断重复，直到进行了最大位数这么多次<br>稳定，O（n）</p>
+<h2 id="内部排序方法总结"><a href="#内部排序方法总结" class="headerlink" title="内部排序方法总结"></a>内部排序方法总结</h2><p>堆排序、归并排序时间复杂度均为O（nlog2 n）；快速排序平均时间复杂度为（nlog2 n）；直接插入排序、冒泡排序、简单选择排序平均时间复杂度均为O（n2）</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%8D%E4%B9%A0%E5%A4%A7%E7%BA%B2/" rel="tag">复习大纲</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">数据结构</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2019/12/18/csdn-103459633/">← Verilog实现快递柜</a>
+        <a rel="next" href="/2019/11/14/csdn-103061861/">汇编语言复习 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

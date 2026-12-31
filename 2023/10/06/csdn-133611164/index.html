@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>论文悦读（6）——PM操作系统之TreeSLS单级存储 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/10/06/csdn-133611164/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="论文悦读（6）——PM操作系统之TreeSLS单级存储 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/10/06/csdn-133611164/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>论文悦读（6）——PM操作系统之TreeSLS单级存储</h1>
+      <div class="post-meta">
+        <time datetime="2023-10-06T14:36:26.000Z">2023-10-06</time>
+         · <a class="category-link" href="/categories/%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/">体系结构</a>, <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E8%AE%BA%E6%96%87%E6%82%A6%E8%AF%BB/">论文悦读</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-133611164" data-base="1402">1,402</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>导读：</p>
+<ul>
+<li>总览：TreeSLS是继Aurora@SOSP’21来，又一篇实现Single Level Store (SLS) 系统的工作，与前面工作不同的地方在于，TreeSLS是首个利用持久化内存做运行时和存储环境的操作系统，其通过快速Checkpoint机制 (1000HZ) 对应用实现透明持久化；而以前的工作仍然假设操作系统工作在二级存储架构中，需要将内存中的数据刷回持久化介质，导致持久化过程十分缓慢，因此Checkpoint频率受限。</li>
+<li>本质：TreeSLS的设计本质还是利用Checkpoint对进程进行持久化，不过PM的特性使得TreeSLS可以减少需要保存的数据，因为许多运行时数据可以被PM原生地保存下来。</li>
+<li>延伸：在PM相关的运行时库以及持久化文件系统&#x2F;数据库研究得火热的今天，个人认为SLS或将成为未来研究方向（工业实践方向），因为PM同时结合了内存与存储特性，天然符合SLS的要求 (单级存储OS)。</li>
+</ul>
+<p>从本次博文开始，后续文章都会给出梳理后的文字出处，如：§1代表来源原文第一章。同时，将PM与NVM不加区分。</p>
+</blockquote>
+<h3 id="1-背景-Background"><a href="#1-背景-Background" class="headerlink" title="1. 背景 (Background)"></a>1. 背景 (Background)</h3><h4 id="1-1-内存-存储二级架构-§1-§2-1"><a href="#1-1-内存-存储二级架构-§1-§2-1" class="headerlink" title="1.1 内存-存储二级架构 (§1, §2.1)"></a>1.1 内存-存储二级架构 (§1, §2.1)</h4><p>以往的OS运行在主存 (Main Memory) 和持久化存储器上，这是基于“<strong>内存易失但是速度快，而存储器非易失但速度慢</strong>”之上。如此一来，应用常常将运行时保数据存在内存中，而通过文件系统将数据持久化在存储介质中。然而，<strong>内存和存储器之间的数据移动开销很大</strong>；此外，由于内存和存储中的数据表现形式不同（例如：内存中的Inode与介质中的Inode），数据在移动过程中还需要额外的序列化（serialization）和反序列化（deserialization），进一步带来开销。</p>
+<p>应用可以利用文件系统API自行保证数据的持久化，并实现崩溃一致性机制（如：Journaling等），但这常常非常复杂，且容易出错。</p>
+<h4 id="1-2-单级架构-§2-2"><a href="#1-2-单级架构-§2-2" class="headerlink" title="1.2 单级架构 (§2.2)"></a>1.2 单级架构 (§2.2)</h4><p>Single-Level Store (SLS) 为应用提供了另一种透明的持久化手段。SLS将内存向下拓展至存储器，并移除了文件系统层。由此，<strong>对应用而言，整个系统只有一级大的持久化内存</strong>，在SLS下，用户可以编写无需考虑持久化的应用，例如，内存KV store可以不用刷回持久化存储做崩溃恢复。<strong>以往的SLS基于内存-存储二级架构进行建设</strong>，需要透明地将内存数据结构持久化到磁盘中，反之恢复到内存中。持久化过程通过Checkpoint技术实现，但由于受以往存储技术限制，Checkpoint时间往往在分钟级别 (minute-level)。</p>
+<p>近年来，高速存储设备重新引发了SLS的相关研究，例如，Aurora SLS。</p>
+<h4 id="1-3-总结"><a href="#1-3-总结" class="headerlink" title="1.3 总结"></a>1.3 总结</h4><p>总结来说，相比传统的面向二级存储架构的持久化方法，例如：应用自行实现持久化（App-implemented Persistence）、基于库&#x2F;编译器实现持久化，<strong>SLS方案通过实现单级持久化内存架构能够使应用天然持久化而无需额外的工作（如实现Journaling等）</strong>，<strong>TreeSLS</strong>主要针对现有（以往）SLS Checkpoint效率低的问题，结合PM设备大大提升了SLS Checkpoint的性能。</p>
+<p><img src="/images/blogs/csdn-133611164/1.png" alt="在这里插入图片描述"></p>
+<h3 id="2-动机-Motivation"><a href="#2-动机-Motivation" class="headerlink" title="2. 动机 (Motivation)"></a>2. 动机 (Motivation)</h3><h4 id="2-1-现有SLS性能低下-§2-3"><a href="#2-1-现有SLS性能低下-§2-3" class="headerlink" title="2.1 现有SLS性能低下 (§2.3)"></a>2.1 现有SLS性能低下 (§2.3)</h4><p>现有（以往的）的SLS仍然<strong>基于二级内存-存储架构进行构建</strong>，通过软件Checkpoint对易失数据进行持久化从而为应用提供透明地持久性。下图展示了两个最典型的SLS系统——EROS和Aurora的结构。可以看到，他们将对象缓存在内存中，存储器中持久化对象。TreeSLS同时将PM作为运行时与持久化介质，可以避免大量数据的移动。</p>
+<p><img src="/images/blogs/csdn-133611164/2.png" alt="在这里插入图片描述"></p>
+<p>然而，这些系统（EROS和Aurora）都存在一个共性问题：运行时内存访问接口与持久化存储器访问接口的不匹配，这带来两点性能开销：</p>
+<ul>
+<li><strong>写放大</strong>。内存访问按字节进行，但是数据的持久化常常以Block为单位进行，这会带来写放大开销；</li>
+<li><strong>受限的Checkpoint频率</strong>。以往的SLS通过Stop-the-World (STW) 来将易失状态拷贝至专用内存Buffer，这些Buffer中的数据进而被后台线程异步刷回持久化存储介质中。这种异步方式避免了缓慢的STW开销，但是导致Checkpoint的频率受限，这是因为在所有脏数据被持久化之前Checkpoint都不会被创建。受限的Checkpoint频率导致数据丢失更容易发生。</li>
+</ul>
+<h4 id="2-2-现有SLS难以支持External-Synchrony-§1-§2-4"><a href="#2-2-现有SLS难以支持External-Synchrony-§1-§2-4" class="headerlink" title="2.2 现有SLS难以支持External Synchrony (§1, §2.4)"></a>2.2 现有SLS难以支持External Synchrony (§1, §2.4)</h4><p>External Synchrony（外部同步性）是指对外部系统的同步，简单来说就是向外界系统响应时，要保证自身系统的状态都已经持久化。对于SLS来说就是Checkpoint完成后，即可向外界响应。<strong>以往的SLS的Checkpoint频率过大</strong>，对于以往的应用可以接受，但对于现代数据中心来说，SLS系统的响应应该是实时的（例如，当数据库向用户回应已提交请求时，其必须保证数据已经持久化），因此仅凭过去的Checkpoint技术难以做到External Synchrony。</p>
+<p><strong>为了提供External Synchrony需求，以往的SLS通过为应用提供额外的机制保证</strong>，例如：Journaling API等。然而，这使得应用的持久化复杂度进一步提升，与SLS提出的初衷相反。</p>
+<h4 id="2-3-高速PM出现为SLS带来新的机遇与挑战-§1-§2-5"><a href="#2-3-高速PM出现为SLS带来新的机遇与挑战-§1-§2-5" class="headerlink" title="2.3 高速PM出现为SLS带来新的机遇与挑战 (§1, §2.5)"></a>2.3 高速PM出现为SLS带来新的机遇与挑战 (§1, §2.5)</h4><p>持久化内存PM的出现，使得SLS能够很好地利用其低延迟、字节级寻址以及非易失性，最小化Checkpoint的开销：<strong>SLS可以将PM设备当作内存与存储，快速直接操作PM上的数据（从而避免数据移动）</strong>。</p>
+<p>需要说明的是，PM虽然原生地适配SLS的语义，<strong>但是直接将DRAM替换为PM并不能直接做到SLS</strong>，这是因为CPU寄存器、设备寄存器、Cache内的内容仍然会在掉电后丢失。基于PM构建SLS存在以下挑战：</p>
+<ul>
+<li><strong>在PM设备上仍然需要Checkpoint</strong>。仍然需要通过Checkpoint保证寄存器等除内存外易失数据的持久化；</li>
+<li><strong>运行时数据与持久化数据的一致性</strong>。可以利用PM的运行时特性以及存储特性避免数据移动以及写放大问题，然而如何保证PM上运行时数据以及持久化数据的一致性仍然是一大挑战，这是因为同一个PM page可以既被用于运行时，亦被用于持久化（Checkpoint）；</li>
+<li><strong>实现透明的External Synchrony是一大挑战</strong>。以往的方案都使用定制API，但是为External Synchrony编写正确的持久化代码（例如Journal）仍然非常困难；</li>
+</ul>
+<h3 id="3-TreeSLS设计与实现-Design-amp-Implementation"><a href="#3-TreeSLS设计与实现-Design-amp-Implementation" class="headerlink" title="3. TreeSLS设计与实现 (Design &amp; Implementation)"></a>3. TreeSLS设计与实现 (Design &amp; Implementation)</h3><h4 id="3-1-系统概览-§3"><a href="#3-1-系统概览-§3" class="headerlink" title="3.1 系统概览 (§3)"></a>3.1 系统概览 (§3)</h4><p>TreeSLS发现微内核（microkernel）架构有利于构建SLS，一方面微内核架构将大多数系统服务（如：IPC，调度等）部署在用户态，内核功能较为简单；另一方面，微内核架构常常会维护一颗Capability Tree，这个Tree能够实时反映系统的运行状态。这样一来，TreeSLS可以通过Capability Tree快速高效地对系统进行Checkpoint。</p>
+<blockquote>
+<p>Capability似乎是微内核架构的一个专用术语。EROS介绍到Capability是由一个对象描述符和一系列在该对象描述符上授权的操作，例如：UNIX文件描述符就是一种Capability，这是因为fd是一个对象描述符，而read&#x2F;write等操作都是在该对象符上授权的操作。不过，还是很难将Capability与系统模块结合起来。TreeSLS对Capability的解释是：系统资源都属于对象，而Capability是为对象赋予的一些列访问权限。</p>
+</blockquote>
+<p>相比于传统宏内核（monolithic kernel）而言，微内核中的Capability Tree结构更为清晰简单，这使得Checkpoint的实现更加容易，而不是像以往的工作一样，需要针对复杂的宏内核对象设计专用的Checkpoint方案。<br><img src="/images/blogs/csdn-133611164/3.png" alt="在这里插入图片描述"></p>
+<p>此外，TreeSLS可以通过Capability Tree的运行时状态做高效的增量Checkpoint操作（即，跳过上个Checkpoint的既有状态）。其他的一些能够被推导的状态，例如IPC和调度器不需要被持久化， 这是因为这些状态可以通过Capability Tree恢复。例如，将所有线程加入到调度器队列中即可恢复调度器。</p>
+<h5 id="3-1-1-Capability-Tree"><a href="#3-1-1-Capability-Tree" class="headerlink" title="3.1.1 Capability Tree"></a>3.1.1 Capability Tree</h5><p>下图和表分别展示了TreeSLS中的Capability Tree的内部结构以及各对象的描述。每个<strong>用户态进程</strong>由Capability Tree的一颗<strong>子树</strong>构成（大概就是一个进程可由多个Objects和对应的Capabilities构成），所有的系统资源都可以通过树的根：Root Cap Group获取。</p>
+<table>
+<thead>
+<tr>
+<th><img src="/images/blogs/csdn-133611164/4.png" alt="外链图片转存失败,源站可能有防盗链机制,建议将图片保存下来直接上传"></th>
+<th><img src="/images/blogs/csdn-133611164/5.png" alt="外链图片转存失败,源站可能有防盗链机制,建议将图片保存下来直接上传"></th>
+</tr>
+</thead>
+</table>
+<h5 id="3-1-2-Checkpoint-Manager"><a href="#3-1-2-Checkpoint-Manager" class="headerlink" title="3.1.2 Checkpoint Manager"></a>3.1.2 Checkpoint Manager</h5><p>Checkpoint Manager用于进行<strong>Checkpoint</strong>以及<strong>管理PM的运行时对象和持久化对象</strong>（Checkpoints）。Checkpoint Manager通过Buddy Allocator和Slab子系统进行PM空间管理，Buddy和Slab所需要的元数据被存在PM上（见3.1 global meta）。</p>
+<p>Checkpoint Manager被部署在PM中，其不会为自己Checkpoint，因此TreeSLS通过Journaling的方法保证Checkpoint Manager的崩溃一致性。例如：<strong>应用通过malloc分配的空间需要在恢复后由Checkpoint Manager释放</strong>。</p>
+<h5 id="3-1-3-Checkpoint-x2F-Restore流程"><a href="#3-1-3-Checkpoint-x2F-Restore流程" class="headerlink" title="3.1.3 Checkpoint&#x2F;Restore流程"></a>3.1.3 Checkpoint&#x2F;Restore流程</h5><p><strong>Checkpoint流程：</strong></p>
+<p>① 当前CPU（Leader）发送IPI（Inter-Process Interrupt）至其他CPU是他们进入暂停状态。TreeSLS关闭了内核中断，因此IPI不会使正在修改内核态对象的CPU暂停，即，只会在用户态暂停，并陷入内核态。</p>
+<p>② Leader检查当前的Runtime Capability Tree，并据此生成一颗Backup Capability Tree。在该过程中，TreeSLS不会拷贝应用的物理页面，而是将这些页面对应的权限置为<strong>只读</strong>。</p>
+<p>③ 于此同时，其他CPU进行内存内热页面（Hot Page）的拷贝，我们会在3.3部分介绍。</p>
+<p>④ TreeSLS将该Checkpoint标记为有效，并且增加全局版本号（global version）。这些元数据信息一并维护在global meta中（见3.1图）。</p>
+<p>⑤ Leader接下来再次发送IPI使其他CPU恢复执行。</p>
+<p>⑥ 在运行时，会触发Page Fault（因为所有页面都被标记为只读），TreeSLS通过COW将页面复制给Backup Capability Tree。这个过程的本质<strong>是以降低Runtime性能换取更快的Checkpoint性能</strong>；</p>
+<p><strong>Restore流程：</strong></p>
+<p>⑦ 在崩溃恢复过程中，TreeSLS通过Backup Capability Tree恢复Runtime Capability Tree。Checkpoint Manager自身的状态通过Journal进行恢复。</p>
+<p><img src="/images/blogs/csdn-133611164/6.png" alt="在这里插入图片描述"></p>
+<h4 id="3-2-Capability-Tree-Checkpoint-§4-1-§4-2"><a href="#3-2-Capability-Tree-Checkpoint-§4-1-§4-2" class="headerlink" title="3.2 Capability Tree Checkpoint (§4.1, §4.2)"></a>3.2 Capability Tree Checkpoint (§4.1, §4.2)</h4><h5 id="3-2-1-Backup-Capability-Tree的生成"><a href="#3-2-1-Backup-Capability-Tree的生成" class="headerlink" title="3.2.1 Backup Capability Tree的生成"></a>3.2.1 Backup Capability Tree的生成</h5><p>TreeSLS通过复制Capability Tree中的所有对象以生成Backup Tree。<strong>但需要注意的是</strong>，有些对象可能同时被多个Cap Group引用（见3.1.1图，直观的理解是某些内存页面可能被多个进程引用，例如：shared memory，在TreeSLS中，即PMO被多次引用）。为了避免重复Checkpoint，TreeSLS提出Capability Object Root（ORoot），该结构为每个（unique）对象记录了其在Runtime Tree对象以及在Backup Tree对象中的地址。所有的对象包含一个<strong>反向指针</strong>指向ORoot。</p>
+<p>接下来介绍对各种对象的Checkpoint方式。</p>
+<ul>
+<li><p><strong>Cap Group</strong>。Cap Group是一个Capabilities数组，每个Capability都指向一个<strong>Runtime Object以及其对应的访问权限</strong>。为了Checkpoint Cap Group，TreeSLS在Backup Tree种分配相应的空间，然后拷贝每个Capability至该数组空间中。Backup的Capability指向Runtime Object对应的ORoot，而非Backup Object。</p>
+<p>具体而言，对于每个Capability，TreeSLS定位其Runtime Object位置，然后在通过反向指针定位ORoot位置。如果ORoot不存在，则说明这个Runtime Object是新建的，那么TreeSLS为其新生成一个ORoot。通过检查ORoot中的Backup Object，TreeSLS即可指导该Runtime Object是否已经被Backup，如果没有被Backup，那么TreeSLS便递归地Checkpoint该对象（<strong>因为该Object下面还可能会有很多子树</strong>）。</p>
+</li>
+<li><p><strong>Thread</strong>。TreeSLS为Thread Object分配空间，并将当前的Thread对应的上下文（如寄存器、调度状态等）拷贝到Backup Tree中。由于此时CPU一定是陷入内核中的（IPI），因此，所有用户态线程状态都被持久化在PM上，因此在这时拷贝不会出现不一致的情况。</p>
+</li>
+<li><p><strong>IPC Connection，Notification和IRQ Notification</strong>。这些对象都用于进程间通信以及同步，TreeSLS直接拷贝这些对象至Backup Tree。</p>
+</li>
+<li><p><strong>VM Space</strong>。VM Space记录了一系列虚拟内存Region以及对应的Page Table（看起来比较类似rCore的结构）。每个Region由PMO表示。为了Checkpoint VM Space，TreeSLS直接拷贝虚拟内存Region而不拷贝Page Table，这是因为Page Table可以由Region（PMO）重建。TreeSLS通过Page Fault完成Page Table的重建。进一步地，TreeSLS将Page Table放在DRAM中以获取更高效的运行时性能。</p>
+</li>
+<li><p><strong>PMO</strong>。PMO使用Radix Tree记录了一系列PM页面。在Checkpoint PMO的过程中，TreeSLS将其Radix Tree拷贝到Backup Tree中。对于PMO对应的PM页面，TreeSLS将Page Table中对应的页面标记为<strong>只读</strong>，在Page Fault过程中，TreeSLS会复制对应的页面，并更新Backup Tree中Radix Tree的指针至复制的页面。这样一来，<strong>TreeSLS降低Runtime性能（Page Fault）换取更快的Checkpoint性能（无需物理页面拷贝）</strong>。</p>
+</li>
+<li><p><strong>其他状态</strong>。有些状态在Capability Tree中没有，例如：Kernel Buffer，页表中的COW位等，TreeSLS将这些信息作为Special Node放在Capability Tree中。</p>
+</li>
+</ul>
+<h5 id="3-2-2-崩溃一致性"><a href="#3-2-2-崩溃一致性" class="headerlink" title="3.2.2 崩溃一致性"></a>3.2.2 崩溃一致性</h5><p>以往的方法将运行时页面置于易失内存，因此需要至少两个持久化页面作为备份，其中一个用于接受写入（可能Inconsistent），另一个用于Consistent的备份。这样一来既浪费存储空间又浪费存储带宽。</p>
+<p>考虑到PM的特性（原文是考虑到PMO对象包含的页面很多），TreeSLS可以将Runtime Page视为一个Backup，最多额外分配一个Backup用于Checkpoint。对于其他的对象，除了运行时Backup外，TreeSLS还会在Checkpoint过程中维护两个Backup（也许是更好的鲁棒性）。TreeSLS为每个Backup都会附上一个Version，并维护一个全局Version来保证一致性。</p>
+<p><img src="/images/blogs/csdn-133611164/7.png" alt="在这里插入图片描述"></p>
+<p>如上图所示，对于每个Backup的PMO而言，Radix Tree的叶子节点由Checkpointed Page（CP）表示，每个CP包含了Version以及Backup PM页面的地址（paddr）。在恢复过程中，TreeSLS比对Backup Radix Tree与Runtime Radix Tree已选择一致的物理页面。假设全局版本号为<strong>5</strong>。那么会存在三种情况：</p>
+<p>① Backup的页面版本 &#x3D; 全局版本：说明页面已经被Backup了，选择Backup页面</p>
+<p>② Backup的页面版本 &lt; 全局版本：说明Runtime Page还没有Checkpoint（Backup），选择Runtime页面</p>
+<p>③ Backup的页面版本为空：说明页面没有被Checkpoint，选择Runtime页面。为空是因为这个页面一直没有被修改（没有脏），所以不会被Backup。</p>
+<h4 id="3-3-Hybrid-Copy-§4-3"><a href="#3-3-Hybrid-Copy-§4-3" class="headerlink" title="3.3 Hybrid Copy (§4.3)"></a>3.3 Hybrid Copy (§4.3)</h4><p>基于Capability Tree的系统全局状态获取以及轻量的状态拷贝，TreeSLS实现了轻量的Checkpoint。TreeSLS还需要进一步减少Runtime的开销。TreeSLS发现当Checkpoint的频率足够高时（1ms），Runtime开销非常大，大多数开销来源于处理Page Fault以及对应的页面拷贝。</p>
+<p><img src="/images/blogs/csdn-133611164/8.png" alt="在这里插入图片描述"></p>
+<p>为了减少Runtime时，来自页面拷贝的开销，TreeSLS探索了四种方案：</p>
+<ul>
+<li><strong>Stop-and-Copy</strong>：在Checkpoint的过程中拷贝页面，避免Page Fault。</li>
+<li><strong>Speculative Stop-and-Copy</strong>：在Runtime过程中（Checkpoint之前）预测可能会被拷贝的页面，并提前拷贝，减少Checkpoint开销。</li>
+<li><strong>Copy-on-Write</strong>：在Runtime过程中触发Page Fault，拷贝页面。</li>
+<li><strong>Speculative Copy-on-Write</strong>：在触发Page Fault前预测可能会触发COW的页面，并提前拷贝，减少Page Fault开销。但错误的预取可能反而降低系统性能。</li>
+</ul>
+<p><img src="/images/blogs/csdn-133611164/9.png" alt="在这里插入图片描述"></p>
+<p>TreeSLS提出<strong>Hybrid Copy</strong>，这种方案结合了Stop-and-Copy与Speculative Copy-on-Write的思想。Hybrid Copy基于两个观察：</p>
+<ul>
+<li><strong>应用具有访问的空间局部性</strong>，即某些物理页面会多次访问，这些页面被称为Hot Pages。为了提升Runtime性能，TreeSLS将Hot Pages迁移至DRAM中，并在Checkpoint时通过Stop-and-Copy将这些页面拷贝至PM中。这样的，在Page Fault前进行拷贝的操作可以被视为一种Speculative Copy。</li>
+<li><strong>Stop-and-Copy的过程可以与Checkpoint的过程并行执行</strong>，即那些被IPI暂停的CPU可以被用起来进行Stop-and-Copy，从而避免Stop-and-Copy在Checkpoint时带来的额外开销。</li>
+</ul>
+<p>接下来要解决的问题便是如何进行Hot Page的检测与迁移以及对应的崩溃一致性。</p>
+<h5 id="3-3-1-Hot-Page检测与迁移"><a href="#3-3-1-Hot-Page检测与迁移" class="headerlink" title="3.3.1 Hot Page检测与迁移"></a>3.3.1 Hot Page检测与迁移</h5><p>TreeSLS通过Dual-Function Active Page List来跟踪Hot Pages。每当Page Fault发生时，TreeSLS增加对应Page的热度，一旦热度超过某个阈值时，TreeSLS将该Page追加到List中。在Checkpoint过程中，所有除Leader外的CPU会遍历List的一段（sub-list），脏页会通过Stop-and-Copy被写回PM，而自上个检查点后新追加的页面会被迁移至DRAM中。对于那些热度不够的页面会从DRAM中迁移回PM中，并从List中移除。这些页面的热度会被清空。</p>
+<h5 id="3-3-2-崩溃一致性拓展"><a href="#3-3-2-崩溃一致性拓展" class="headerlink" title="3.3.2 崩溃一致性拓展"></a>3.3.2 崩溃一致性拓展</h5><p>为了支持Hybrid Copy，Backup Radix Tree需要维护两个备份，一个用于从DRAM中向PM中Checkpoint（这个过程可能因为掉电变得不一致），另一个用于绝对一致的Checkpoint（因为没有写入，它保证一致）。为此，TreeSLS拓展了原来Backup Tree的CP至Checkpointed Page Pairs（CPP）。后者维护两个页面备份。下面讨论三种情况。</p>
+<p><img src="/images/blogs/csdn-133611164/10.png" alt="在这里插入图片描述"></p>
+<ul>
+<li><strong>当没有迁移发生时</strong>，CPP中的第一个备份页面为Backup Page，第二个备份页面为Runtime Page。在这个情况下，与原有的崩溃一致性相同。</li>
+<li><strong>当发生PM到DRAM的页面迁移时（PM的页面很热）</strong>，TreeSLS在DRAM中分配一个内存页，并将PM中对应的Runtime Page拷贝至DRAM中。接着，TreeSLS更新页表以使用DRAM中的页面。然后，TreeSLS将Backup Tree中CPP对应的Runtime Page的Version置为Global Version，于是该Runtime Page变为最新的Backup Page。接下来，CPP中的这两个Page可以被交替使用以保存DRAM中的Runtime Page。</li>
+<li><strong>当发生DRAM到PM的页面迁移时（DRAM中的页面没被更新）</strong>，此时DRAM中的页面内容与PM上的某一个Backup Page内容一致。TreeSLS确保第二个备份页面为最新的数据（如果必要的话将DRAM Page中的数据拷贝至该页面中）。接着，TreeSLS将第二个备份页面版本置为0，并更新页表使得第二个备份页面变为PM上的Runtime Page。</li>
+</ul>
+<h4 id="3-4-Transparent-External-Synchrony-§5"><a href="#3-4-Transparent-External-Synchrony-§5" class="headerlink" title="3.4 Transparent External Synchrony (§5)"></a>3.4 Transparent External Synchrony (§5)</h4><p>为了支持外部同步性，<strong>SLS需要确保在响应外部系统前，请求状态的更改需要被持久化（而不是异步的）</strong>。得益于TreeSLS的高频Checkpoint，TreeSLS将External Visible操作（例如发送网络包）延迟到下一次Checkpoint完成时。</p>
+<p>为了保证<strong>对应用的透明</strong>，TreeSLS为<strong>用户态系统服务程序</strong>注册Checkpoint Callback，每当Checkpoint完成后都会调用该Callback；此外，还会注册一个Restore Callback，在每次Recovery完成后调用。这样一来， TreeSLS将保证External Synchrony的任务向下递交给驱动程序，而应用可以透明地获得External Synchrony的保证。</p>
+<p>以网络驱动的Send Queue为例：</p>
+<p><strong>(a)</strong> 为了发送<code>msg2</code>，<code>msg2</code>被追加到Queue中，并且更新<code>writer</code>指针。当前<code>msg2</code>还没有被发送。</p>
+<p><strong>(b)</strong> 当Checkpoint完成后，Checkpoint Callback被调用，Driver更新<code>visible writer</code>指针来发送<code>msg2</code>，此时Driver的状态已经持久化。</p>
+<p><strong>©</strong> 掉电后的状态。</p>
+<p><strong>(d)</strong> 系统恢复到上个检查点状态，Restore Callback被调用，<code>msg3</code>被丢弃因为上个检查点<code>msg3</code>还没有被Checkpoint。应用会重新发送<code>msg3</code>（因为回到了上个检查点状态）。</p>
+<p><img src="/images/blogs/csdn-133611164/11.png" alt="在这里插入图片描述"></p>
+<h4 id="3-5-实现-§6"><a href="#3-5-实现-§6" class="headerlink" title="3.5 实现 (§6)"></a>3.5 实现 (§6)</h4><p>TreeSLS基于上交ChCore实现，相关代码位于：<a target="_blank" rel="noopener" href="https://ipads.se.sjtu.edu.cn/projects/treesls.html%E3%80%82%E7%9C%8B%E8%B5%B7%E6%9D%A5%E6%9C%AC%E5%B7%A5%E4%BD%9C%E7%9A%84%E9%9A%BE%E7%82%B9%E4%B8%BB%E8%A6%81%E6%9C%89%E5%A6%82%E4%B8%8B%E5%87%A0%E4%B8%AA%E6%96%B9%E9%9D%A2%EF%BC%9A">https://ipads.se.sjtu.edu.cn/projects/treesls.html。看起来本工作的难点主要有如下几个方面：</a></p>
+<ul>
+<li>能够跑在真实的傲腾服务器上，如何与PM交互的，值得研究。</li>
+<li>如何快速在服务器上上路操作系统的，值得研究。</li>
+<li>如何编写脚本获取对比测试性能（Linux&#x2F;Aurora&#x2F;TreeSLS）的，值得研究。</li>
+</ul>
+<h3 id="4-评估-Evaluation"><a href="#4-评估-Evaluation" class="headerlink" title="4. 评估 (Evaluation)"></a>4. 评估 (Evaluation)</h3><h4 id="4-1-实验设置-§7-1"><a href="#4-1-实验设置-§7-1" class="headerlink" title="4.1 实验设置 (§7.1)"></a>4.1 实验设置 (§7.1)</h4><ul>
+<li><p>环境</p>
+<ul>
+<li><p><strong>CPU</strong>：Dual Intel® Xeon® Gold 6330 CPUs（支持eADR）</p>
+</li>
+<li><p><strong>DRAM</strong>：256GiB DDR4 DRAM</p>
+</li>
+<li><p><strong>PM</strong>：1 TiB Intel® Optane™ Persistent Memory</p>
+</li>
+</ul>
+</li>
+<li><p>测试负载</p>
+<ul>
+<li><p>Phoenix-2.0 test suite</p>
+</li>
+<li><p>Redis and Memcached</p>
+</li>
+<li><p>LevelDB and RocksDB</p>
+</li>
+<li><p>SQLite3</p>
+</li>
+</ul>
+</li>
+<li><p>对比对象</p>
+</li>
+</ul>
+<p>​ Aurora及Linux</p>
+<h4 id="4-2-功能性测试-§7-2"><a href="#4-2-功能性测试-§7-2" class="headerlink" title="4.2 功能性测试 (§7.2)"></a>4.2 功能性测试 (§7.2)</h4><p>略</p>
+<h4 id="4-3-Checkpoint-STW开销-§7-3"><a href="#4-3-Checkpoint-STW开销-§7-3" class="headerlink" title="4.3 Checkpoint STW开销 (§7.3)"></a>4.3 Checkpoint STW开销 (§7.3)</h4><p><strong>测试负载以及占用空间</strong>。在大多数情况下，Checkpoint的大小比运行时App大小消耗要小。<br><img src="/images/blogs/csdn-133611164/12.png" alt="在这里插入图片描述"></p>
+<p><strong>增量Checkpoint性能分解</strong>。下图（a）左边的柱子表示Checkpoint性能分解，右边柱子表明并发执行的Hybrid Copy开销。可以看到Checkpoint时间都不超过100us。图（b）将Capability Tree的Checkpoint进一步分解，可以看到开销主要在Thread和Cap Group上，因为他们的数量很多（见上表）。VM Space（VMS）开销不大是因为无需拷贝物理页面，<strong>只需要修改页表对应项为只读</strong>。<br><img src="/images/blogs/csdn-133611164/13.png" alt="在这里插入图片描述"></p>
+<p><strong>单个对象Checkpoint&#x2F;Restore性能</strong>。分为全量Checkpoint（Full Ckpt）和增量Checkpoint（Incr Ckpt）两种。增量很快因为许多对象都可被重用。全量很慢，例如PMO需要重新构建其Radix Tree。</p>
+<p><img src="/images/blogs/csdn-133611164/14.png" alt="在这里插入图片描述"></p>
+<h4 id="4-4-运行时开销-§7-4"><a href="#4-4-运行时开销-§7-4" class="headerlink" title="4.4 运行时开销 (§7.4)"></a>4.4 运行时开销 (§7.4)</h4><p><strong>Hybrid Copy</strong>。3.3已经给出了Hybrid Copy的性能提升。下面给出Hybrid Copy在不同应用下的精确统计，效果很好。</p>
+<p><img src="/images/blogs/csdn-133611164/15.png" alt="在这里插入图片描述"></p>
+<p><strong>Checkpoint频率影响</strong>。Baseline时没有Checkpoint的C-S通信，TreeSLS（1ms的Checkpoint Intervel）添加了额外11-160us的延迟。<br><img src="/images/blogs/csdn-133611164/16.png" alt="在这里插入图片描述"></p>
+<p><strong>External Synchrony</strong>。很明显开启External Synchrony后，系统的延迟上升，带宽下降。是否启动TreeSLS对总体性能影响较小。</p>
+<p><img src="/images/blogs/csdn-133611164/17.png" alt="在这里插入图片描述"></p>
+<h4 id="4-5-真实应用-§7-5"><a href="#4-5-真实应用-§7-5" class="headerlink" title="4.5 真实应用 (§7.5)"></a>4.5 真实应用 (§7.5)</h4><p><strong>内存KV Store</strong>。YCSB + redis。TreeSLS带来的下降比WAL（崩溃一致性机制）带来的下降要少得多。</p>
+<p><img src="/images/blogs/csdn-133611164/18.png" alt="在这里插入图片描述"></p>
+<p><strong>持久化KV Store</strong>。”-base”代表无persistence，“Aurora-base-WAL”代表RocksDB在DRAM上实现WAL，“-5ms、-1ms”代表Checkpoint频率，“Aurora-API”代表使用Aurora自定义API。Aurora被配置为使用DRAM作为Storage（很奇怪的配置，猜测是Aurora没有PM驱动？）。下图显示TreeSLS-1ms带来的性能下降较小，而Aurora采用定制Journaling API需要多次I&#x2F;O，而TreeSLS保证in-memoyr的操作能够持久化。</p>
+<p><img src="/images/blogs/csdn-133611164/19.png" alt="在这里插入图片描述"></p>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><p>TreeSLS的最大贡献在于充分利用PM的内存与存储特性，结合PM-aware的Checkpoint技术构建了一个高性能Single Level Store操作系统，该系统能够在Runtime PM Page和Checkpointed PM Page间做出交互，从而避免传统SLS面临的大量数据拷贝问题。TreeSLS在很大程度上表明了在PM上实现SLS的可行性。</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%8C%81%E4%B9%85%E5%8C%96%E5%86%85%E5%AD%98/" rel="tag">持久化内存</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/" rel="tag">服务器</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2023/11/20/csdn-134519870/">← Matplotlib实现Label及Title都在下方的最佳姿势</a>
+        <a rel="next" href="/2023/08/04/csdn-132110396/">编译安装Linux内核实践与踩坑 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

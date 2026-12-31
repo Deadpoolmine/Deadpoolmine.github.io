@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Windows 10外接屏性能挖掘 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2022/07/21/csdn-125909549/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Windows 10外接屏性能挖掘 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2022/07/21/csdn-125909549/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Windows 10外接屏性能挖掘</h1>
+      <div class="post-meta">
+        <time datetime="2022-07-21T13:25:09.000Z">2022-07-21</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>, <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-125909549" data-base="944">944</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>最近回家发现3个月前买的HP M24F显示器外接（拓展模式下）后拖动大型窗口卡顿，字符显示有明显的延迟，丢帧现象。一开始以为是HDMI线的问题，但发现并不是……</p>
+</blockquote>
+<h3 id="瞎猫碰到死耗子"><a href="#瞎猫碰到死耗子" class="headerlink" title="瞎猫碰到死耗子"></a>瞎猫碰到死耗子</h3><p>网上的方法众说纷纭，也找不到自己遇到的这个问题。在浏览显示器设置过程中发现图形设置选项：<br><img src="/images/blogs/csdn-125909549/1.png" alt="在这里插入图片描述"><br>发现里面有一个硬件加速GPU计划：<br><img src="/images/blogs/csdn-125909549/2.png" alt="在这里插入图片描述"><br>勾选，重启电脑。然后就会发现拓展屏响应速度明显变快。</p>
+<h3 id="知其所以然"><a href="#知其所以然" class="headerlink" title="知其所以然"></a>知其所以然</h3><p>参考<a target="_blank" rel="noopener" href="https://news.mydrivers.com/1/698/698760.htm">本文</a></p>
+<blockquote>
+<p>在NVIDIA的官方说法中，新的选项就是允许GPU直接管理它自有的内存，也就是显存，在此之前，显存是交给系统来管理的。</p>
+</blockquote>
+<p>首先，拓展屏的图像显示依赖HDMI线进行图像传输。</p>
+<p>开启该功能延迟降低的原因个人理解为：图像传输交由GPU进行直接管理，降低了CPU的负担，因此延迟明显降低。形象来说就是：以20s为时间间隔，CPU处理其他计算要10s，做图像传输要10s；但GPU可以利用全部20s的时间来做图像传输。</p>
+<p>然而，为什么才拿到显示器的时候似乎没有遇到这种问题？另一种可能也是HDMI线老化，传输能力下降。而CPU为其分配处理的时间较短；开启“硬件加速GPU计划”选项后，GPU能够在相同的时间间隔内（20s）<strong>花更多的时间来做图像传输</strong>，刚好将硬件传输能力的下降给隐藏住了，因此拓展屏不再卡顿。</p>
+<p>芜锁胃了，反正最终解决了🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/windows-10/" rel="tag">windows 10</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2022/07/28/csdn-126044260/">← C语言将GLib库添加到CMake工程中</a>
+        <a rel="next" href="/2022/06/17/csdn-125330623/">好用的计算机科研软件（个人收藏） →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

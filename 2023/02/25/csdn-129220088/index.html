@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>内核调试：一次多线程调试与KASAN检测实例 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/02/25/csdn-129220088/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="内核调试：一次多线程调试与KASAN检测实例 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/02/25/csdn-129220088/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>内核调试：一次多线程调试与KASAN检测实例</h1>
+      <div class="post-meta">
+        <time datetime="2023-02-25T20:41:28.000Z">2023-02-25</time>
+         · <a class="category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-129220088" data-base="1383">1,383</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>博主最近遇到一个非常顽固的多线程BUG，复现起来具有很大的随机性，本文介绍博主一步步定位问题并解决BUG的思路和方案，希望对大家有启发（注：本思路同样适用于用户态调试）</p>
+</blockquote>
+<h3 id="1-环境说明"><a href="#1-环境说明" class="headerlink" title="1. 环境说明"></a>1. 环境说明</h3><ul>
+<li><strong>OS内核</strong>：本文内核跑在QEMU环境上，详细配置见我之前的博客：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/121194613?spm=1001.2014.3001.5501">用VSCode + QEMU跑起来能够可视化Debug的NOVA文件系统</a></li>
+<li><strong>测试程序</strong>：<code>Filebench</code>，一个文件系统测试工具。参考这篇博客了解其编译并放入QEMU的方法：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/123053811?spm=1001.2014.3001.5501">编译静态文件系统测试工具【Filebench】并在QEMU中运行</a></li>
+</ul>
+<h3 id="2-问题描述"><a href="#2-问题描述" class="headerlink" title="2. 问题描述"></a>2. 问题描述</h3><p>在虚拟机上用50个线程运行如下Filebench脚本：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">...</span><br><span class="line">define fileset name=bigfileset,path=$dir,size=$filesize,entries=$nfiles,dirwidth=$meandirwidth,prealloc=80</span><br><span class="line"></span><br><span class="line">define process name=filereader,instances=1</span><br><span class="line">&#123;</span><br><span class="line">  thread name=filereaderthread,memsize=10m,instances=$nthreads</span><br><span class="line">  &#123;</span><br><span class="line">    flowop createfile name=createfile1,filesetname=bigfileset,fd=1</span><br><span class="line">    flowop writewholefile name=wrtfile1,srcfd=1,fd=1,iosize=$iosize</span><br><span class="line">    flowop closefile name=closefile1,fd=1</span><br><span class="line">    flowop openfile name=openfile1,filesetname=bigfileset,fd=1</span><br><span class="line">    flowop appendfilerand name=appendfilerand1,iosize=$meanappendsize,fd=1</span><br><span class="line">    flowop closefile name=closefile2,fd=1</span><br><span class="line">    flowop openfile name=openfile2,filesetname=bigfileset,fd=1</span><br><span class="line">    flowop readwholefile name=readfile1,fd=1,iosize=$iosize</span><br><span class="line">    flowop closefile name=closefile3,fd=1</span><br><span class="line">    flowop deletefile name=deletefile1,filesetname=bigfileset</span><br><span class="line">    flowop statfile name=statfile1,filesetname=bigfileset</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>简单来说，他就类似每个线程执行一堆文件操作序列，对应的：</p>
+<ul>
+<li><code>createfile</code>: 创建文件</li>
+<li><code>writewholefile</code>: 填充文件</li>
+<li><code>closefile</code>：关闭文件</li>
+<li><code>openfile</code>：打开文件</li>
+<li><code>appendfilerand</code>：随机追加写文件</li>
+<li><code>readwholefile</code>：读整个文件</li>
+<li><code>deletefile</code>：删除文件</li>
+<li><code>statfile</code>：输出文件基本属性</li>
+</ul>
+<p>在运行过程中，发现<strong>被测试的文件系统</strong>删除了本不应该存在的File（具体而言，被测试的文件系统为每个目录维护一个hash表用于快速目录项索引，但是在文件删除过程中，发现在hash表里找不到对应文件），至此，事情变得扑朔迷离起来。可能的原因有很多，包括：</p>
+<ol>
+<li>文件删除（<code>unlink</code>）部分实现存在BUG</li>
+<li>文件创建（<code>create</code>）部分实现存在BUG</li>
+<li>多线程BUG</li>
+<li>内存踩踏BUG</li>
+</ol>
+<p>最后，还可能是<code>VFS</code>本身的BUG，这是我最不敢想像的，如果是<code>VFS</code>本身的BUG，那需要做的工作就太多了……</p>
+<h3 id="3-问题排查与定位"><a href="#3-问题排查与定位" class="headerlink" title="3. 问题排查与定位"></a>3. 问题排查与定位</h3><h4 id="3-1-线程并发问题（减少线程数）"><a href="#3-1-线程并发问题（减少线程数）" class="headerlink" title="3.1 线程并发问题（减少线程数）"></a>3.1 线程并发问题（减少线程数）</h4><p>我在<strong>单线程</strong>下运行Filebench，发现了不少单线程下存在的内存越界问题以及强转问题。其中：</p>
+<ul>
+<li><p><strong>强转问题</strong>通常带来数值的overflow进而导致不正确的内存访问，例如，计算32位<code>blk</code>对应的相对偏移地址，即：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">unsigned</span> <span class="type">int</span> blk = <span class="number">0xffff0000</span>;</span><br><span class="line"><span class="type">unsigned</span> <span class="type">long</span> addr;</span><br><span class="line"></span><br><span class="line">addr = blk &lt;&lt; <span class="number">12</span>;</span><br></pre></td></tr></table></figure>
+
+<p>上述结果<code>b</code>的值为<code>0xf0000000</code>，而非<code>0xffff0000000</code>，正确的写法应该是：<code>addr = (unsigned long)blk &lt;&lt; 12;</code></p>
+</li>
+<li><p>其次，<strong>无符号数大小比较问题</strong>。切忌不能直接两数相减然后与0比较，如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">unsigned</span> <span class="type">int</span> a = <span class="number">0</span>;</span><br><span class="line"><span class="type">unsigned</span> <span class="type">int</span> b = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">assert(a - b &gt; <span class="number">0</span>);</span><br></pre></td></tr></table></figure>
+
+<p>上述减法出来的结果是<code>UINT32_MAX</code>，即：<code>0xffffffff</code>。</p>
+</li>
+</ul>
+<p>这些问题解决后，单线程下的大多数BUG都消失了。接着提升线程数至2线程，同样没有问题发生；当线程数回调到50时，同样的BUG再次出现，还伴随着其他种种问题，例如：<strong>空指针访问</strong>、<strong>写入已经被删除的文件</strong>、<strong>读取已经被删除的文件</strong>等。这证明问题仍在高并发场景下仍然存在，我们继续检查前面提到的点：</p>
+<ol>
+<li>文件删除（<code>unlink</code>）部分实现存在BUG</li>
+<li>文件创建（<code>create</code>）部分实现存在BUG</li>
+<li><del>多线程BUG</del></li>
+<li>内存踩踏BUG</li>
+</ol>
+<p>除此之外，由于观察到了<strong>空指针访问</strong>，我们还希望检查<strong>相应的指针</strong>修改情况，看看是哪行代码有可能修改该指针，即：</p>
+<ol start="5">
+<li>空指针访问BUG</li>
+</ol>
+<h4 id="3-2-轻量地跟踪对象的分配与释放"><a href="#3-2-轻量地跟踪对象的分配与释放" class="headerlink" title="3.2 轻量地跟踪对象的分配与释放"></a>3.2 轻量地跟踪对象的分配与释放</h4><p><strong>为什么文件系统会访问已经被删除的File呢？</strong> 验证问题的思路是<strong>跟踪整个Filebench运行过程中文件的创建和删除</strong>情况，看看这个文件究竟有没有被创建。</p>
+<p>在高并发场景下，通用调试手段<code>printk()</code>（即内核的打印）函数已经不能够及时输出，表现为：<a target="_blank" rel="noopener" href="https://blog.csdn.net/sebarsunny/article/details/6394241">printk: X messages dropped</a>。</p>
+<p><strong>针对难以通过print调试的问题</strong>，可以考虑自行构建跟踪文件的代码，然后在出错的地方自行输出跟踪的信息。例如，在博主调试过程中，我在栈上分配了固定大小的数组，每次创建和删除文件时便向其中追加写入当前文件的inode号，在<code>unlink</code>调用且在父目录中找不到该文件时强行停止内核（<code>BUG_ON(1);</code>，详见3.3节）并<strong>输出该文件号的所有创建的和删除记录</strong>。这里要注意追踪器的轻量高效性，<strong>不能使其过度影响程序的并发，否则可能BUG无法发作</strong>。</p>
+<p>为此博主构造了一个<code>per cpu</code>文件号跟踪器，相关代码如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">define</span> CPU 32</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> MAX_FILE 4000</span></span><br><span class="line"></span><br><span class="line">u32 remove_lists_pos[CPU];</span><br><span class="line">u32 remove_lists[CPU][MAX_FILE];</span><br><span class="line"><span class="type">spinlock_t</span> remove_locks[CPU];</span><br><span class="line"></span><br><span class="line">u32 create_lists_pos[CPU];</span><br><span class="line">u32 create_lists[CPU][MAX_FILE];</span><br><span class="line"><span class="type">spinlock_t</span> create_locks[CPU];</span><br><span class="line"></span><br><span class="line"><span class="comment">// 创建文件部分伪代码</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">create</span><span class="params">(dir)</span> &#123;</span><br><span class="line">	...</span><br><span class="line">	<span class="comment">// per cpu create跟踪器</span></span><br><span class="line">	<span class="type">int</span> cpuid, i, is_find = <span class="number">0</span>;</span><br><span class="line">	<span class="type">int</span> start_cpuid = smp_processor_id();</span><br><span class="line">	<span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">32</span>; i++) &#123;</span><br><span class="line">	    cpuid = (start_cpuid + i) % CPU ;</span><br><span class="line">	    spin_lock(&amp;create_locks[cpuid]);</span><br><span class="line">	    <span class="keyword">if</span> (create_lists_pos[cpuid] &lt; MAX_FILE ) &#123;</span><br><span class="line">	        create_lists[cpuid][create_lists_pos[cpuid]++] = inode;</span><br><span class="line">	        spin_unlock(&amp;create_locks[cpuid]);</span><br><span class="line">	        <span class="keyword">break</span>;</span><br><span class="line">	    &#125;</span><br><span class="line">	    spin_unlock(&amp;create_locks[cpuid]);</span><br><span class="line">	&#125;</span><br><span class="line">	...</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 删除文件部分伪代码</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">unlink</span><span class="params">(dir, inode)</span> &#123;</span><br><span class="line">	...</span><br><span class="line">	<span class="comment">// per cpu unlink跟踪器</span></span><br><span class="line">	<span class="type">int</span> cpuid, i, is_find = <span class="number">0</span>;</span><br><span class="line">	<span class="type">int</span> start_cpuid = smp_processor_id();</span><br><span class="line">	<span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">32</span>; i++) &#123;</span><br><span class="line">	    cpuid = (start_cpuid + i) % CPU ;</span><br><span class="line">	    spin_lock(&amp;remove_locks[cpuid]);</span><br><span class="line">	    <span class="keyword">if</span> (remove_lists_pos[cpuid] &lt; MAX_FILE ) &#123;</span><br><span class="line">	        remove_lists[cpuid][remove_lists_pos[cpuid]++] = inode;</span><br><span class="line">	        spin_unlock(&amp;remove_locks[cpuid]);</span><br><span class="line">	        <span class="keyword">break</span>;</span><br><span class="line">	    &#125;</span><br><span class="line">	    spin_unlock(&amp;remove_locks[cpuid]);</span><br><span class="line">	&#125;</span><br><span class="line">	...</span><br><span class="line">	<span class="comment">// 目录里面没有找到inode</span></span><br><span class="line">	<span class="keyword">if</span> (inode not found in dir) &#123;</span><br><span class="line">		<span class="type">int</span> i, j;</span><br><span class="line">		<span class="comment">// 输出跟踪记录</span></span><br><span class="line">        <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">32</span>; i++) &#123;</span><br><span class="line">            <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; remove_lists_pos[i]; j++) &#123;</span><br><span class="line">                <span class="keyword">if</span> (create_lists[i][j] == inode) &#123;</span><br><span class="line">                    hk_info(<span class="string">&quot;%s: create_lists[%d][%d] %lu\n&quot;</span>, __func__, i, j, create_lists[i][j]);</span><br><span class="line">                &#125;</span><br><span class="line">                <span class="keyword">if</span> (remove_lists[i][j] == inode) &#123;</span><br><span class="line">                    hk_info(<span class="string">&quot;%s: remove_lists[%d][%d] %lu\n&quot;</span>, __func__, i, j, remove_lists[i][j]);</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 停止内核</span></span><br><span class="line">		BUG_ON(<span class="number">1</span>);</span><br><span class="line">	&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>折腾一番后，博主发现几个更有意思的问题：有些文件确实根本就没有<code>create</code>就被<code>unlink</code>了，这是根本不能发生的事情（除非<code>VFS</code>有BUG）。再者反复核对文件的删除和创建逻辑，也没有发现问题，看来<strong>事出另有因</strong>，我们继续往下检查：</p>
+<ol>
+<li><del>文件删除（<code>unlink</code>）部分实现存在BUG</del></li>
+<li><del>文件创建（<code>create</code>）部分实现存在BUG</del></li>
+<li><del>多线程BUG</del></li>
+<li>内存踩踏BUG</li>
+<li>空指针访问BUG</li>
+</ol>
+<h4 id="3-3-检查空指针与潜在修改者"><a href="#3-3-检查空指针与潜在修改者" class="headerlink" title="3.3 检查空指针与潜在修改者"></a>3.3 检查空指针与潜在修改者</h4><p>在内核中，开发者通常使用<code>BUG_ON(condition)</code>来当作断言<code>assert(condition)</code>。例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> *pointer = get_pointer();</span><br><span class="line">BUG_ON(pointer == <span class="literal">NULL</span>);</span><br></pre></td></tr></table></figure>
+
+<p>这样就能使系统在上述<code>pointer</code>为空时停下来，验证确实是这个变量为空。</p>
+<p>此外，博主还经常使用<code>BUG_ON()</code>来验证某个函数一定不会被调用，某个可能修改<code>pointer</code>的的变量是否真的被调用等（即用于<strong>确定潜在修改者</strong>），这点比较鸡肋，不过对于视觉疲劳懒得翻printk记录的人来说，这是省事的好方法。举个例子：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> *pointer = <span class="literal">NULL</span>;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">threadB</span><span class="params">()</span>&#123;</span><br><span class="line">	<span class="comment">// 确认线程B永远不会调用，一旦调用系统就会报错</span></span><br><span class="line">	BUG_ON(<span class="number">1</span>);</span><br><span class="line">	<span class="comment">// 如果线程B会被调用，删除BUG_ON(1)，浏览代码</span></span><br><span class="line">	<span class="comment">// 确认线程B会对pointer做出什么事</span></span><br><span class="line">	pointer = <span class="number">0x1</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>总而言之</strong>，博主在代码中各式各样的指针处都写上了<code>BUG_ON(1)</code>，但遗憾的是，我并没有发现存在<strong>修改者会使该指针变空</strong>。此时，只剩下一条路可走：内存溢出或内存踩踏使得乱象丛生。</p>
+<ol>
+<li><del>文件删除（<code>unlink</code>）部分实现存在BUG</del></li>
+<li><del>文件创建（<code>create</code>）部分实现存在BUG</del></li>
+<li><del>多线程BUG</del></li>
+<li>内存踩踏BUG</li>
+<li><del>空指针访问BUG</del></li>
+</ol>
+<h4 id="3-4-KASAN检查"><a href="#3-4-KASAN检查" class="headerlink" title="3.4 KASAN检查"></a>3.4 KASAN检查</h4><p>KASAN是一个强大的内存泄漏、越界访问问题的检测工具，参考资料很多：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://www.wowotech.net/memory_management/424.html">KASAN实现原理</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/feelabclihu/article/details/109685476">KASAN配置</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/scutth/article/details/105487781">KASAN实践</a></li>
+</ul>
+<p>进一步的，我们<code>cd</code>到内核源码目录下，直接用脚本开启下述<code>config</code>即可：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">[deadpool@localhost linux-5.1]$ ls</span><br><span class="line">arch   COPYING  Documentation  include  Kbuild   lib          Makefile         modules.order   README   security    tools  vmlinux</span><br><span class="line">block  CREDITS  drivers        init     Kconfig  LICENSES     mm               Module.symvers  samples  sound       usr    vmlinux-gdb.py</span><br><span class="line">certs  crypto   fs             ipc      kernel   MAINTAINERS  modules.builtin  net             scripts  System.map  virt   vmlinux.o</span><br><span class="line">[deadpool@localhost linux-5.1]$ ./scripts/config -e CONFIG_SLUB_DEBUG</span><br><span class="line">[deadpool@localhost linux-5.1]$ ./scripts/config -e CONFIG_SLUB_DEBUG_ON</span><br><span class="line">[deadpool@localhost linux-5.1]$ ./scripts/config -e CONFIG_KASAN</span><br><span class="line">[deadpool@localhost linux-5.1]$ ./scripts/config -e CONFIG_KASAN_INLINE</span><br></pre></td></tr></table></figure>
+
+<p>然后<code>make -j32</code>编译即可。接着，果然，检查出如下类似错误：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">==================================================================</span><br><span class="line">BUG: KASAN: use-after-free in function+0xxx/0xxx [xx_module]</span><br><span class="line">Write of size 8 at addr `addr1` by task filebench/2760</span><br><span class="line">...</span><br><span class="line">The buggy address belongs to the object at `addr`</span><br><span class="line">...</span><br><span class="line">==================================================================</span><br></pre></td></tr></table></figure>
+
+<p>上面报错信息中，关注：</p>
+<ul>
+<li>报错类型：<code>use-after-free</code>，访问了free后的内存</li>
+<li><code>function</code>：具体哪个函数访问的</li>
+<li><code>addr1</code>: 具体访问<code>addr1</code>处变量产生的错误</li>
+<li><code>addr</code>：<code>addr1</code>属于<code>addr</code>处的对象（malloc出来的对象）</li>
+</ul>
+<p>接着，检查<code>function</code>函数，至此，终于找到了这个藏得非常深的BUG，由于不方便开放源码，这里简单来说就是在并发地插入hash表时，没有正确地上锁，导致出现各种各样的问题。</p>
+<h3 id="4-总结"><a href="#4-总结" class="headerlink" title="4. 总结"></a>4. 总结</h3><p>至此，终于结束了这为期两天的DEBUG之旅，现在回想起来，要是从一开始就使用KASAN，也许一下就能够解决遇到的问题，以后一定要多多使用KASAN来帮忙检查内存相关的错误。</p>
+<p>题外话，听说rust好像可以在编译阶段就避免很多这样类似的问题，看来真的有必要向Linux Kernel中引入rust。</p>
+<p>OK，就这样，起飞🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/KASAN/" rel="tag">KASAN</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/linux-capitalized/" rel="tag">Linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/kernel/" rel="tag">kernel</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95/" rel="tag">内核调试</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2023/04/08/csdn-130035032/">← 解决远程SSH连接无法使用code命令快速打开文件夹</a>
+        <a rel="next" href="/2023/02/18/csdn-129106158/">Review of Western Civilization (HITSZ) →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>计算机组成原理复习（2） · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2020/08/24/csdn-108200563/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="计算机组成原理复习（2） · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2020/08/24/csdn-108200563/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>计算机组成原理复习（2）</h1>
+      <div class="post-meta">
+        <time datetime="2020-08-24T19:11:44.000Z">2020-08-24</time>
+         · <a class="category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-108200563" data-base="655">655</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><blockquote>
+<p>接着上一篇：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/108196925">计算机组成原理复习（1）</a>，本节主要介绍存储器和I&#x2F;O<br>注：本文的所有图片参考自“哈尔滨工业大学，计算机组成原理课程张丽杰PPT”</p>
+</blockquote>
+<h2 id="3-存储器"><a href="#3-存储器" class="headerlink" title="3. 存储器"></a>3. 存储器</h2><h3 id="基本概念"><a href="#基本概念" class="headerlink" title="基本概念"></a>基本概念</h3><p>与往常一样，先来看看基本概念：</p>
+<ul>
+<li><p>存储系统的层次结构：</p>
+<ul>
+<li>Cache-主存：用于解决<strong>主存与CPU速度不匹配</strong>的问题；</li>
+<li>主存-辅存：主存容量较小，辅存容量较大；<br><img src="/images/blogs/csdn-108200563/1.png" alt="在这里插入图片描述"></li>
+</ul>
+</li>
+<li><p>半导体存储芯片结构（<strong>主要记忆片选线以及读写控制线的符号</strong>）<br><img src="/images/blogs/csdn-108200563/2.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>静态RAM：利用<strong>触发器</strong>进行存储；读写满足<strong>先行后列再选，最后输出</strong>；<br><img src="/images/blogs/csdn-108200563/3.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>动态RAM：利用电容进行存储；</p>
+<ul>
+<li><p>三管MOS<br><img src="/images/blogs/csdn-108200563/4.png" alt="在这里插入图片描述"><br><strong>读出和原数据相反，写入和输入的数据相同；</strong></p>
+</li>
+<li><p>单管MOS<br><img src="/images/blogs/csdn-108200563/5.png" alt="在这里插入图片描述"><br>读出与写入均保持一致；</p>
+</li>
+<li><p>动态RAM的刷新：由于动态RAM是利用电容存储电荷的原理存储信息，为了<strong>避免电容放电</strong>，需要对RAM进行刷新，刷新方式有三种：<br>1). 集中刷新：在一个统一的时间段刷新；<br>2). 分散刷新：把一个时钟周期分为<strong>读写+刷新</strong>两个部分；<br>3). 异步刷新：集中刷新和分散刷新的<strong>结合</strong>。一个刷新分布在多个读写周期之后，共同组成一个异步刷新周期</p>
+</li>
+</ul>
+</li>
+<li><p>动态RAM和静态RAM比较：<br><img src="/images/blogs/csdn-108200563/6.png" alt="在这里插入图片描述"><br>基于上述事实，动态RAM常被用于主存，静态RAM常被用于Cache</p>
+</li>
+</ul>
+<p>我们来看看重难点：</p>
+<h3 id="重难点"><a href="#重难点" class="headerlink" title="重难点"></a>重难点</h3><h4 id="存储器与CPU的连接"><a href="#存储器与CPU的连接" class="headerlink" title="存储器与CPU的连接"></a>存储器与CPU的连接</h4><ul>
+<li>字拓展与位拓展：字拓展主要扩大芯片的寻址空间；位拓展主要扩大数据位数。简单的乘除法即可解决；</li>
+</ul>
+<hr>
+<p>下面，给出一个例题以说明存储器与CPU的连接：<br><img src="/images/blogs/csdn-108200563/7.png" alt="在这里插入图片描述"></p>
+<ol>
+<li>首先，我们需要根据题目要求，写出地址空间：<br><strong>系统程序区（选用ROM，只读的，不许修改的）</strong><br>0110 0000 0000 0000<br>…<br>0110 0111 1111 1111<br><strong>用户程序区（选用RAM，可修改的）</strong><br>0110 1000 0000 0000<br>…<br>0110 1011 1111 1111</li>
+<li>挑选元件<br><strong>系统程序区</strong><br>通过简单分析得：<br>大小：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>11</mn></msup><mi>B</mi><mo>&#x3D;</mo><mn>2</mn><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">2^&amp;#123;11&amp;#125;B &#x3D; 2KB</annotation></semantics></math></span>（因为有<strong>8</strong>根数据线，所以是<strong>B</strong>）<br>选用ROM为：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mtext>片</mtext><mn>2</mn><mi>K</mi><mo>×</mo><mn>8</mn><mi>b</mi><mi>i</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">1片2K\times8bit</annotation></semantics></math></span><br><strong>用户程序区</strong><br>大小：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>10</mn></msup><mi>B</mi><mo>&#x3D;</mo><mn>1</mn><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">2^&amp;#123;10&amp;#125;B &#x3D; 1KB</annotation></semantics></math></span><br>选用RAM为：<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mtext>片</mtext><mn>1</mn><mi>K</mi><mo>×</mo><mn>4</mn><mi>b</mi><mi>i</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">2片1K\times4bit</annotation></semantics></math></span></li>
+<li>绘制图：<br><img src="/images/blogs/csdn-108200563/8.png" alt="在这里插入图片描述"></li>
+<li><strong>注意点：</strong><br>1). MREQ信号一定要连上；<br>2). PD信号一定要连上，表明ROM不可编程；<br>3). WR信号一定不能忘，表明RAM可读写；<br>4). 74LS138芯片运行时必须满足<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mrow><mn>2</mn><mi>A</mi></mrow></msub><mo separator="true">,</mo><msub><mi>G</mi><mrow><mn>2</mn><mi>B</mi></mrow></msub><mtext>（省去上面的横）</mtext></mrow><annotation encoding="application/x-tex">G_1,G_&amp;#123;2A&amp;#125;,G_&amp;#123;2B&amp;#125;（省去上面的横）</annotation></semantics></math></span>的输入情况为1，0，0；</li>
+</ol>
+<h4 id="存储器校验"><a href="#存储器校验" class="headerlink" title="存储器校验"></a>存储器校验</h4><p>汉明码构成：</p>
+<ol>
+<li>补充<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span>位代码，利用公式<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>≥</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^&amp;#123;k&amp;#125; \ge n+k+1</annotation></semantics></math></span></li>
+<li>检验位放在<br><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><msup><mn>2</mn><mi>i</mi></msup></msub><mo>&#x3D;</mo><msup><mn>2</mn><mi>i</mi></msup><mo stretchy="false">(</mo><mi>i</mi><mo>≤</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mi>i</mi><mo>∈</mo><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C_&amp;#123;2^&amp;#123;i&amp;#125;&amp;#125; &#x3D; 2^&amp;#123;i&amp;#125;(i\le k-1, i\in N)</annotation></semantics></math></span></li>
+<li>配偶原则：添加了校验位后，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span>小组1的个数为偶数个</li>
+<li>配奇原则：添加了校验位后，<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span>小组1的个数为奇数个</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span>小组成员记忆法：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44465434/article/details/104906496">卡诺图法</a></li>
+</ol>
+<p>给出一个例子：<br><img src="/images/blogs/csdn-108200563/9.png" alt="在这里插入图片描述"><br><strong>汉明码纠错原则：仅仅纠正一位错误</strong>，举例如下<br><img src="/images/blogs/csdn-108200563/10.png" alt="在这里插入图片描述"></p>
+<h4 id="多体并行系统"><a href="#多体并行系统" class="headerlink" title="多体并行系统"></a>多体并行系统</h4><ul>
+<li>高位交叉系统<br><img src="/images/blogs/csdn-108200563/11.png" alt="在这里插入图片描述"></li>
+</ul>
+<ol>
+<li>描述：顺序编址</li>
+<li>优点：访存方便</li>
+<li>缺点：存储体利用率低；<strong>因为程序一般是保存在一段连续的空间中，因此对存储体的访问一般集中在某一个存储体，故存储体利用率低</strong></li>
+</ol>
+<ul>
+<li>低位交叉系统<br><img src="/images/blogs/csdn-108200563/12.png" alt="在这里插入图片描述"></li>
+</ul>
+<ol>
+<li>描述：各个体轮流编址</li>
+<li>优点：执行效率高，可流水化；<strong>CU控制存储器的打开和关闭，在取一段程序时，完全可以在启动<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">M_0</annotation></semantics></math></span>的后启动<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">M_1</annotation></semantics></math></span>……从而实现快速取指</strong><br><img src="/images/blogs/csdn-108200563/13.png" alt="在这里插入图片描述"><br><strong>注意：上图中说到的总线传输周期，事实上就是控制器对存储器的控制信号的传输时间，所以每隔<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span>才启动一个存储体。</strong></li>
+<li>缺点：不易于控制；</li>
+</ol>
+<h4 id="Cache映射方式"><a href="#Cache映射方式" class="headerlink" title="Cache映射方式"></a>Cache映射方式</h4><p>要了解Cache，首先了解Cache机制：<br><strong>CPU给出主存地址，先访问Cache，Cache查找比对该地址，如果命中块i，则返回块i；如果未命中，则访问主存，将主存中对应的块放入Cache中，再返回；</strong></p>
+<ul>
+<li><p>直接映射<br><img src="/images/blogs/csdn-108200563/14.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>全相联映射<br><img src="/images/blogs/csdn-108200563/15.png" alt="在这里插入图片描述"></p>
+</li>
+<li><p>组相联映射<br><img src="/images/blogs/csdn-108200563/16.png" alt="在这里插入图片描述"></p>
+</li>
+</ul>
+<p>这都没什么好说的，看例题最为关键：<br><img src="/images/blogs/csdn-108200563/17.png" alt="在这里插入图片描述"><br>1). Cache容量有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>K</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">4KB</annotation></semantics></math></span>，有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">4K</annotation></semantics></math></span>个地址，故Cache地址有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mrow><mn>4</mn><mi>K</mi></mrow><mo>&#x3D;</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\log_2&amp;#123;4K&amp;#125;&#x3D;12</annotation></semantics></math></span>位；<br>2). 一个块有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>4</mn><mi>B</mi><mo>&#x3D;</mo><mn>64</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">16\times 4B &#x3D; 64B</annotation></semantics></math></span>，故Cache可容纳<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>K</mi><mi>B</mi><mo>÷</mo><mn>64</mn><mi>B</mi><mo>&#x3D;</mo><msup><mn>2</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">4KB \div 64B &#x3D; 2^&amp;#123;6&amp;#125;</annotation></semantics></math></span> 个块；<br>3). 主存有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">512K</annotation></semantics></math></span>个地址，故主存地址有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mrow><mn>512</mn><mi>K</mi></mrow><mo>&#x3D;</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">\log_2&amp;#123;512K&amp;#125;&#x3D;19</annotation></semantics></math></span>位；<br>4). 主存可容纳<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mi>K</mi><mi>B</mi><mo>÷</mo><mn>64</mn><mi>B</mi><mo>&#x3D;</mo><mn>8</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">512KB \div 64B &#x3D; 8K</annotation></semantics></math></span> 个块；<br>5). 主存标记块实质是<strong>主存能够分得的区数，简单来说，主存一共能够分得几个Cache体</strong>。一个Cache体有64块，主存有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">8K</annotation></semantics></math></span>块，故能够分得<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>K</mi><mo>÷</mo><mn>64</mn><mo>&#x3D;</mo><msup><mn>2</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">8K \div 64 &#x3D; 2^&amp;#123;7&amp;#125;</annotation></semantics></math></span>个Cache体，所以能够分成<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">2^&amp;#123;7&amp;#125;</annotation></semantics></math></span>个区，故主存标记位数为<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><msup><mn>2</mn><mn>7</mn></msup><mo>&#x3D;</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\log_2&amp;#123;2^7&amp;#125;&#x3D;7</annotation></semantics></math></span>位；<br>6). 缓存字块地址即<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><msup><mn>2</mn><mn>6</mn></msup><mo>&#x3D;</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\log_22^6&#x3D;6</annotation></semantics></math></span>位<br>7). 前面求得一个块有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">64B</annotation></semantics></math></span>，所以有<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mn>64</mn><mo>&#x3D;</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\log_2 64&#x3D;6</annotation></semantics></math></span>位；<br>最后，检验7+6+6&#x3D;19&#x3D;主存地址数，答案初步判断正确；</p>
+<h2 id="4-I-x2F-O"><a href="#4-I-x2F-O" class="headerlink" title="4. I&#x2F;O"></a>4. I&#x2F;O</h2><p>先来讲讲I&#x2F;O的三种基本方式</p>
+<ul>
+<li>程序查询方式</li>
+</ul>
+<ol>
+<li>CPU执行现行程序；</li>
+<li>CPU查询到某I&#x2F;O的请求；</li>
+<li>CPU<strong>等待</strong>I&#x2F;O数据准备与传输；</li>
+<li>CPU恢复执行；</li>
+<li>程序查询方式的接口电路：<br><img src="/images/blogs/csdn-108200563/18.png" alt="在这里插入图片描述"><br>首先CPU向接口发出<strong>启动命令</strong>，用于启动I&#x2F;O，此时至B为1，D为0，<strong>设备启动</strong>；设备启动后，等待I&#x2F;O输入数据至<strong>DBR</strong>(Data Buffer Register，数据缓冲区)，输入后，设备发起<strong>设备工作结束信号</strong>，该信号置B为0，D为1，向CPU发出<strong>准备就绪命令</strong>，最后将DBR的数据送至<strong>数据线</strong>上。</li>
+</ol>
+<ul>
+<li>中断请求方式</li>
+</ul>
+<ol>
+<li>CPU执行现行程序；</li>
+<li>I&#x2F;O进行数据准备，I&#x2F;O发起中断请求；</li>
+<li>CPU响应中断请求，执行中断程序；</li>
+<li>CPU从中断程序返回，恢复执行；</li>
+<li>中断请求方式接口电路：<br><img src="/images/blogs/csdn-108200563/19.png" alt="在这里插入图片描述"><br><strong>注意排队器可以连接高一级的排队器以及低一级的排队器</strong></li>
+<li>中断隐指令：非指令，包括<strong>中断响应、程序断点进栈、关中断、向量地址送PC</strong></li>
+</ol>
+<ul>
+<li>DMA方式</li>
+</ul>
+<ol>
+<li>停止CPU访问主存 ：<br><strong>描述</strong>：DMA访问主存时停止CPU对主存的访问。<br><strong>优点</strong>：控制简单；<br><strong>缺点</strong>：未充分发挥CPU对主存的利用率；</li>
+<li>周期窃取（挪用）<br>DMA申请访问主存时分为三种情况：<strong>CPU没有访问主存、CPU正在访问主存、CPU和DMA同时访问主存</strong>。对于情况1，DMA可以直接占用CPU的存取周期；对于情况2，DMA需要等待CPU完成主存的访问；对于情况3，CPU将总线控制权让给DMA。<br><strong>总之</strong>，DMA最大。</li>
+<li>CPU和DMA交替访问主存</li>
+<li>DMA接口电路：<br><img src="/images/blogs/csdn-108200563/20.png" alt="在这里插入图片描述"><br>首先设备将数据送到<strong>BR（Buffer Register）</strong>中，然后向<strong>DMA控制逻辑单元</strong>发送<strong>数据请求（Data Request）</strong>，之后DMA控制逻辑单元发送<strong>HRQ（估计是DMA占用请求）</strong>给到CPU，CPU返回应答信号<strong>HLDA</strong>，收到信号后，DMA接口将<strong>AR</strong>送至CPU，DMA控制逻辑单元<strong>发送DACK</strong>请求给设备，说明<strong>DMA传输已经准备完毕，数据可以开始进行传输了</strong>，随着<strong>WC</strong>不断增加直至<strong>溢出</strong>，中断机构发送<strong>中断请求</strong>，CPU执行<strong>后处理阶段</strong></li>
+</ol>
+<ul>
+<li>DMA方式与中断方式对比<br><img src="/images/blogs/csdn-108200563/21.png" alt="在这里插入图片描述"><br><strong>注意两种方式的中断请求功能</strong></li>
+<li>接口与端口<br>端口（Port）是指接口中的一些<strong>寄存器</strong>，是用于存放<strong>控制信息、状态信息以及数据信息的</strong>；<br>接口（Interface）是由<strong>多个端口</strong>以及<strong>相应的控制逻辑</strong>组成；</li>
+</ul>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%8D%E4%B9%A0/" rel="tag">复习</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2020/08/26/csdn-108239816/">← 计算机组成原理复习（3）</a>
+        <a rel="next" href="/2020/08/24/csdn-108196925/">计算机组成原理复习（1） →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>

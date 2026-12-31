@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Matplotlib实现Label及Title都在下方的最佳姿势 · Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
+
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
+
+<link rel="canonical" href="https://deadpoolmine.github.io/2023/11/20/csdn-134519870/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Matplotlib实现Label及Title都在下方的最佳姿势 · Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/2023/11/20/csdn-134519870/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
+
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="post">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+</div>
+</header>
+
+  <main class="shell">
+  <a class="back-link" href="/blog/">← Back to Blog</a>
+  <article class="prose blog-article">
+    <header class="banner post-cover">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+      <h1>Matplotlib实现Label及Title都在下方的最佳姿势</h1>
+      <div class="post-meta">
+        <time datetime="2023-11-20T22:26:56.000Z">2023-11-20</time>
+         · <a class="category-link" href="/categories/%E6%9D%82%E8%AE%B0/">杂记</a>, <a class="category-link" href="/categories/%E8%AE%BA%E6%96%87%E5%86%99%E4%BD%9C/">论文写作</a>, <a class="category-link" href="/categories/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E6%8A%80%E5%B7%A7/">软件使用技巧</a>
+        · <span class="view-count" title="Views">
+  <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="img" aria-label="Views">
+    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span data-view-key="csdn-134519870" data-base="2476">2,476</span>
+</span>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-content"><h3 id="1-问题背景"><a href="#1-问题背景" class="headerlink" title="1. 问题背景"></a>1. 问题背景</h3><p>用<code>python</code>绘制下面这种图的时候，一般用<code>xlable</code>作为子图的标题，这是因为<code>plt.title()</code>方法绘制的标题在图的上方，与latex默认子图的标题不同。那么，在这种情况下，<code>duplication ratio (%)</code>该如何显示呢？<br><img src="/images/blogs/csdn-134519870/1.png" alt="在这里插入图片描述"><br>一个最简单的方案，在上图中，使用<code>plt.text()</code>绘制文字，利用<code>labelpad</code>把xlable向下移动。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">plt.text(<span class="number">0.5</span>, -<span class="number">0.27</span>, <span class="string">&quot;duplication ratio (%)&quot;</span>, ..., fontsize = <span class="number">6</span>, transform=subfig.transAxes)</span><br><span class="line">plt.xlable(<span class="string">&quot;(a) ...&quot;</span>, lablepad = <span class="number">8</span>, fontsize = <span class="number">8</span>)</span><br></pre></td></tr></table></figure>
+
+<p>可是这种方法需要不断调整<code>plt.text</code>传入的参数，使得<code>text</code>在<code>xticks</code>与<code>xlable</code>中间（不然很丑），非常之麻烦。</p>
+<h3 id="2-基本思想（可以不看）"><a href="#2-基本思想（可以不看）" class="headerlink" title="2. 基本思想（可以不看）"></a>2. 基本思想（可以不看）</h3><p>可以计算<code>xlabel</code>的上坐标以及<code>xticks</code>的下坐标，然后就可自动计算二者中心坐标，就可以自动居中绘制<code>text</code>了。</p>
+<h3 id="3-方法封装"><a href="#3-方法封装" class="headerlink" title="3. 方法封装"></a>3. 方法封装</h3><p>首先封装一个方法，其中<code>exp</code>代表<code>xticks</code>的解释（例如：<code>duplication ratio (%)</code>），<code>title</code>通过<code>xlable</code>展示出来</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">add_explanation_and_title</span>(<span class="params">fig, ax: Axes, exp, title, title_pad=<span class="number">10</span>, title_fontsize=<span class="number">8</span>, exp_fontsize=<span class="number">6</span></span>):</span><br><span class="line">    lable_pad = title_pad</span><br><span class="line">    ax.set_xlabel(title, fontsize=title_fontsize, labelpad=lable_pad) </span><br><span class="line">    <span class="keyword">return</span> [exp, title, title_pad, title_fontsize, exp_fontsize]</span><br></pre></td></tr></table></figure>
+
+<p>接着写一个关键函数用来计算<code>xlable</code>和<code>xticks</code>的距离，获取相应距离的函数主要通过<code>get_window_extent()</code>方法获取</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">adjust_explanation</span>(<span class="params">fig, axes, context</span>):</span><br><span class="line">    exp, title, title_pad, title_fontsize, exp_fontsize = context</span><br><span class="line">    </span><br><span class="line">    fig.savefig(<span class="string">&quot;./temp.pdf&quot;</span>, bbox_inches=<span class="string">&#x27;tight&#x27;</span>, pad_inches=<span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">    midpoint = (<span class="number">0.5</span>, <span class="number">0.5</span>)</span><br><span class="line">    <span class="keyword">for</span> idx, ax <span class="keyword">in</span> <span class="built_in">enumerate</span>(axes):</span><br><span class="line">        xtick_label = ax.get_xticklabels()[<span class="number">0</span>]</span><br><span class="line">        label_bbox1 = xtick_label.get_window_extent()</span><br><span class="line">        <span class="comment"># print(label_bbox1)</span></span><br><span class="line">        figure_pos1 = label_bbox1.transformed(ax.transAxes.inverted())</span><br><span class="line">        </span><br><span class="line">        <span class="comment"># Get the xlabel object</span></span><br><span class="line">        xlable = ax.xaxis.label</span><br><span class="line">        label_bbox2 = xlable.get_window_extent()</span><br><span class="line">        <span class="comment"># print(label_bbox2)</span></span><br><span class="line">        figure_pos2 = label_bbox2.transformed(ax.transAxes.inverted())</span><br><span class="line">        midpoint = (<span class="number">0.5</span>, (figure_pos1.y0 + figure_pos2.y1) / <span class="number">2</span> + <span class="number">0.08</span>)</span><br><span class="line">        </span><br><span class="line">    <span class="built_in">print</span>(midpoint)</span><br><span class="line">    <span class="keyword">for</span> idx, ax <span class="keyword">in</span> <span class="built_in">enumerate</span>(axes):</span><br><span class="line">        ax.text(midpoint[<span class="number">0</span>], midpoint[<span class="number">1</span>], exp, ha=<span class="string">&#x27;center&#x27;</span>, fontsize=exp_fontsize, transform=ax.transAxes)</span><br></pre></td></tr></table></figure>
+
+<p>在上述代码中，<code>fig.savefig</code>非常重要，这是对当前画布做渲染绘制，得到相应的<code>renderer</code>。<code>renderer</code>用于为<code>get_window_extent()</code>提供参考。</p>
+<blockquote>
+<p>考虑这样一种情况，我们会用<code>plt.tight_layout()</code>来紧缩画布，此时调用<code>savefig</code>便可以拿到绘制紧缩画布的<code>renderer</code></p>
+</blockquote>
+<h3 id="4-调用实例"><a href="#4-调用实例" class="headerlink" title="4. 调用实例"></a>4. 调用实例</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">fig = plt.figure(dpi = <span class="number">300</span>, figsize = (<span class="number">400</span>, <span class="number">500</span>))</span><br><span class="line">...</span><br><span class="line">ax = fig.gca()</span><br><span class="line">...</span><br><span class="line">context = add_explanation_and_title(fig, ax, <span class="string">&quot;duplication ratio (%)&quot;</span>, <span class="string">&quot;(a) Single Thread xxx&quot;</span>)</span><br><span class="line">...</span><br><span class="line"><span class="comment"># context保存了相关信息，用于后续adjust_explanation做参考</span></span><br><span class="line">context = add_explanation_and_title(fig, ax, <span class="string">&quot;duplication ratio (%)&quot;</span>, <span class="string">&quot;(b) Multi Thread xxx&quot;</span>)</span><br><span class="line">...</span><br><span class="line">plt.tight_layout()</span><br><span class="line"><span class="comment"># 放在plt.tight_layout()后，通过savefig获取画布renderer，并</span></span><br><span class="line"><span class="comment"># 调整exp的最终坐标予以绘制</span></span><br><span class="line">adjust_explanation(fig, fig.axes, context)</span><br><span class="line">plt.savefig(<span class="string">&quot;xxx.pdf&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-总结"><a href="#5-总结" class="headerlink" title="5. 总结"></a>5. 总结</h3><p>其实很难想象Matplotlib一直没有一个类似的库来支持以上操作。现有的，将title放到下面的方法只有类似如下方法：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">plt.title(<span class="string">&#x27;Scatter plot pythonspot.com&#x27;</span>, y=-<span class="number">0.01</span>)</span><br></pre></td></tr></table></figure>
+
+<p>但这种方法导致对坐标的解释文字无法很好适配。另一种方案，即背景中的方案，也需要繁琐的适配。本文给出了一种自动化方案，希望能对科研作图有所帮助。</p>
+<h3 id="6-起飞"><a href="#6-起飞" class="headerlink" title="6. 起飞"></a>6. 起飞</h3><p>OK，到这里就可以起飞了🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫🛫</p>
+</div>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/matplotlib/" rel="tag">matplotlib</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/python/" rel="tag">python</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BC%80%E5%8F%91%E8%AF%AD%E8%A8%80/" rel="tag">开发语言</a></li></ul>
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <a rel="prev" href="/2023/11/24/csdn-134607977/">← 解决ssh -T git@github.com报错connection closed问题</a>
+        <a rel="next" href="/2023/10/06/csdn-133611164/">论文悦读（6）——PM操作系统之TreeSLS单级存储 →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+  <footer>© 2026 Yanqi Pan</footer>
+
+  <script src="/js/cyber-academic.js"></script>
+</body>
+</html>
