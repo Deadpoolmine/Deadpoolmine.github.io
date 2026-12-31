@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://deadpoolmine.github.io/</loc></url>
+  <url><loc>https://deadpoolmine.github.io/blog/</loc></url>
   <url><loc>https://deadpoolmine.github.io/about/</loc></url>
   <url><loc>https://deadpoolmine.github.io/categories/</loc></url>
   <url><loc>https://deadpoolmine.github.io/galleries/</loc></url>
-  <url><loc>https://deadpoolmine.github.io/tags/</loc></url>
+  <url><loc>https://deadpoolmine.github.io/galleries/Cyberpunk/</loc></url>
   <url><loc>https://deadpoolmine.github.io/galleries/Families/</loc></url>
-  <url><loc>https://deadpoolmine.github.io/galleries/Misc/</loc></url>
+  <url><loc>https://deadpoolmine.github.io/tags/</loc></url>
   <url><loc>https://deadpoolmine.github.io/galleries/Marvels/</loc></url>
+  <url><loc>https://deadpoolmine.github.io/galleries/Misc/</loc></url>
   <url><loc>https://deadpoolmine.github.io/galleries/Movies/</loc></url>
-  <url><loc>https://deadpoolmine.github.io/galleries/Stars/</loc></url>
   <url><loc>https://deadpoolmine.github.io/galleries/Travels/</loc></url>
-  <url><loc>https://deadpoolmine.github.io/2025/05/19/linux-kernel-bootup-fix/</loc></url>
+  <url><loc>https://deadpoolmine.github.io/galleries/Stars/</loc></url>
   <url><loc>https://deadpoolmine.github.io/2022/11/25/hello-world/</loc></url>
+  <url><loc>https://deadpoolmine.github.io/2025/05/19/linux-kernel-bootup-fix/</loc></url>
 </urlset>

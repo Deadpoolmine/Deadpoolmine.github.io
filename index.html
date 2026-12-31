@@ -1,478 +1,85 @@
-
-
-<!DOCTYPE html>
-<html lang="en" >
+<!doctype html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>Yanqi Pan | Deadpoolmine&#39;s Cyber Space</title>
-  <link rel="canonical" href="https://deadpoolmine.github.io/">
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="google" content="notranslate" />
-  <meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w" />
-  <meta name="keywords" content="YanqiPan Yanqi Pan Deadpoolmine">
   
-    <meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems.">
-  
-  <meta name="author" content="Deadpoolmine">
-  <link rel="icon" href="/images/icons/favicon-16x16.png" type="image/png" sizes="16x16">
-  <link rel="icon" href="/images/icons/favicon-32x32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png" sizes="180x180">
-  <meta rel="mask-icon" href="/images/icons/stun-logo.svg" color="#333333">
-  
-    <meta rel="msapplication-TileImage" content="/images/icons/favicon-144x144.png">
-    <meta rel="msapplication-TileColor" content="#000000">
-  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
-  
-<link rel="stylesheet" href="/css/style.css">
+<title>Yanqi Pan&#39;s Cyber Space</title>
+<meta property="og:site_name" content="Yanqi Pan&#39;s Cyber Space">
 
-
-  
-    
-<link rel="stylesheet" href="https://at.alicdn.com/t/font_1445822_p6ry5n7lrr.css">
-
-  
-
-  
-    
-<link rel="stylesheet" href="https://at.alicdn.com/t/c/font_3791292_rl23fw53ok.css">
-
-  
-
-  
-    
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.css">
-
-  
-
-  
-    
-      
-        
-        
-<link rel="stylesheet" href="https://cdn.bootcss.com/highlight.js/9.18.1/styles/xcode.min.css" name="highlight-style" mode="light">
-
-      
-        
-        
-<link rel="stylesheet" href="https://cdn.bootcss.com/highlight.js/9.18.1/styles/solarized-dark.min.css" name="highlight-style" mode="dark">
-
-      
-  
-
-  <script>
-    var CONFIG = window.CONFIG || {};
-    var ZHAOO = window.ZHAOO || {};
-    CONFIG = {
-      isHome: true,
-      fancybox: true,
-      pjax: false,
-      loading: {
-        gif: '/images/theme/cyber-loading.gif',
-        lottie: ''
-      },
-      lazyload: {
-        enable: true,
-        only_post: 'false',
-        loading: {
-          gif: '/images/theme/cyber-loading.gif',
-          lottie: ''
-        }
-      },
-      donate: {
-        enable: false,
-        alipay: 'https://pic.izhaoo.com/alipay.jpg',
-        wechat: 'https://pic.izhaoo.com/wechat.jpg'
-      },
-      galleries: {
-        enable: true
-      },
-      fab: {
-        enable: true,
-        always_show: false
-      },
-      carrier: {
-        enable: false
-      },
-      daovoice: {
-        enable: false
-      },
-      preview: {
-        background: {
-          default: '',
-          api: ''
-        },
-        motto: {
-          default: 'Let us start at the rainbow',
-          typing: true,
-          api: '',
-          data_contents: '["data","content"]'
-        },
-      },
-      qrcode: {
-        enable: false,
-        type: 'url',
-        image: 'https://pic.izhaoo.com/weapp-code.jpg',
-      },
-      toc: {
-        enable: true
-      },
-      scrollbar: {
-        type: 'none'
-      },
-      notification: {
-        enable: false,
-        delay: 4500,
-        list: '',
-        page_white_list: '',
-        page_black_list: ''
-      },
-      search: {
-        enable: false,
-        path: ''
-      }
-    }
-  </script>
-
-  
-
-  
-
-<meta name="generator" content="Hexo 6.3.0"></head>
-
-<body class="lock-screen">
-  <div class="loading" id="loading"></div>
-  
-    
-
-
-  <nav class="navbar">
-    <div class="left">
-      
-      
-      
-      
-    </div>
-    <div class="center"> </div>
-    <div class="right">
-      
-        <i>
-          Main Theme - Cyberpunk &nbsp;
-        </i>
-        <i class="iconfont icon-music j-navbar-toggle-music"></i>
-        <audio class="hide j-navbar-audio-player" src="/medias/Cyberpunk.flac" loop="true" ></audio>
-      
-      <i class="iconfont iconmenu j-navbar-menu"></i>
-    </div>
-    
-  </nav>
-
-  
-  
-
-<nav class="menu">
-  <div class="menu-container">
-    <div class="menu-close">
-      <i class="iconfont iconbaseline-close-px"></i>
-    </div>
-    <ul class="menu-content"><li class="menu-item">
-        <a href="/ " class="underline active"> Main</a>
-      </li><li class="menu-item">
-        <a href="/galleries/ " class="underline "> Life</a>
-      </li><li class="menu-item">
-        <a href="/archives/ " class="underline "> Archives</a>
-      </li><li class="menu-item">
-        <a href="/tags/ " class="underline "> Tags</a>
-      </li><li class="menu-item">
-        <a href="/categories/ " class="underline "> Categories</a>
-      </li><li class="menu-item">
-        <a href="/about/ " class="underline "> AboutMe</a>
-      </li></ul>
-    
-      <div class="menu-copyright"><p>Powered by <a target="_blank" href="https://hexo.io">Hexo</a>  |  Made By <a target="_blank" href="https://github.com/Deadpoolmine">Deadpoolmine</a></div>
-    
-  </div>
-</nav>
-  <main id="main">
-  
-    <div class="preview">
-  <!-- <nav class="navbar j-navbar-menu">
-    <i class="iconfont iconmenu"></i>
-  </nav> -->
-  <div class="preview-image">
-    
-        
-          <img src="/images/theme/cloud.png" class="preview-overlay" draggable="false">
-            
-  </div>
-  <div class="preview-motto-wrapper">
-    <h2 class="preview-motto" id="motto">
-      
-    </h2>
-    
-      <span class="preview-cursor">_</span>
-      
-  </div>
-  <div class="preview-scroll">
-    <a href="#container" class="smooth-scroll"><i class="iconfont iconMouse"></i></a>
-  </div>
-</div>
-  
-  <div class="container" id="container">
-    
-      <h1>Yanqi Pan (Deadpoolmine)</h1>
-      <p>Ph.D. student at Harbin Institute of Technology, Shenzhen · <a href="/about/">Research and publications</a></p>
-    
-    <section class="row post">
-  
-    
-
-<div class="col-lg-4 col-md-6 col-sm-12 post-item">
-  <div class="post-wrap">
-    
-    <a href="/2025/05/19/linux-kernel-bootup-fix/" class="post-image">
-      <img   class="lazyload" data-original="/images/cyberpunk/2.jpg" src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQImWNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg=="  draggable="false">
-    </a>
-    <div class="post-content">
-      <div class="post-content-wrap">
-        <h3 class="post-title"><a href="/2025/05/19/linux-kernel-bootup-fix/" title="Linux内核启动修复" >Linux内核启动修复</a></h3>
-        <div class="post-excerpt">
-          <p class="substr-3">1. 问题如下，奇奇怪怪的报错，没有找到root device，这个kernel是vmlinuz-6.1.56+
-Kernel启动报错
-2. 解决方案找一个能跑的kernel，用grub起来
-1...</p>
-        </div>
-      </div>
-      <div class="post-info">
-        <span class="post-info-item"><i class="iconfont iconcalendar"></i>May 19, 2025</span>
-        
-          <span class="post-info-item">
-            <i class="iconfont iconeye"></i><span id="/2025/05/19/linux-kernel-bootup-fix/" class="leancloud-counter" data-flag-title="Linux内核启动修复"></span>
-          </span>
-          <span class="post-info-item">
-            <i class="iconfont iconheart"></i><span id="/2025/05/19/linux-kernel-bootup-fix/" class="leancloud-like" data-flag-title="Linux内核启动修复"></span>
-          </span>
-        
-      </div>
-    </div>
-  </div>
-</div>
-
-  
-    
-
-<div class="col-lg-4 col-md-6 col-sm-12 post-item">
-  <div class="post-wrap">
-    
-    <a href="/2022/11/25/hello-world/" class="post-image">
-      <img   class="lazyload" data-original="/images/cyberpunk/6.jpg" src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQImWNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg=="  draggable="false">
-    </a>
-    <div class="post-content">
-      <div class="post-content-wrap">
-        <h3 class="post-title"><a href="/2022/11/25/hello-world/" title="第一篇HEXO博客" >第一篇HEXO博客</a></h3>
-        <div class="post-excerpt">
-          <p class="substr-3">
-很高兴与你见面~
-</p>
-        </div>
-      </div>
-      <div class="post-info">
-        <span class="post-info-item"><i class="iconfont iconcalendar"></i>November 25, 2022</span>
-        
-          <span class="post-info-item">
-            <i class="iconfont iconeye"></i><span id="/2022/11/25/hello-world/" class="leancloud-counter" data-flag-title="第一篇HEXO博客"></span>
-          </span>
-          <span class="post-info-item">
-            <i class="iconfont iconheart"></i><span id="/2022/11/25/hello-world/" class="leancloud-like" data-flag-title="第一篇HEXO博客"></span>
-          </span>
-        
-      </div>
-    </div>
-  </div>
-</div>
-
-  
-</section>
-    <section class="paginator">
-  
-</section>
-  </div>
-</main>
-  
-
-<footer class="footer">
-  <div class="footer-social"><a 
-        href="https://github.com/Deadpoolmine "
-        target="_blank"
-        class="footer-social-item"
-        onMouseOver="this.style.color= '#9f7be1'" 
-        onMouseOut="this.style.color='#dddddd'">
-          <i class="iconfont  icongithub-fill "></i>
-      </a><a 
-        href="mailto:wadepan.cs@foxmail.com "
-        target="_blank"
-        class="footer-social-item"
-        onMouseOver="this.style.color=#FF3B00" 
-        onMouseOut="this.style.color='#dddddd'">
-          <i class="iconfont  iconmail"></i>
-      </a></div>
-  
-    <div class="footer-copyright"><p>Powered by <a target="_blank" href="https://hexo.io">Hexo</a>  |  Made By <a target="_blank" href="https://github.com/Deadpoolmine">Deadpoolmine</a></div>
-  
-</footer>
-  
-      <div class="fab fab-plus">
-    <i class="iconfont iconplus"></i>
-  </div>
-  
-  
-  
-  <div class="fab fab-up">
-    <i class="iconfont iconcaret-up"></i>
-  </div>
-  
-  
-  
-  
-  
-<script src="/js/color-mode.js"></script>
-
-</body>
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-
-
-
-
-  
-<script src="https://cdn.bootcdn.net/ajax/libs/jquery.lazyload/1.9.1/jquery.lazyload.min.js"></script>
-
-
-
-
-  
-<script src="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.js"></script>
-
-
-
-
-
-
-
-
-<script src="/js/utils.js"></script>
-<script src="/js/script.js"></script>
-
-
-
-  <script>
-  $.getScript("//cdn.jsdelivr.net/npm/leancloud-storage@4.1.0/dist/av-min.js", () => {
-
-    AV.init({
-      appId: 'iUgHtNhFmhpoLGH3tPGQoCot-gzGzoHsz',
-      appKey: 'OGXNknrSODFqMtxh6hJoWeBl',
-      serverURLs: 'https://leancloud.cn/',
-    });
-
-    const Counter = AV.Object.extend("Counter");
-    const Like = AV.Object.extend("Like");
-
-    const showCount = (Counter) => {
-      const asyncLimit = new AsyncLimit(2);
-      $(".leancloud-counter").each(async (e) => {
-        const url = $(".leancloud-counter").eq(e).attr('id').trim();
-        const query = new AV.Query("Counter");
-        query.equalTo("words", url);
-        let count = await asyncLimit.run(() => query.count());
-        $(".leancloud-counter").eq(e).text(count ? count : 0);
-      });
-    }
-
-    const addCount = (Counter) => {
-      const url = $(".leancloud-counter").length === 1 ? $(".leancloud-counter").attr('id').trim() : 'https://deadpoolmine.github.io';
-      var query = new Counter;
-      query.save({
-        words: url
-      });
-    }
-
-    const showLike = (Like) => {
-      const asyncLimit = new AsyncLimit(2);
-      $(".leancloud-like").each(async (e) => {
-        const url = $(".leancloud-like").eq(e).attr('id').trim();
-        const query = new AV.Query("Like");
-        query.equalTo("path", url);
-        let count = await asyncLimit.run(() => query.count());
-        $(".leancloud-like").eq(e).text(count ? count : 0);
-      });
-    }
-
-    const addLike = (Like) => {
-      const url = $(".leancloud-like").length === 1 ? $(".leancloud-like").attr('id').trim() : 'https://deadpoolmine.github.io';
-      var query = new Like;
-      query.save({
-        path: url,
-        nickName: 'Anonymous'
-      });
-      $(".leancloud-like").addClass('islike');
-      $(".fab-like").children(".iconfont").removeClass("iconheart").addClass("iconheart-fill").css("color", "#eb3223");
-      ZHAOO.zui.message({ text: '爱你哦~', type: 'success' });
-      setTimeout(() => showLike(Like), 1000);
-    }
-
-    const handleLikeClick = () => {
-      const isLike = $(".leancloud-like").length === 1 && $(".leancloud-like").hasClass('islike') ? true : false;
-      if (isLike) {
-        ZHAOO.zui.message({ text: '小心心不可以收回呢~', type: 'warning' });
-      } else {
-        addLike(Like);
-      }
-    }
-
-    $(function () {
-      addCount(Counter);
-      showCount(Counter);
-      showLike(Like);
-      $(".fab-like").on("click", function () {
-        handleLikeClick();
-      });
-    });
-
-  });
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Yanqi Pan's Cyber Space","alternateName":"Deadpoolmine","url":"https://deadpoolmine.github.io/"}
 </script>
 
+<meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
 
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"Yanqi Pan","alternateName":["Wade Pan","Deadpoolmine"],"sameAs":["https://github.com/Deadpoolmine"]}}
+</script>
 
+<link rel="canonical" href="https://deadpoolmine.github.io/"><meta name="description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta name="author" content="Yanqi Pan">
+<meta property="og:title" content="Yanqi Pan&#39;s Cyber Space"><meta property="og:description" content="Yanqi Pan (Deadpoolmine), Ph.D. student at Harbin Institute of Technology, Shenzhen. Research publications and notes on storage, file systems and operating systems."><meta property="og:url" content="https://deadpoolmine.github.io/"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/icons/wp.svg">
+<link rel="stylesheet" href="/css/cyber-academic.css">
 
+  <link rel="stylesheet" href="/css/pages.css">
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body class="academic">
+  <header class="site-nav"><a class="brand" href="/">Yanqi Pan</a><nav>
+<a href="/">Home</a><a href="/about/">Publications</a><a href="/blog/">Blog</a><a href="/galleries/">Photos</a>
+</nav>
+<div class="nav-actions">
+  <button class="mode" type="button" aria-label="Toggle color mode">◐</button>
+  
+    <button class="record" type="button" aria-label="Play Cyberpunk" title="Play Cyberpunk" hidden>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="currentColor"/>
+        <path d="M4 12a8 8 0 0 1 8-8m8 8a8 8 0 0 1-8 8M6 12a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6" fill="none" stroke="var(--bg)"/>
+        <circle cx="12" cy="12" r="4" fill="var(--bg)"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+      </svg>
+    </button>
+    <audio hidden loop preload="none" src="/medias/Cyberpunk.flac"></audio>
+  
+</div>
+</header>
 
-  <script>
-    (function () {
-      var bp = document.createElement('script');
-      var curProtocol = window.location.protocol.split(':')[0];
-      if (curProtocol === 'https') {
-        bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
-      } else {
-        bp.src = 'http://push.zhanzhang.baidu.com/push.js';
-      }
-      var s = document.getElementsByTagName("script")[0];
-      s.parentNode.insertBefore(bp, s);
-    })();
-  </script>
+  
+<main class="shell">
 
+  <section class="cover" aria-label="Cyberpunk wallpapers" data-slides="[&#34;/images/cyberpunk/1.jpg&#34;,&#34;/images/cyberpunk/2.jpg&#34;,&#34;/images/cyberpunk/3.jpg&#34;,&#34;/images/cyberpunk/4.jpg&#34;,&#34;/images/cyberpunk/5.jpg&#34;,&#34;/images/cyberpunk/6.jpg&#34;,&#34;/images/cyberpunk/7.jpg&#34;,&#34;/images/cyberpunk/8.jpg&#34;,&#34;/images/cyberpunk/9.jpg&#34;,&#34;/images/cyberpunk/10.jpg&#34;,&#34;/images/cyberpunk/11.jpg&#34;,&#34;/images/cyberpunk/12.jpg&#34;,&#34;/images/cyberpunk/13.jpg&#34;,&#34;/images/cyberpunk/14.jpg&#34;,&#34;/images/cyberpunk/15.jpg&#34;,&#34;/images/cyberpunk/16.jpg&#34;,&#34;/images/cyberpunk/17.jpg&#34;,&#34;/images/cyberpunk/18.jpg&#34;,&#34;/images/cyberpunk/19.jpg&#34;,&#34;/images/cyberpunk/20.jpg&#34;]">
+    <a class="artwork" href="/galleries/Cyberpunk/" aria-label="Cyberpunk wallpaper collection">
+      <img src="/images/theme/cyberpunk-edgerunner2.png" alt="" fetchpriority="high">
+    </a>
+  </section>
+  <section class="bio">
+    <img src="/images/about/Pre.jpg" alt="Yanqi Pan" width="866" height="650">
+    <div>
+      <p>I’m a Ph.D. student in the HIT System and Storage Laboratory at Harbin Institute of Technology, Shenzhen, working with <a target="_blank" rel="noopener" href="https://cswxia.github.io/">Prof. Wen Xia</a>. My research interests include agent and robotic systems, AI storage, file systems, and operating systems.</p>
+      <a href="mailto:wadepan.cs@foxmail.com">Email</a> · <a target="_blank" rel="noopener" href="https://github.com/Deadpoolmine">GitHub</a> · <a href="/about/">Research and publications</a>
+    </div>
+  </section>
+  <section class="works">
+    <div class="section-head"><h2>Selected publications</h2><a href="/about/#1-Selected-Publications">View all</a></div>
+    
+      <div class="citation"><span>ASPLOS &#39;27</span><b>Fast and Reliable Update for Graph-based Vector Search via Soft Insert</b></div>
+    
+      <div class="citation"><span>ACM TOS</span><b>Deduplication Can Make File Systems Faster</b></div>
+    
+      <div class="citation"><span>EuroSys &#39;26</span><b>Fast and Parallelized Crash Consistency with Opportunistic Order Elimination</b></div>
+    
+      <div class="citation"><span>OSDI &#39;25</span><b>Fast and Synchronous Crash Consistency with Metadata Write-Once File System</b></div>
+    
+  </section>
+  <div class="life-links">
+    <a href="/blog/" style="background-image:url('/images/theme/cyberpunk-edgerunner.jpg')"><b>Blog</b></a>
+    <a href="/galleries/" style="background-image:url('/images/travels/cover.jpg')"><b>See my life</b></a>
+  </div>
 
+</main>
 
+  <footer>© 2026 Yanqi Pan</footer>
 
-
-
-
-
-
-
-
-
-
+  <script src="/js/cyber-academic.js"></script>
+</body>
 </html>
