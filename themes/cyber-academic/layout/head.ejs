@@ -9,7 +9,7 @@ const title = home ? config.title : is_current('/publication/', true) ? `${confi
 <meta property="og:site_name" content="<%= config.title %>">
 <% if (home) { %>
 <script type="application/ld+json">
-<%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, alternateName: 'Deadpoolmine', url: canonical }).replace(/</g, '\\u003c') %>
+<%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, alternateName: 'Deadpoolmine', url: full_url_for('/') }).replace(/</g, '\\u003c') %>
 </script>
 <% } %>
 <meta name="google-site-verification" content="QNWJHPpxu-WofIMXXz2U5jWceGWuUbMGe6ycZgML01w">
